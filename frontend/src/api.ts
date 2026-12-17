@@ -51,8 +51,7 @@ export class ErreurApi extends Error {
   }
 }
 
-async function appeler<T>(methode: string, chemin: string, corps?: unknown): Promise<T> {
-  const jeton = lireJeton();
+async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeton = lireJeton()): Promise<T> {
   const reponse = await fetch(`/api${chemin}`, {
     method: methode,
     headers: {
@@ -80,6 +79,29 @@ export const api = {
   retirerMembre: (id: string) => appeler<void>('DELETE', `/famille/membres/${encodeURIComponent(id)}`),
   etat: () => appeler<EtatFamille>('GET', '/famille/etat'),
   tirage: () => appeler<void>('POST', '/famille/tirage'),
+};
+
+export type FamilleAdmin = {
+  id: string;
+  nom: string;
+  evenement: string;
+  dateEvenement: string;
+  statut: 'inscriptions' | 'tiree';
+  creeLe: string;
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
+};
+
+/** Espace d'administration global : authentifié par le jeton ADMIN_TOKEN du serveur. */
+export const apiAdmin = {
+  familles: (jeton: string) => appeler<FamilleAdmin[]>('GET', '/admin/familles', undefined, jeton),
+  supprimer: (jeton: string, id: string) => appeler<void>('DELETE', `/admin/familles/${encodeURIComponent(id)}`, undefined, jeton),
+  reconduire: (jeton: string, id: string, dateEvenement: string) =>
+    appeler<{ familleId: string; liens: { prenom: string; estAdmin: boolean; jeton: string }[] }>(
+      'POST',
+      `/admin/familles/${encodeURIComponent(id)}/reconduire`,
+      { dateEvenement },
+      jeton,
+    ),
 };
 
 /** Lien d'invitation à envoyer à un membre. */
