@@ -44,13 +44,17 @@ docker compose down -v          # arrêter et effacer la base
 
 L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, tirage, énigme résolue. Chaque changement s'affiche en notification dans la page et, si le membre l'a autorisé, en notification du navigateur.
 
+### Compte à rebours et cadeaux dématérialisés
+
+Après le tirage, l'espace affiche un **compte à rebours jusqu'à l'ouverture des cadeaux** (le 25 décembre à minuit, ou l'heure choisie par l'organisateur dans son panneau). Une fois son destinataire révélé, chaque père Noël peut lui déposer un **cadeau dématérialisé** : un lien, une image ou une vidéo (50 Mo max, stockés dans MinIO/S3) et un petit mot. Le destinataire est prévenu, puis reçoit à l'heure d'ouverture un lien personnel vers la **page de déballage** (`/deballage`). L'expéditeur n'est jamais révélé.
+
 ### Prévenir les participants
 
 - **E-mail** (facultatif, donné dans « Me prévenir ») et **notifications web** sur chaque appareil : bienvenue, tirage, énigme résolue, relances. Chaque message contient le **lien personnel** du participant, qui ouvre directement son espace.
 - **Slack** : l'organisateur branche le webhook du canal de son groupe ; arrivées, tirage et avancement y sont annoncés (sans lien personnel).
 - Bouton **Relancer** dans le panneau admin pour ceux qui font attendre le groupe.
 
-Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifications.md`](docs/notifications.md). En dev, Mailpit affiche les e-mails sur http://localhost:8025.
+Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifications.md`](docs/notifications.md). En dev, Mailpit affiche les e-mails sur http://localhost:8025 et la console MinIO est sur http://localhost:9001.
 
 ### Formes d'énigmes
 
@@ -69,6 +73,8 @@ Réservé à l'organisation : liste de toutes les familles avec leur avancement,
 | `POST /api/famille/invitation` | Change le lien commun (admin) |
 | `PUT /api/moi/contact` · `GET /api/push/cle` · `POST`/`DELETE /api/moi/push` | E-mail facultatif, abonnement aux notifications web |
 | `PUT /api/famille/slack` · `POST /api/famille/relance` | Canal Slack du groupe, relance des retardataires (admin) |
+| `GET /api/moi/cadeaux` · `PUT`/`DELETE /api/moi/cadeau` · `POST /api/moi/cadeau/ouvrir` · `GET /api/moi/cadeau/fichier` | Cadeau dématérialisé : dépôt (multipart), déballage, fichier |
+| `PUT /api/famille/ouverture` | Heure d'ouverture des cadeaux (admin) |
 | `GET /api/moi` | Espace du membre (jamais de solution ni de destinataire caché) |
 | `PUT /api/moi/preferences` | Refus et intérêts |
 | `PUT /api/moi/enigme` | Énigme du père Noël (solution stockée en empreinte salée) |

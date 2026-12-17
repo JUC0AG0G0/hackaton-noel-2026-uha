@@ -27,6 +27,14 @@ export class Famille {
   @Column({ type: 'text', nullable: true })
   slackWebhook: string | null;
 
+  /** Heure d'ouverture des cadeaux dématérialisés (null : 25 décembre à minuit). */
+  @Column({ type: 'timestamptz', nullable: true })
+  ouvertureLe: Date | null;
+
+  /** Les destinataires ont déjà été prévenus que leur cadeau peut être déballé. */
+  @Column({ default: false })
+  ouvertureNotifiee: boolean;
+
   @Column({ type: 'varchar', length: 20, default: 'inscriptions' })
   statut: StatutFamille;
 

@@ -43,6 +43,10 @@ describe('client API', () => {
     await api.desabonnerPush('e');
     await api.majSlack(null);
     await api.relancer();
+    await api.cadeaux();
+    await api.retirerCadeau();
+    await api.ouvrirCadeau();
+    await api.majOuverture(null);
     expect(fetchMock.mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
       'POST /api/familles',
       'GET /api/moi',
@@ -58,8 +62,28 @@ describe('client API', () => {
       'DELETE /api/moi/push',
       'PUT /api/famille/slack',
       'POST /api/famille/relance',
+      'GET /api/moi/cadeaux',
+      'DELETE /api/moi/cadeau',
+      'POST /api/moi/cadeau/ouvrir',
+      'PUT /api/famille/ouverture',
     ]);
     expect(fetchMock.mock.calls[1][1].headers).toEqual({});
+  });
+
+  it('envoie le cadeau en multipart et récupère le fichier offert', async () => {
+    enregistrerJeton('abc');
+    const fetchMock = repondre(204);
+    const fichier = new File(['x'], 'chat.png', { type: 'image/png' });
+    await api.deposerCadeau({ lien: 'https://x.fr', message: 'Coucou', fichier });
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers).toEqual({ Authorization: 'Bearer abc' });
+    expect(init.body).toBeInstanceOf(FormData);
+    expect([...(init.body as FormData).keys()]).toEqual(['lien', 'message', 'fichier']);
+    await api.deposerCadeau({});
+    expect([...(fetchMock.mock.calls[1][1].body as FormData).keys()]).toEqual([]);
+    const blob = new Blob(['img']);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, blob: () => Promise.resolve(blob) }));
+    expect(await api.fichierCadeau()).toBe(blob);
   });
 
   it('transforme les erreurs du serveur en ErreurApi lisible', async () => {

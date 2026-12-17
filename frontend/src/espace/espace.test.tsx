@@ -6,7 +6,7 @@ import CodeADecoder, { decaler } from './CodeADecoder';
 import Destinataire from './Destinataire';
 import FormulaireEnigme from './FormulaireEnigme';
 import Message, { texteErreur } from './Message';
-import PanneauAdmin from './PanneauAdmin';
+import PanneauAdmin, { versChampDate } from './PanneauAdmin';
 import Preferences from './Preferences';
 import ResoudreEnigme from './ResoudreEnigme';
 
@@ -22,6 +22,7 @@ vi.mock('../api', async (original) => {
       nouveauLien: vi.fn(),
       changerLienFamille: vi.fn(),
       majSlack: vi.fn(),
+      majOuverture: vi.fn(),
       relancer: vi.fn(),
       retirerMembre: vi.fn(),
       etat: vi.fn(),
@@ -204,6 +205,24 @@ describe('espace membre', () => {
     expect((await screen.findByText('1 relance envoyée 📣'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas écrit/ }));
     expect((await screen.findByText('2 relances envoyées 📣'))).toBeTruthy();
+  });
+
+  it('laisse l’organisateur changer l’heure d’ouverture des cadeaux, puis revenir à Noël', async () => {
+    m.etat.mockResolvedValue(unEtat());
+    m.majOuverture.mockResolvedValue(undefined);
+    render(<PanneauAdmin tiree ouvertureLe="2026-12-24T23:00:00.000Z" onChangement={vi.fn()} />);
+    const champ = (await screen.findByLabelText(/Ouverture des cadeaux/)) as HTMLInputElement;
+    expect(champ.value).toBe(versChampDate('2026-12-24T23:00:00.000Z'));
+    fireEvent.change(champ, { target: { value: '2026-12-24T20:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Changer l’heure' }));
+    await waitFor(() => expect(m.majOuverture).toHaveBeenCalledWith(new Date('2026-12-24T20:00').toISOString()));
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir à Noël' }));
+    await waitFor(() => expect(m.majOuverture).toHaveBeenLastCalledWith(null));
+    cleanup();
+    const { rerender } = render(<PanneauAdmin tiree onChangement={vi.fn()} />);
+    expect(((await screen.findByLabelText(/Ouverture des cadeaux/)) as HTMLInputElement).value).toBe('');
+    rerender(<PanneauAdmin tiree ouvertureLe="2026-12-20T17:00:00.000Z" onChangement={vi.fn()} />);
+    expect((screen.getByLabelText(/Ouverture des cadeaux/) as HTMLInputElement).value).toBe(versChampDate('2026-12-20T17:00:00.000Z'));
   });
 
   it('prévient quand des refus bloquent le tirage ou qu’une action échoue', async () => {

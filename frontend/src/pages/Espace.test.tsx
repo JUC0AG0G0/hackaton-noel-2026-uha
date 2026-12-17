@@ -8,7 +8,7 @@ import Espace from './Espace';
 
 vi.mock('../api', async (original) => {
   const reel = await original<typeof import('../api')>();
-  return { ...reel, api: { moi: vi.fn(), etat: vi.fn() } };
+  return { ...reel, api: { moi: vi.fn(), etat: vi.fn(), cadeaux: vi.fn() } };
 });
 const m = vi.mocked(api);
 
@@ -25,6 +25,7 @@ describe('<Espace />', () => {
     localStorage.clear();
     vi.clearAllMocks();
     m.etat.mockResolvedValue(unEtat());
+    m.cadeaux.mockResolvedValue({ ouvertureLe: '2999-12-24T23:00:00.000Z', envoye: null, recu: null });
   });
   afterEach(cleanup);
 
@@ -85,6 +86,8 @@ describe('<Espace />', () => {
     expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
     expect(screen.getByText(/C'est aujourd'hui/)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Espace administrateur/ })).toBeNull();
+    expect(await screen.findByRole('heading', { name: /Ouverture des cadeaux dans/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Cadeau dématérialisé/ })).toBeTruthy();
   });
 
   it('se met à jour tout seul et notifie le tirage', async () => {

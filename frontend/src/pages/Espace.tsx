@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, ErreurApi, joursAvant, type Moi } from '../api';
+import { api, ErreurApi, joursAvant, type Moi, type VueCadeaux } from '../api';
+import CompteARebours from '../components/CompteARebours';
+import CarteCadeau from '../espace/CarteCadeau';
 import Toasts, { type Toast } from '../components/Toasts';
 import Destinataire from '../espace/Destinataire';
 import FormulaireEnigme from '../espace/FormulaireEnigme';
@@ -26,6 +28,7 @@ export default function Espace() {
   );
 
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [cadeaux, setCadeaux] = useState<VueCadeaux | null>(null);
   const precedent = useRef<Moi | null>(null);
   const prochainId = useRef(0);
 
@@ -43,6 +46,7 @@ export default function Espace() {
           notifierNavigateur(messages);
         }
         setChargement({ etat: 'ok', moi });
+        if (moi.famille.statut === 'tiree') api.cadeaux().then(setCadeaux, () => setCadeaux(null));
       },
       (erreur) => {
         if (erreur instanceof ErreurApi && erreur.statut === 401) {
@@ -103,11 +107,19 @@ export default function Espace() {
         </p>
       </header>
 
-      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} onChangement={recharger} />}
+      {tiree && cadeaux && <CompteARebours cible={cadeaux.ouvertureLe} />}
+      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={cadeaux?.ouvertureLe ?? null} onChangement={recharger} />}
       {tiree ? (
         <>
           {moi.enigmeAResoudre && <ResoudreEnigme enigme={moi.enigmeAResoudre} onResolue={recharger} />}
           {moi.destinataire && <Destinataire destinataire={moi.destinataire} />}
+          {cadeaux && (
+            <CarteCadeau
+              cadeaux={cadeaux}
+              destinataire={moi.destinataire && !moi.destinataire.verrouille ? moi.destinataire.prenom : null}
+              onChangement={recharger}
+            />
+          )}
         </>
       ) : (
         <>

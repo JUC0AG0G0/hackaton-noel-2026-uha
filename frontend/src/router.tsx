@@ -4,6 +4,7 @@ import Admin from './pages/Admin';
 import APropos from './pages/APropos';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import Confidentialite from './pages/Confidentialite';
+import Deballage from './pages/Deballage';
 import Espace from './pages/Espace';
 import Invitation from './pages/Invitation';
 import MentionsLegales from './pages/MentionsLegales';
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Accueil /> },
       { path: 'espace', element: <Espace /> },
+      { path: 'deballage', element: <Deballage /> },
       { path: 'rejoindre/:jeton', element: <Rejoindre /> },
       { path: 'invitation/:code', element: <Invitation /> },
       { path: 'admin', element: <Admin /> },

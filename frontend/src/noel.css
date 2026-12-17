@@ -232,6 +232,53 @@
     outline: 4px solid var(--or);
   }
 
+  /* Le gros paquet de la page de déballage */
+  .paquet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    animation: gigoter 1.4s ease-in-out infinite;
+  }
+
+  .paquet-boite {
+    font-size: 9rem;
+    line-height: 1;
+    filter: drop-shadow(8px 10px 0 rgb(0 0 0 / 35%));
+  }
+
+  .paquet-noeud {
+    font-size: 3rem;
+    margin-bottom: -2.4rem;
+    z-index: 1;
+  }
+
+  .paquet-ouvre .paquet-noeud {
+    animation: envol 0.8s ease-in forwards;
+  }
+
+  .paquet-ouvre .paquet-boite {
+    animation: secouer 0.15s linear infinite;
+  }
+
+  .confettis {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .confettis span {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    animation: tomber 2.6s linear forwards;
+  }
+
   .tempete .flocon {
     animation-duration: 3s !important;
   }
@@ -261,6 +308,30 @@
   }
 }
 
+@keyframes gigoter {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg) scale(1.04);
+  }
+}
+
+@keyframes secouer {
+  50% {
+    transform: translateX(6px) rotate(4deg);
+  }
+}
+
+@keyframes envol {
+  to {
+    transform: translateY(-60vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
 @keyframes clignoter {
   50% {
     opacity: 0.25;
@@ -273,7 +344,11 @@
     display: none;
   }
 
-  .ampoule {
+  .ampoule,
+  .paquet,
+  .paquet-ouvre .paquet-boite,
+  .paquet-ouvre .paquet-noeud,
+  .confettis span {
     animation: none;
   }
 

@@ -67,22 +67,38 @@ export class ErreurApi extends Error {
   }
 }
 
-async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeton = lireJeton()): Promise<T> {
+async function requete(methode: string, chemin: string, corps?: unknown, jeton = lireJeton()): Promise<Response> {
+  const formulaire = corps instanceof FormData;
   const reponse = await fetch(`/api${chemin}`, {
     method: methode,
     headers: {
-      ...(corps === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(corps === undefined || formulaire ? {} : { 'Content-Type': 'application/json' }),
       ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
     },
-    body: corps === undefined ? undefined : JSON.stringify(corps),
+    body: corps === undefined ? undefined : formulaire ? corps : JSON.stringify(corps),
   });
   if (!reponse.ok) {
     const erreur = (await reponse.json().catch(() => null)) as { message?: string; details?: string[] } | null;
     const message = erreur?.details?.length ? erreur.details.join(' · ') : erreur?.message;
     throw new ErreurApi(message ?? 'Le serveur ne répond pas', reponse.status);
   }
+  return reponse;
+}
+
+async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeton = lireJeton()): Promise<T> {
+  const reponse = await requete(methode, chemin, corps, jeton);
   return (reponse.status === 204 ? undefined : await reponse.json()) as T;
 }
+
+export type TypeCadeau = 'lien' | 'image' | 'video';
+
+export type VueCadeaux = {
+  ouvertureLe: string;
+  envoye: { type: TypeCadeau; message: string; nom: string | null; ouvert: boolean } | null;
+  recu: { disponible: boolean; ouvert: boolean } | null;
+};
+
+export type ContenuCadeau = { type: TypeCadeau; message: string; lien: string | null; typeMime: string | null };
 
 export const api = {
   creerFamille: (corps: { nom: string; evenement: string; dateEvenement?: string; prenom: string }) =>
@@ -98,6 +114,19 @@ export const api = {
   abonnerPush: (abonnement: PushSubscriptionJSON) => appeler<void>('POST', '/moi/push', abonnement),
   desabonnerPush: (endpoint: string) => appeler<void>('DELETE', '/moi/push', { endpoint }),
   majSlack: (webhook: string | null) => appeler<void>('PUT', '/famille/slack', { webhook }),
+  cadeaux: () => appeler<VueCadeaux>('GET', '/moi/cadeaux'),
+  deposerCadeau: (depot: { lien?: string; message?: string; fichier?: File }) => {
+    const formulaire = new FormData();
+    if (depot.lien) formulaire.append('lien', depot.lien);
+    if (depot.message) formulaire.append('message', depot.message);
+    if (depot.fichier) formulaire.append('fichier', depot.fichier);
+    return appeler<void>('PUT', '/moi/cadeau', formulaire);
+  },
+  retirerCadeau: () => appeler<void>('DELETE', '/moi/cadeau'),
+  ouvrirCadeau: () => appeler<ContenuCadeau>('POST', '/moi/cadeau/ouvrir'),
+  /** Le fichier offert, récupéré avec le jeton (il n'a pas d'adresse publique). */
+  fichierCadeau: async () => (await requete('GET', '/moi/cadeau/fichier')).blob(),
+  majOuverture: (ouvertureLe: string | null) => appeler<void>('PUT', '/famille/ouverture', { ouvertureLe }),
   relancer: () => appeler<{ relances: number }>('POST', '/famille/relance'),
   majPreferences: (corps: { refus: string[]; interets: string[] }) => appeler<void>('PUT', '/moi/preferences', corps),
   majEnigme: (corps: SaisieEnigme) => appeler<void>('PUT', '/moi/enigme', corps),

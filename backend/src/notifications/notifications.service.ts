@@ -47,13 +47,23 @@ export class NotificationsService {
     await this.slack.poster(famille.slackWebhook, annonces.relance(famille.nom, enAttente.map((m) => m.prenom), avantTirage));
   }
 
+  async cadeauDepose(destinataire: Destinataire, famille: Famille, ouverture: Date): Promise<void> {
+    const quand = `le ${ouverture.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' })}`;
+    await this.personnel(destinataire, messages.cadeauDepose(destinataire.prenom, famille.nom, quand));
+  }
+
+  async cadeauxOuverts(famille: Famille, destinataires: Destinataire[]): Promise<void> {
+    await Promise.all(destinataires.map((m) => this.personnel(m, messages.cadeauxOuverts(m.prenom, famille.nom), { push: true, suite: 'deballage' })));
+    await this.slack.poster(famille.slackWebhook, annonces.ouverture(famille.nom));
+  }
+
   /** Teste le webhook en postant un message de bienvenue dans le canal. */
   connecterSlack(famille: Famille, webhook: string): Promise<boolean> {
     return this.slack.poster(webhook, annonces.connexion(famille.nom));
   }
 
-  private async personnel(membre: Destinataire, message: Message, options = { push: true }): Promise<void> {
-    const lien = this.coffre.lienPersonnel(membre.jetonChiffre);
+  private async personnel(membre: Destinataire, message: Message, options: { push: boolean; suite?: string } = { push: true }): Promise<void> {
+    const lien = this.coffre.lienPersonnel(membre.jetonChiffre, options.suite);
     if (membre.email) await this.courriel.envoyer(membre.email, message.sujet, courrielTexte(message, lien), courrielHtml(message, lien));
     if (options.push) await this.push.envoyer(membre.id, { titre: message.sujet, texte: message.texte, lien });
   }

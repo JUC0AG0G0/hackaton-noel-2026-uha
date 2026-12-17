@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
+import { CadeauxModule } from './cadeaux/cadeaux.module';
 import { FamillesModule } from './familles/familles.module';
 import { HealthController } from './health.controller';
 
@@ -31,6 +32,7 @@ export function typeOrmOptions(config: ConfigService) {
     // Un module NestJS par domaine : ajoute-les ici (voir README, « Ajouter un module »).
     FamillesModule,
     AdminModule,
+    CadeauxModule,
   ],
   controllers: [HealthController],
 })

@@ -26,9 +26,10 @@ export class CoffreJetons {
   }
 
   /** Lien qui ouvre directement l'espace du membre, sans rien ressaisir. */
-  lienPersonnel(jetonChiffre: string | null): string {
+  lienPersonnel(jetonChiffre: string | null, suite?: string): string {
     const jeton = jetonChiffre ? this.dechiffrer(jetonChiffre) : null;
-    return jeton ? `${this.site}/rejoindre/${jeton}` : `${this.site}/espace`;
+    if (!jeton) return `${this.site}/${suite ?? 'espace'}`;
+    return `${this.site}/rejoindre/${jeton}${suite ? `?vers=${suite}` : ''}`;
   }
 
   private chiffrer(texte: string): string | null {

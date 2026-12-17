@@ -29,6 +29,8 @@ describe('CoffreJetons', () => {
     expect(jetonChiffre).not.toContain('mon-jeton');
     expect(coffre.lienPersonnel(jetonChiffre)).toBe('https://noel.test/rejoindre/mon-jeton');
     expect(coffre.lienPersonnel(null)).toBe('https://noel.test/espace');
+    expect(coffre.lienPersonnel(jetonChiffre, 'deballage')).toBe('https://noel.test/rejoindre/mon-jeton?vers=deballage');
+    expect(coffre.lienPersonnel(null, 'deballage')).toBe('https://noel.test/deballage');
   });
 
   it('se rabat sur /espace sans secret ou si le secret a changé', () => {
@@ -47,7 +49,7 @@ describe('messages', () => {
     expect(courrielTexte(m, 'https://x/rejoindre/j')).toContain('https://x/rejoindre/j');
     expect(courrielHtml({ ...m, sujet: '<b>' }, 'https://x?a=1&b=2')).toContain('&lt;b&gt;');
     expect(courrielHtml(m, 'https://x?a=1&b=2')).toContain('a=1&amp;b=2');
-    for (const fabrique of Object.values(messages)) expect(fabrique('Bob', 'G').sujet).toBeTruthy();
+    for (const fabrique of Object.values(messages)) expect((fabrique as (a: string, b: string, c: string) => { sujet: string })('Bob', 'G', 'le 25').sujet).toBeTruthy();
     expect(annonces.progression('G', 2, 3)).toContain('2/3');
     expect(annonces.progression('G', 3, 3)).toContain('Tous');
     expect(annonces.relance('G', ['Bob'], true)).toContain('Bob');
@@ -177,6 +179,11 @@ describe('NotificationsService', () => {
     expect(await svc.connecterSlack(famille, WEBHOOK)).toBe(true);
     expect(slack.poster).toHaveBeenCalledTimes(5);
     expect(push.envoyer).toHaveBeenCalledTimes(3);
+    await svc.cadeauDepose(bob, famille, new Date('2026-12-25T00:00:00+01:00'));
+    expect(courriel.envoyer.mock.calls.at(-1)![2]).toContain('25 décembre 2026');
+    await svc.cadeauxOuverts(famille, [zoe]);
+    expect(push.envoyer).toHaveBeenLastCalledWith('z', expect.objectContaining({ lien: 'lien:cz' }));
+    expect(slack.poster).toHaveBeenLastCalledWith(WEBHOOK, expect.stringContaining('déballer'));
     expect(Reflect.getMetadataKeys(NotificationsModule).length).toBeGreaterThan(0);
   });
 });

@@ -11,5 +11,6 @@ import { PurgeService } from './purge.service';
   imports: [TypeOrmModule.forFeature([Famille, Membre]), NotificationsModule],
   controllers: [FamillesController],
   providers: [FamillesService, PurgeService],
+  exports: [FamillesService],
 })
 export class FamillesModule {}

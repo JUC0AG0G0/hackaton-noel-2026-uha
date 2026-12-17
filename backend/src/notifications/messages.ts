@@ -22,6 +22,16 @@ export const messages = {
     texte: `${prenom}, le tirage ne peut pas avoir lieu tant que tout le monde n'a pas écrit son énigme. Il ne manque plus que toi (ou presque) !`,
     bouton: 'Écrire mon énigme',
   }),
+  cadeauDepose: (prenom: string, groupe: string, ouverture: string): Message => ({
+    sujet: '🎁 Un cadeau t’attend sous le sapin !',
+    texte: `${prenom}, ton père Noël secret de « ${groupe} » t'a déposé un cadeau. Tu pourras le déballer ${ouverture}. Interdit de secouer le paquet !`,
+    bouton: 'Voir le compte à rebours',
+  }),
+  cadeauxOuverts: (prenom: string, groupe: string): Message => ({
+    sujet: '🎄 C’est l’heure de déballer ton cadeau !',
+    texte: `${prenom}, le grand moment est arrivé dans « ${groupe} » : ton cadeau t'attend, il n'y a plus qu'à tirer sur le ruban.`,
+    bouton: 'Déballer mon cadeau',
+  }),
   relanceResolution: (prenom: string, groupe: string): Message => ({
     sujet: `🧩 Ton père Noël attend dans « ${groupe} »`,
     texte: `${prenom}, ton père Noël ne sait toujours pas à qui il offre : résous son énigme pour le libérer !`,
@@ -39,6 +49,7 @@ export const annonces = {
     trouves === total
       ? `🎁 Tous les pères Noël de « ${groupe} » connaissent leur destinataire. Joyeux Noël !`
       : `🔓 Une énigme de plus résolue dans « ${groupe} » : ${trouves}/${total} pères Noël connaissent leur destinataire.`,
+  ouverture: (groupe: string) => `🎄 Dans « ${groupe} », c'est l'heure de déballer les cadeaux ! Joyeux Noël 🎁`,
   relance: (groupe: string, attente: string[], avantTirage: boolean) =>
     avantTirage
       ? `⏳ « ${groupe} » attend encore l'énigme de : ${attente.join(', ')}.`

@@ -3,15 +3,26 @@ import { api, lienFamille, lienInvitation, type EtatFamille } from '../api';
 import { INTERVALLE_SUIVI_MS } from '../notifications';
 import Message, { texteErreur, type Retour } from './Message';
 
-type Props = Readonly<{ tiree?: boolean; onChangement: () => void }>;
+type Props = Readonly<{ tiree?: boolean; ouvertureLe?: string | null; onChangement: () => void }>;
 
 /** Outils de l'administrateur : inviter, suivre les inscriptions, lancer le tirage. */
-export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
+/** Valeur d'un champ datetime-local (heure locale) pour une date ISO. */
+export function versChampDate(iso: string): string {
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChangement }: Props) {
   const [etat, setEtat] = useState<EtatFamille | null>(null);
   const [prenom, setPrenom] = useState('');
   const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
   const [retour, setRetour] = useState<Retour>(null);
   const [webhook, setWebhook] = useState('');
+  const [ouverture, setOuverture] = useState(() => (ouvertureLe ? versChampDate(ouvertureLe) : ''));
+  // La date arrive avec les cadeaux, parfois après le premier affichage
+  useEffect(() => {
+    if (ouvertureLe) setOuverture(versChampDate(ouvertureLe));
+  }, [ouvertureLe]);
 
   const recharger = useCallback(() => {
     api.etat().then(setEtat, (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }));
@@ -175,6 +186,29 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
           )}
         </>
       )}
+      {tiree && (
+        <form
+          className="flex flex-wrap items-end gap-2 rounded-xl bg-white/70 p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void agir(() => api.majOuverture(new Date(ouverture).toISOString()), 'Nouvelle heure d’ouverture des cadeaux enregistrée ⏰');
+          }}
+        >
+          <label className="flex grow flex-col gap-1 text-sm font-bold">
+            Ouverture des cadeaux (par défaut : le 25 décembre à minuit)
+            <input required type="datetime-local" className="champ font-normal" value={ouverture} onChange={(e) => setOuverture(e.target.value)} />
+          </label>
+          <button type="submit" className="bouton">Changer l’heure</button>
+          <button
+            type="button"
+            className="border-0 bg-transparent p-0 text-sm underline"
+            onClick={() => void agir(() => api.majOuverture(null), 'Ouverture remise au 25 décembre à minuit 🎄')}
+          >
+            Revenir à Noël
+          </button>
+        </form>
+      )}
+
       {etat && (
         <div className="flex flex-col gap-2 rounded-xl bg-white/70 p-3">
           <p className="m-0 font-bold">📣 Prévenir le groupe</p>

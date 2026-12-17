@@ -9,6 +9,7 @@ const DONNEES = [
   ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
   ['Son lien personnel', 'une empreinte du lien, et une copie chiffrée', 'le reconnaître sans mot de passe, et lui renvoyer son lien dans les e-mails et notifications'],
   ['Son e-mail (facultatif)', 'l’adresse qu’il a donnée dans son espace', 'le prévenir du tirage, de la résolution de son énigme et des relances'],
+  ['Son cadeau dématérialisé (facultatif)', 'le lien, l’image ou la vidéo offerts et le petit mot, stockés sur notre serveur', 'les remettre au destinataire au moment du déballage'],
   ['Ses appareils (facultatif)', 'l’adresse technique d’abonnement aux notifications de chaque appareil autorisé', 'lui envoyer les notifications web'],
 ] as const;
 
