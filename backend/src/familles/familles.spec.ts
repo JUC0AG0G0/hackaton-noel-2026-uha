@@ -22,6 +22,8 @@ function fausseBase() {
       return enregistre;
     },
     update: async ({ id }: { id: string }, modif: Partial<Famille>) => Object.assign(familles.get(id)!, modif),
+    findOne: async ({ where }: { where: { codeInvitation: string } }) =>
+      [...familles.values()].find((f) => f.codeInvitation === where.codeInvitation) ?? null,
     delete: async ({ dateEvenement }: { dateEvenement: FindOperator<string> }) => {
       const limite = dateEvenement.value as string;
       let affected = 0;
@@ -192,6 +194,41 @@ describe('Super Secret Santa (service)', () => {
     await expect(service.tirage(admin)).rejects.toThrow('Aucune répartition');
   });
 
+  it('laisse chacun rejoindre la famille par le lien commun avec son prénom', async () => {
+    const { admin, jAdmin } = await familleDeTrois();
+    const { codeInvitation } = await service.etat(admin);
+    expect(await service.infosInvitation(codeInvitation)).toEqual({ nom: 'Famille', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true });
+    const { jeton } = await service.rejoindre(codeInvitation, ' Dan ');
+    expect((await connecter(jeton)).prenom).toBe('Dan');
+    await expect(service.rejoindre(codeInvitation, 'CLÉA')).rejects.toThrow('déjà');
+    await expect(service.infosInvitation('inconnu')).rejects.toThrow(NotFoundException);
+
+    // Changer le lien coupe l'ancien
+    const { codeInvitation: nouveau } = await service.changerLienFamille(await connecter(jAdmin));
+    await expect(service.rejoindre(codeInvitation, 'Eve')).rejects.toThrow(NotFoundException);
+    expect((await service.etat(await connecter(jAdmin))).codeInvitation).toBe(nouveau);
+  });
+
+  it('crée le lien commun d’une ancienne famille et ferme les inscriptions après le tirage', async () => {
+    const { jAdmin, admin, b, c } = await familleDeTrois();
+    base.familles.get(admin.famille.id)!.codeInvitation = null;
+    const { codeInvitation } = await service.etat(await connecter(jAdmin));
+    expect(codeInvitation).toMatch(/^[\w-]{43}$/);
+    for (const j of [jAdmin, b.jeton, c.jeton]) await service.majEnigme(await connecter(j), enigme());
+    await service.tirage(await connecter(jAdmin));
+    expect((await service.infosInvitation(codeInvitation)).ouverte).toBe(false);
+    await expect(service.rejoindre(codeInvitation, 'Zoé')).rejects.toThrow(ConflictException);
+  });
+
+  it('donne un nouveau lien personnel à un membre qui a perdu le sien', async () => {
+    const { admin, b } = await familleDeTrois();
+    const { prenom, jeton } = await service.nouveauLien(admin, b.id);
+    expect(prenom).toBe('Bob');
+    expect((await connecter(jeton)).id).toBe(b.id);
+    await expect(connecter(b.jeton)).rejects.toThrow(UnauthorizedException);
+    await expect(service.nouveauLien(admin, randomUUID())).rejects.toThrow(NotFoundException);
+  });
+
   it('supprime les familles dont l’événement est passé', async () => {
     await familleDeTrois();
     expect(await service.purger('2999-12-24')).toBe(0);
@@ -224,8 +261,13 @@ describe('FamillesController', () => {
     await ctrl.retirer('id', auth);
     expect(await ctrl.etat(auth)).toBe('etat');
     await ctrl.tirage(auth);
+    expect(await ctrl.infosInvitation('c')).toBe('infosInvitation');
+    expect(await ctrl.rejoindre('c', { prenom: 'Z' })).toBe('rejoindre');
+    expect(await ctrl.changerLienFamille(auth)).toBe('changerLienFamille');
+    expect(await ctrl.nouveauLien('id', auth)).toBe('nouveauLien');
     expect(appels.filter((a) => a !== 'authentifier')).toEqual([
       'creer', 'moi', 'majPreferences', 'majEnigme', 'repondre', 'ajouterMembre', 'retirerMembre', 'etat', 'tirage',
+      'infosInvitation', 'rejoindre', 'changerLienFamille', 'nouveauLien',
     ]);
   });
 });

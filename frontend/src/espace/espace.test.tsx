@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
 import { unEtat, unMoi } from '../test/donnees';
+import CodeADecoder, { decaler } from './CodeADecoder';
 import Destinataire from './Destinataire';
 import FormulaireEnigme from './FormulaireEnigme';
 import Message, { texteErreur } from './Message';
@@ -18,6 +19,8 @@ vi.mock('../api', async (original) => {
       majEnigme: vi.fn(),
       repondre: vi.fn(),
       ajouterMembre: vi.fn(),
+      nouveauLien: vi.fn(),
+      changerLienFamille: vi.fn(),
       retirerMembre: vi.fn(),
       etat: vi.fn(),
       tirage: vi.fn(),
@@ -124,14 +127,14 @@ describe('espace membre', () => {
     expect(await screen.findByText('Énigme manquante : Bob')).toBeTruthy();
     expect((screen.getByRole('button', { name: /Lancer le tirage/ }) as HTMLButtonElement).disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText('Prénom du membre à inviter'), { target: { value: 'Zoé' } });
+    fireEvent.change(screen.getByLabelText(/lien personnel : son prénom/), { target: { value: 'Zoé' } });
     fireEvent.click(screen.getByRole('button', { name: 'Inviter' }));
     const lien = (await screen.findByLabelText('Lien d’invitation de Zoé')) as HTMLInputElement;
     expect(lien.value).toBe(`${window.location.origin}/rejoindre/jz`);
     fireEvent.focus(lien);
-    fireEvent.click(screen.getByRole('button', { name: 'Copier' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Copier' }).at(-1)!);
     expect((await screen.findByRole('status')).textContent).toBe('Lien copié 📋');
-    fireEvent.click(screen.getByRole('button', { name: 'Copier' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Copier' }).at(-1)!);
     expect((await screen.findByRole('alert')).textContent).toMatch(/Copie impossible/);
 
     const liste = screen.getByRole('list', { name: 'Membres de la famille' });
@@ -145,13 +148,49 @@ describe('espace membre', () => {
     expect(onChangement).toHaveBeenCalledTimes(3);
   });
 
+  it('partage le lien commun, le change et régénère un lien personnel', async () => {
+    m.etat.mockResolvedValue(unEtat());
+    m.changerLienFamille.mockResolvedValue({ codeInvitation: 'nouveau' });
+    m.nouveauLien.mockResolvedValue({ prenom: 'Bob', jeton: 'jb' });
+    render(<PanneauAdmin onChangement={vi.fn()} />);
+    const commun = (await screen.findByLabelText('Lien commun de la famille')) as HTMLInputElement;
+    expect(commun.value).toBe(`${window.location.origin}/invitation/code-famille`);
+    fireEvent.focus(commun);
+    fireEvent.click(screen.getByRole('button', { name: /Changer le lien commun/ }));
+    expect((await screen.findByRole('status')).textContent).toMatch(/Nouveau lien commun/);
+    fireEvent.click(screen.getByRole('button', { name: /Nouveau lien pour Bob/ }));
+    expect(((await screen.findByLabelText('Lien d’invitation de Bob')) as HTMLInputElement).value).toMatch(/\/rejoindre\/jb$/);
+  });
+
+  it('montre la progression après le tirage et se met à jour tout seul', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      m.etat.mockResolvedValue(
+        unEtat({ membres: [
+          { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: true },
+          { id: 'm2', prenom: 'Bob', estAdmin: false, pret: true, aDecouvert: false },
+        ] }),
+      );
+      render(<PanneauAdmin tiree onChangement={vi.fn()} />);
+      expect(await screen.findByText(/Progression : 1 \/ 2/)).toBeTruthy();
+      expect(screen.getByText(/a découvert son destinataire/)).toBeTruthy();
+      expect(screen.getByText(/attend que son énigme soit résolue/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Lancer le tirage/ })).toBeNull();
+      expect(screen.queryByLabelText('Lien commun de la famille')).toBeNull();
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(m.etat).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('prévient quand des refus bloquent le tirage ou qu’une action échoue', async () => {
     m.etat.mockResolvedValue(unEtat({ sansPereNoel: ['Cléa'], sansDestinataire: ['Bob'] }));
     m.ajouterMembre.mockRejectedValue(new Error('Le tirage a déjà eu lieu'));
     render(<PanneauAdmin onChangement={vi.fn()} />);
     const alertes = await screen.findAllByRole('alert');
     expect(alertes.map((a) => a.textContent).join(' ')).toMatch(/Cléa.*Bob/);
-    fireEvent.change(screen.getByLabelText('Prénom du membre à inviter'), { target: { value: 'Zoé' } });
+    fireEvent.change(screen.getByLabelText(/lien personnel : son prénom/), { target: { value: 'Zoé' } });
     fireEvent.click(screen.getByRole('button', { name: 'Inviter' }));
     expect(await screen.findByText('Le tirage a déjà eu lieu')).toBeTruthy();
   });
@@ -197,6 +236,40 @@ describe('espace membre', () => {
     cleanup();
     render(<ResoudreEnigme enigme={{ ...enigmeBase, resolue: true }} onResolue={vi.fn()} />);
     expect(screen.getByRole('status').textContent).toMatch(/Bravo/);
+  });
+
+  it('aide à décoder un message de César, un morse et un mot mystère', () => {
+    expect(decaler('KPZFVY', 1)).toBe('JOYEUX');
+    render(<CodeADecoder type="cesar" code="KPZFVY OPFM" />);
+    fireEvent.change(screen.getByLabelText(/Roue de décodage/), { target: { value: '1' } });
+    expect(screen.getByText('JOYEUX NOEL')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Roue de décodage/), { target: { value: '2' } });
+    expect(screen.getByLabelText(/2 rangs/)).toBeTruthy();
+    cleanup();
+    render(<CodeADecoder type="morse" code="... --- ..." />);
+    expect(screen.getByText('... --- ...')).toBeTruthy();
+    expect(screen.getByText('Ouvrir le carnet morse du lutin')).toBeTruthy();
+    cleanup();
+    render(<CodeADecoder type="mot-mystere" code="S _ _ _ N" />);
+    expect(screen.getByLabelText('Mot mystère : S blanc blanc blanc N')).toBeTruthy();
+  });
+
+  it('rédige un message codé avec son décalage et affiche le rébus en grand', async () => {
+    m.majEnigme.mockResolvedValue(undefined);
+    render(<FormulaireEnigme enigme={null} onEnregistre={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Message codé/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Partir du modèle/ }));
+    fireEvent.change(screen.getByLabelText(/Décalage/), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer mon énigme' }));
+    await waitFor(() => expect(m.majEnigme).toHaveBeenCalledWith(expect.objectContaining({ type: 'cesar', decalage: 5 })));
+    fireEvent.click(screen.getByRole('button', { name: /Rébus emoji/ }));
+    expect(screen.getByLabelText(/Le rébus/).className).toContain('text-2xl');
+    cleanup();
+    render(<ResoudreEnigme enigme={{ ...enigmeBase, type: 'rebus', question: '🎅🌙' }} onResolue={vi.fn()} />);
+    expect(screen.getByText('🎅🌙').className).toContain('text-4xl');
+    cleanup();
+    render(<ResoudreEnigme enigme={{ ...enigmeBase, type: 'morse', code: '-. --- . .-..' }} onResolue={vi.fn()} />);
+    expect(screen.getByText('-. --- . .-..')).toBeTruthy();
   });
 
   it('révèle le destinataire seulement une fois l’énigme résolue', () => {

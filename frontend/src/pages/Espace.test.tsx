@@ -87,6 +87,39 @@ describe('<Espace />', () => {
     expect(screen.queryByRole('heading', { name: /Espace administrateur/ })).toBeNull();
   });
 
+  it('se met à jour tout seul et notifie le tirage', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      enregistrerJeton('j');
+      const avant = unMoi({ membre: { ...unMoi().membre, estAdmin: false } });
+      m.moi
+        .mockResolvedValueOnce(avant)
+        .mockResolvedValue({ ...avant, famille: { ...avant.famille, statut: 'tiree' }, destinataire: { verrouille: true } });
+      afficher();
+      expect(await screen.findByRole('heading', { name: 'Mon énigme de père Noël' })).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(await screen.findByText(/Le tirage a eu lieu ! L’énigme/)).toBeTruthy();
+      expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('propose d’activer les notifications du navigateur', async () => {
+    const demande = vi.fn().mockResolvedValue('granted');
+    vi.stubGlobal('Notification', Object.assign(vi.fn(), { permission: 'default', requestPermission: demande }));
+    try {
+      enregistrerJeton('j');
+      m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false } }));
+      afficher();
+      fireEvent.click(await screen.findByRole('button', { name: /Me prévenir/ }));
+      await vi.waitFor(() => expect(screen.queryByRole('button', { name: /Me prévenir/ })).toBeNull());
+      expect(demande).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('accorde « jour » au singulier', async () => {
     enregistrerJeton('j');
     const demain = new Date(Date.now() + 86_400_000);
