@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   brouiller,
   chiffrerCesar,
-  enMorse,
   masquer,
   empreinte,
   erreurSaisie,
@@ -47,12 +46,10 @@ describe('énigmes', () => {
   it('calcule côté serveur le texte à décoder des nouvelles formes', () => {
     expect(chiffrerCesar('Père Noël', 3)).toBe('SHUH QRHO');
     expect(chiffrerCesar('xyz', 3)).toBe('ABC');
-    expect(enMorse('Sos 24')).toBe('... --- ... / ..--- ....-');
     expect(masquer('Traîneau')).toBe('T _ _ _ _ _ _ U');
     const cesar = preparerEnigme({ ...base, type: 'cesar', solution: 'Joyeux Noël', decalage: 1 }, alea, 's');
     expect(cesar.code).toBe('KPZFVY OPFM');
     expect(verifierReponse('joyeux noel', cesar)).toBe(true);
-    expect(preparerEnigme({ ...base, type: 'morse', solution: 'Neige' }, alea, 's').code).toBe('-. . .. --. .');
     expect(preparerEnigme({ ...base, type: 'mot-mystere', solution: 'Sapin' }, alea, 's').code).toBe('S _ _ _ N');
     expect(preparerEnigme({ ...base, type: 'rebus', question: '🎅🛷' }, alea, 's').code).toBeNull();
   });
@@ -80,8 +77,6 @@ describe('énigmes', () => {
     [{ type: 'cesar', solution: 'joyeux noel' }, 'Le décalage du code de César va de 1 à 25'],
     [{ type: 'cesar', solution: 'joyeux noel', decalage: 26 }, 'Le décalage du code de César va de 1 à 25'],
     [{ type: 'cesar', solution: 'joyeux noel', decalage: 3 }, null],
-    [{ type: 'morse', solution: 'un message bien trop long pour du morse' }, 'Le message en morse fait au plus 30 lettres ou chiffres'],
-    [{ type: 'morse', solution: 'SOS 2026' }, null],
     [{ type: 'rebus', question: '🌲⭐', solution: 'sapin étoilé' }, null],
   ])('valide la saisie %o', (modif, attendu) => {
     expect(erreurSaisie({ ...base, ...modif })).toBe(attendu);

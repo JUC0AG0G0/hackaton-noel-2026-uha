@@ -58,7 +58,7 @@ Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifi
 
 ### Formes d'énigmes
 
-Devinette, QCM, anagramme, cadenas, message codé (César, avec roue de décodage), morse (avec carnet de traduction), rébus emoji et mot mystère. Le texte à décoder est calculé par le serveur ; la solution n'en sort jamais.
+Devinette, QCM, anagramme, cadenas, message codé (César, avec roue de décodage), rébus emoji et mot mystère, avec plus de vingt modèles originaux et un aperçu en direct de ce que verra le destinataire. Le texte à décoder est calculé par le serveur ; la solution n'en sort jamais.
 
 ### Espace d'administration (`/admin`)
 

@@ -1,6 +1,6 @@
 import { lireJeton } from './session';
 
-export type TypeEnigme = 'devinette' | 'qcm' | 'anagramme' | 'cadenas' | 'cesar' | 'morse' | 'rebus' | 'mot-mystere';
+export type TypeEnigme = 'devinette' | 'qcm' | 'anagramme' | 'cadenas' | 'cesar' | 'rebus' | 'mot-mystere';
 
 export type EnigmePublique = {
   type: TypeEnigme;
@@ -8,7 +8,7 @@ export type EnigmePublique = {
   question: string;
   choix: string[] | null;
   lettres: string | null;
-  /** Texte à décoder calculé par le serveur (César, morse, mot mystère). */
+  /** Texte à décoder calculé par le serveur (message codé, mot mystère). */
   code: string | null;
   indice: string | null;
 };

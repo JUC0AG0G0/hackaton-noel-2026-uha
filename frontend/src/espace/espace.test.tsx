@@ -75,13 +75,45 @@ describe('espace membre', () => {
     m.majEnigme.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('La solution est vide'));
     const onEnregistre = vi.fn();
     render(<FormulaireEnigme enigme={null} onEnregistre={onEnregistre} />);
-    fireEvent.click(screen.getByRole('button', { name: /Partir du modèle « Devinette »/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle « Devinette »/ }));
     fireEvent.change(screen.getByLabelText(/Un indice/), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer mon énigme' }));
     await waitFor(() => expect(onEnregistre).toHaveBeenCalled());
     expect(m.majEnigme).toHaveBeenCalledWith(expect.objectContaining({ type: 'devinette', solution: 'Le père Noël', choix: undefined, indice: undefined }));
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer mon énigme' }));
     expect((await screen.findByRole('alert')).textContent).toBe('La solution est vide');
+  });
+
+  it('fait défiler les modèles et montre un aperçu en direct', () => {
+    render(<FormulaireEnigme enigme={null} onEnregistre={vi.fn()} />);
+    const apercu = screen.getByLabelText('Aperçu de l’énigme');
+    expect(apercu.textContent).toMatch(/Écris un scénario/);
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle « Devinette » \(1\/4\)/ }));
+    expect(apercu.textContent).toContain('Je descends sans escalier');
+    expect(apercu.textContent).not.toContain('Le père Noël');
+    fireEvent.click(screen.getByRole('button', { name: /Un autre modèle « Devinette » \(2\/4\)/ }));
+    expect(apercu.textContent).toContain('aiguilles');
+    // Après le dernier modèle, on revient au premier
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /Un autre modèle/ }));
+    expect(apercu.textContent).toContain('Je descends sans escalier');
+    // Chaque forme a son aperçu
+    fireEvent.click(screen.getByRole('button', { name: /^Anagramme/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
+    expect(screen.getByLabelText(/Lettres mélangées/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Message codé/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
+    expect(apercu.textContent).toContain('MRBHXA UHYHLOORQ');
+    fireEvent.click(screen.getByRole('button', { name: /^Mot mystère/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
+    expect(screen.getByLabelText(/Mot mystère : G/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^QCM/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
+    expect(apercu.textContent).toContain('Huit');
+    fireEvent.click(screen.getByRole('button', { name: /^Cadenas/ }));
+    expect(apercu.textContent).toContain('🔒');
+    fireEvent.click(screen.getByRole('button', { name: /^Rébus/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
+    expect(apercu.textContent).toContain('Indice affiché');
   });
 
   it('rédige un QCM : ajoute, retire et coche les propositions', async () => {
@@ -288,17 +320,13 @@ describe('espace membre', () => {
     expect(screen.getByRole('status').textContent).toMatch(/Bravo/);
   });
 
-  it('aide à décoder un message de César, un morse et un mot mystère', () => {
+  it('aide à décoder un message de César et un mot mystère', () => {
     expect(decaler('KPZFVY', 1)).toBe('JOYEUX');
     render(<CodeADecoder type="cesar" code="KPZFVY OPFM" />);
     fireEvent.change(screen.getByLabelText(/Roue de décodage/), { target: { value: '1' } });
     expect(screen.getByText('JOYEUX NOEL')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Roue de décodage/), { target: { value: '2' } });
     expect(screen.getByLabelText(/2 rangs/)).toBeTruthy();
-    cleanup();
-    render(<CodeADecoder type="morse" code="... --- ..." />);
-    expect(screen.getByText('... --- ...')).toBeTruthy();
-    expect(screen.getByText('Ouvrir le carnet morse du lutin')).toBeTruthy();
     cleanup();
     render(<CodeADecoder type="mot-mystere" code="S _ _ _ N" />);
     expect(screen.getByLabelText('Mot mystère : S blanc blanc blanc N')).toBeTruthy();
@@ -308,7 +336,7 @@ describe('espace membre', () => {
     m.majEnigme.mockResolvedValue(undefined);
     render(<FormulaireEnigme enigme={null} onEnregistre={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Message codé/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Partir du modèle/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Proposer un modèle/ }));
     fireEvent.change(screen.getByLabelText(/Décalage/), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer mon énigme' }));
     await waitFor(() => expect(m.majEnigme).toHaveBeenCalledWith(expect.objectContaining({ type: 'cesar', decalage: 5 })));
@@ -318,8 +346,8 @@ describe('espace membre', () => {
     render(<ResoudreEnigme enigme={{ ...enigmeBase, type: 'rebus', question: '🎅🌙' }} onResolue={vi.fn()} />);
     expect(screen.getByText('🎅🌙').className).toContain('text-4xl');
     cleanup();
-    render(<ResoudreEnigme enigme={{ ...enigmeBase, type: 'morse', code: '-. --- . .-..' }} onResolue={vi.fn()} />);
-    expect(screen.getByText('-. --- . .-..')).toBeTruthy();
+    render(<ResoudreEnigme enigme={{ ...enigmeBase, type: 'mot-mystere', code: 'S _ _ _ N' }} onResolue={vi.fn()} />);
+    expect(screen.getByLabelText('Mot mystère : S blanc blanc blanc N')).toBeTruthy();
   });
 
   it('révèle le destinataire seulement une fois l’énigme résolue', () => {

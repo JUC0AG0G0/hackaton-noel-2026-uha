@@ -41,7 +41,7 @@ export default function APropos() {
         </p>
       </Section>
 
-      <Section titre="Huit façons de faire chauffer les méninges">
+      <Section titre="Sept façons de faire chauffer les méninges">
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
           {TYPES.map((type) => (
             <li key={type}>
@@ -49,7 +49,7 @@ export default function APropos() {
             </li>
           ))}
         </ul>
-        <p className="m-0 text-sm">Chaque forme a son modèle original, à personnaliser. Un indice apparaît après trois essais ratés.</p>
+        <p className="m-0 text-sm">Chaque forme a plusieurs modèles originaux, à personnaliser, avec un aperçu en direct. Un indice apparaît après trois essais ratés.</p>
       </Section>
 
       <Section titre="Pas de triche possible">

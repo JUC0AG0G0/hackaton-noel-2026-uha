@@ -3,7 +3,7 @@ import type { Alea } from '../tirage/tirage';
 import { melanger } from '../tirage/tirage';
 
 /** Les formes d'énigmes proposées aux pères Noël. */
-export const TYPES_ENIGME = ['devinette', 'qcm', 'anagramme', 'cadenas', 'cesar', 'morse', 'rebus', 'mot-mystere'] as const;
+export const TYPES_ENIGME = ['devinette', 'qcm', 'anagramme', 'cadenas', 'cesar', 'rebus', 'mot-mystere'] as const;
 export type TypeEnigme = (typeof TYPES_ENIGME)[number];
 
 /** Nombre de mauvaises réponses avant d'afficher l'indice. */
@@ -28,7 +28,7 @@ export type EnigmePublique = {
   question: string;
   choix: string[] | null;
   lettres: string | null;
-  /** Texte à décoder, calculé côté serveur : message chiffré, morse ou mot à trous. */
+  /** Texte à décoder, calculé côté serveur : message chiffré ou mot à trous. */
   code: string | null;
 };
 
@@ -80,20 +80,6 @@ export function chiffrerCesar(texte: string, decalage: number): string {
   return enCapitales(texte).replace(/[A-Z]/g, (l) => String.fromCharCode(((l.charCodeAt(0) - 65 + decalage) % 26 + 26) % 26 + 65));
 }
 
-const MORSE: Record<string, string> = {
-  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--',
-  N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
-  '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
-};
-
-/** Morse : lettres séparées par une espace, mots par « / ». */
-export function enMorse(texte: string): string {
-  return enCapitales(texte)
-    .split(' ')
-    .map((mot) => [...mot].map((c) => MORSE[c]).join(' '))
-    .join(' / ');
-}
-
 /** Mot mystère : seules la première et la dernière lettre sont montrées. */
 export function masquer(mot: string): string {
   const lettres = [...enCapitales(mot).replace(/ /g, '')];
@@ -123,8 +109,7 @@ export function erreurSaisie(saisie: SaisieEnigme): string | null {
       const d = saisie.decalage;
       return Number.isInteger(d) && d! >= 1 && d! <= 25 ? null : 'Le décalage du code de César va de 1 à 25';
     }
-    case 'morse':
-      return /^[a-z0-9 ]{1,30}$/.test(solution) ? null : 'Le message en morse fait au plus 30 lettres ou chiffres';
+
     default:
       return null;
   }
@@ -150,8 +135,6 @@ function codeDe(saisie: SaisieEnigme): string | null {
   switch (saisie.type) {
     case 'cesar':
       return chiffrerCesar(saisie.solution, saisie.decalage!);
-    case 'morse':
-      return enMorse(saisie.solution);
     case 'mot-mystere':
       return masquer(saisie.solution);
     default:

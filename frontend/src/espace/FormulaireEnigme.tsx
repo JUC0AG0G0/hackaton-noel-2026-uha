@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, type EnigmePublique, type SaisieEnigme, type TypeEnigme } from '../api';
 import { MODELES, TYPES } from '../modeles-enigmes';
+import ApercuEnigme from './ApercuEnigme';
 import Message, { texteErreur, type Retour } from './Message';
 
 type Props = Readonly<{ enigme: EnigmePublique | null; onEnregistre: () => void }>;
@@ -14,7 +15,6 @@ export const LIBELLES_SOLUTION: Record<TypeEnigme, string> = {
   anagramme: 'Le mot à retrouver',
   cadenas: 'Le code (3 à 6 chiffres)',
   cesar: 'Le message en clair (il sera chiffré automatiquement)',
-  morse: 'Le message en clair (il sera traduit en morse)',
   rebus: 'La réponse au rébus',
   'mot-mystere': 'Le mot mystère (un seul mot)',
 };
@@ -29,10 +29,21 @@ function depuisExistante(enigme: EnigmePublique | null): SaisieEnigme {
 export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
   const [saisie, setSaisie] = useState<SaisieEnigme>(() => depuisExistante(enigme));
   const [retour, setRetour] = useState<Retour>(null);
+  const [rangModele, setRangModele] = useState(0);
   const choix = saisie.choix ?? [];
+  const exemples = MODELES[saisie.type].exemples;
   const maj = (modif: Partial<SaisieEnigme>) => setSaisie((s) => ({ ...s, ...modif }));
 
-  const changerType = (type: TypeEnigme) => maj({ type, solution: '', choix: choix.length >= 2 ? choix : ['', ''] });
+  const changerType = (type: TypeEnigme) => {
+    setRangModele(0);
+    maj({ type, solution: '', choix: choix.length >= 2 ? choix : ['', ''] });
+  };
+
+  /** Remplit le formulaire avec le modèle suivant de cette forme (on peut les faire défiler). */
+  const proposerModele = () => {
+    setSaisie({ ...VIDE, ...exemples[rangModele % exemples.length] });
+    setRangModele((r) => r + 1);
+  };
   const majChoix = (rang: number, texte: string) => maj({ choix: choix.map((c, i) => (i === rang ? texte : c)) });
 
   const enregistrer = async (e: FormEvent) => {
@@ -78,8 +89,8 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
         </div>
       </fieldset>
 
-      <button type="button" className="bouton bouton-or self-start" onClick={() => setSaisie({ ...VIDE, ...MODELES[saisie.type].exemple })}>
-        ✨ Partir du modèle « {MODELES[saisie.type].nom} »
+      <button type="button" className="bouton bouton-or self-start" onClick={proposerModele}>
+        ✨ {rangModele === 0 ? 'Proposer un modèle' : 'Un autre modèle'} « {MODELES[saisie.type].nom} » ({(rangModele % exemples.length) + 1}/{exemples.length})
       </button>
 
       <label className="flex flex-col gap-1 font-bold">
@@ -167,6 +178,8 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
         Un indice (affiché après 3 essais ratés, facultatif)
         <input maxLength={200} className="champ font-normal" value={saisie.indice ?? ''} onChange={(e) => maj({ indice: e.target.value })} />
       </label>
+
+      <ApercuEnigme saisie={saisie} />
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="bouton">Enregistrer mon énigme</button>

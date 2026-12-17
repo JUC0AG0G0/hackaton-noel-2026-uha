@@ -37,7 +37,7 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Refus, intérêts, énigme | `PUT /api/moi/preferences`, `PUT /api/moi/enigme` ; front `frontend/src/espace/` |
 | Un père Noël par personne, refus respectés | `backend/src/tirage/tirage.ts` (retour arrière, hasard cryptographique) |
 | Cousin que personne ne veut gâter | `analyser()` + alertes du panneau admin avant le tirage |
-| 8 formes d'énigmes | devinette, QCM, anagramme, cadenas, message codé (César), morse, rébus emoji, mot mystère (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
+| 7 formes d'énigmes, plus de 20 modèles | devinette, QCM, anagramme, cadenas, message codé (César), rébus emoji, mot mystère, avec aperçu en direct (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
 | Anti-triche | solution gardée en empreinte SHA-256 salée, vérifiée côté serveur ; le destinataire n'est renvoyé qu'après résolution ; le nom du père Noël n'est jamais renvoyé |
 | Destruction automatique | `PurgeService` : chaque heure, suppression des groupes une semaine après l'ouverture des cadeaux (Noël par défaut, heure modifiable par l'organisateur) |
 | Pas seulement en famille | vocabulaire général (« groupe ») : famille, amis, collègues ou classe |
