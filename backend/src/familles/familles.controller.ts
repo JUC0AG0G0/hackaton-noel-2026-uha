@@ -52,6 +52,11 @@ export class FamillesController {
     await this.service.retirerMembre(await this.service.authentifier(auth), id);
   }
 
+  @Post('famille/membres/:id/lien')
+  async nouveauLien(@Param('id', ParseUUIDPipe) id: string, @Headers('authorization') auth?: string) {
+    return this.service.nouveauLien(await this.service.authentifier(auth), id);
+  }
+
   @Get('famille/etat')
   async etat(@Headers('authorization') auth?: string) {
     return this.service.etat(await this.service.authentifier(auth));

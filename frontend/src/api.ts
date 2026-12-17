@@ -23,7 +23,7 @@ export type Moi = {
 };
 
 export type EtatFamille = {
-  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean }[];
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
   peutTirer: boolean;
@@ -77,6 +77,7 @@ export const api = {
   repondre: (reponse: string) => appeler<ResultatReponse>('POST', '/moi/reponse', { reponse }),
   ajouterMembre: (prenom: string) => appeler<{ id: string; prenom: string; jeton: string }>('POST', '/famille/membres', { prenom }),
   retirerMembre: (id: string) => appeler<void>('DELETE', `/famille/membres/${encodeURIComponent(id)}`),
+  nouveauLien: (id: string) => appeler<{ prenom: string; jeton: string }>('POST', `/famille/membres/${encodeURIComponent(id)}/lien`),
   etat: () => appeler<EtatFamille>('GET', '/famille/etat'),
   tirage: () => appeler<void>('POST', '/famille/tirage'),
 };

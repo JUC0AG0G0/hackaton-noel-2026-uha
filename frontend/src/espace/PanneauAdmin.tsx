@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, lienInvitation, type EtatFamille } from '../api';
+import { INTERVALLE_SUIVI_MS } from '../notifications';
 import Message, { texteErreur, type Retour } from './Message';
 
-type Props = Readonly<{ onChangement: () => void }>;
+type Props = Readonly<{ tiree?: boolean; onChangement: () => void }>;
 
 /** Outils de l'administrateur : inviter, suivre les inscriptions, lancer le tirage. */
-export default function PanneauAdmin({ onChangement }: Props) {
+export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
   const [etat, setEtat] = useState<EtatFamille | null>(null);
   const [prenom, setPrenom] = useState('');
   const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
@@ -14,7 +15,12 @@ export default function PanneauAdmin({ onChangement }: Props) {
   const recharger = useCallback(() => {
     api.etat().then(setEtat, (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }));
   }, []);
-  useEffect(recharger, [recharger]);
+  useEffect(() => {
+    recharger();
+    // Suivi en direct des inscriptions et des énigmes résolues
+    const minuteur = setInterval(recharger, INTERVALLE_SUIVI_MS);
+    return () => clearInterval(minuteur);
+  }, [recharger]);
 
   const agir = async (action: () => Promise<unknown>, succes?: string) => {
     try {
@@ -36,6 +42,12 @@ export default function PanneauAdmin({ onChangement }: Props) {
     });
   };
 
+  const regenerer = (id: string) =>
+    void agir(async () => {
+      const membre = await api.nouveauLien(id);
+      setInvitation({ prenom: membre.prenom, lien: lienInvitation(membre.jeton) });
+    }, 'Nouveau lien créé : l’ancien ne fonctionne plus');
+
   const copier = async (lien: string) => {
     try {
       await navigator.clipboard.writeText(lien);
@@ -49,6 +61,13 @@ export default function PanneauAdmin({ onChangement }: Props) {
     <section className="carte flex flex-col gap-4 border-[var(--or)]" aria-labelledby="titre-admin">
       <h2 id="titre-admin" className="m-0 text-2xl text-[var(--houx)]">🎩 Espace administrateur</h2>
 
+      {tiree && etat && (
+        <p className="m-0 font-bold">
+          Progression : {etat.membres.filter((m) => m.aDecouvert).length} / {etat.membres.length} pères Noël ont découvert leur destinataire
+        </p>
+      )}
+
+      {!tiree && (
       <form className="flex flex-wrap items-end gap-2" onSubmit={inviter}>
         <label className="flex grow flex-col gap-1 font-bold">
           Prénom du membre à inviter
@@ -56,6 +75,7 @@ export default function PanneauAdmin({ onChangement }: Props) {
         </label>
         <button type="submit" className="bouton">Inviter</button>
       </form>
+      )}
 
       {invitation && (
         <div className="rounded-xl bg-amber-50 p-3">
@@ -73,36 +93,51 @@ export default function PanneauAdmin({ onChangement }: Props) {
             {etat.membres.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 rounded-xl bg-white p-2">
                 <span>
-                  {m.pret ? '✅' : '⏳'} <strong>{m.prenom}</strong>
+                  {tiree ? (m.aDecouvert ? '🎁' : '🔒') : m.pret ? '✅' : '⏳'} <strong>{m.prenom}</strong>
                   {m.estAdmin && ' (admin)'}
-                  <span className="sr-only">{m.pret ? ' : énigme prête' : ' : énigme en attente'}</span>
+                  <span className="sr-only">
+                    {tiree
+                      ? m.aDecouvert
+                        ? ' : a découvert son destinataire'
+                        : ' : attend que son énigme soit résolue'
+                      : m.pret
+                        ? ' : énigme prête'
+                        : ' : énigme en attente'}
+                  </span>
                 </span>
-                {!m.estAdmin && (
+                <span className="flex gap-1">
+                <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => regenerer(m.id)}>
+                  Nouveau lien <span className="sr-only">pour {m.prenom}</span>
+                </button>
+                {!m.estAdmin && !tiree && (
                   <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => void agir(() => api.retirerMembre(m.id), `${m.prenom} a quitté la famille`)}>
                     Retirer <span className="sr-only">{m.prenom}</span>
                   </button>
                 )}
+                </span>
               </li>
             ))}
           </ul>
 
-          {etat.sansPereNoel.length > 0 && (
+          {!tiree && etat.sansPereNoel.length > 0 && (
             <p role="alert" className="m-0 rounded-xl bg-red-50 p-3">
               🥶 Personne n’accepte d’offrir à <strong>{etat.sansPereNoel.join(', ')}</strong>. Demande à quelqu’un de retirer son refus, sinon pas de tirage !
             </p>
           )}
-          {etat.sansDestinataire.length > 0 && (
+          {!tiree && etat.sansDestinataire.length > 0 && (
             <p role="alert" className="m-0 rounded-xl bg-red-50 p-3">
               🙅 <strong>{etat.sansDestinataire.join(', ')}</strong> refuse d’offrir à tout le monde.
             </p>
           )}
 
+          {!tiree && (
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="bouton bouton-or" disabled={!etat.peutTirer} onClick={() => void agir(api.tirage, 'Tirage effectué ! Que les énigmes commencent 🎁')}>
               🎲 Lancer le tirage des pères Noël
             </button>
             {etat.raison && <span className="text-sm">{etat.raison}</span>}
           </div>
+          )}
         </>
       )}
       <Message retour={retour} />

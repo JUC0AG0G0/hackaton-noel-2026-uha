@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ErreurApi, joursAvant, type Moi } from '../api';
+import Toasts, { type Toast } from '../components/Toasts';
 import Destinataire from '../espace/Destinataire';
 import FormulaireEnigme from '../espace/FormulaireEnigme';
 import PanneauAdmin from '../espace/PanneauAdmin';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
+import { changements, INTERVALLE_SUIVI_MS, notificationsDisponibles, notifierNavigateur } from '../notifications';
 import { lireJeton, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
@@ -21,10 +23,26 @@ export default function Espace() {
     lireJeton() ? { etat: 'chargement' } : { etat: 'absent', message: 'Ouvre le lien personnel reçu de ton administrateur, ou crée une famille.' },
   );
 
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [permission, setPermission] = useState(() => (notificationsDisponibles() ? Notification.permission : 'denied'));
+  const precedent = useRef<Moi | null>(null);
+  const prochainId = useRef(0);
+
+  const fermerToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
+
   const recharger = useCallback(() => {
     if (!lireJeton()) return;
     api.moi().then(
-      (moi) => setChargement({ etat: 'ok', moi }),
+      (moi) => {
+        // Compare avec la version précédente : notifie et met la page à jour toute seule
+        const messages = precedent.current ? changements(precedent.current, moi) : [];
+        precedent.current = moi;
+        if (messages.length) {
+          setToasts((t) => [...t, ...messages.map((texte) => ({ id: prochainId.current++, texte }))]);
+          notifierNavigateur(messages);
+        }
+        setChargement({ etat: 'ok', moi });
+      },
       (erreur) => {
         if (erreur instanceof ErreurApi && erreur.statut === 401) {
           oublierJeton();
@@ -37,8 +55,19 @@ export default function Espace() {
   }, []);
   useEffect(recharger, [recharger]);
 
+  // Mise à jour automatique : nouveaux membres, tirage, énigme résolue…
+  useEffect(() => {
+    const minuteur = setInterval(recharger, INTERVALLE_SUIVI_MS);
+    return () => clearInterval(minuteur);
+  }, [recharger]);
+
+  const activerNotifications = async () => {
+    setPermission(await Notification.requestPermission());
+  };
+
   const quitter = () => {
     oublierJeton();
+    precedent.current = null;
     setChargement({ etat: 'absent', message: 'Tu as quitté ton espace. Ton lien personnel permet d’y revenir.' });
   };
 
@@ -72,10 +101,17 @@ export default function Espace() {
           {texteCompteARebours(joursAvant(moi.famille.dateEvenement))}
         </p>
         <p className="m-0 text-sm opacity-90">
-          {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'}
+          {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'} La page se met à jour
+          toute seule.
         </p>
+        {permission === 'default' && (
+          <button type="button" className="bouton bouton-or self-start" onClick={() => void activerNotifications()}>
+            🔔 Me prévenir du tirage et de la révélation
+          </button>
+        )}
       </header>
 
+      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} onChangement={recharger} />}
       {tiree ? (
         <>
           {moi.enigmeAResoudre && <ResoudreEnigme enigme={moi.enigmeAResoudre} onResolue={recharger} />}
@@ -83,11 +119,11 @@ export default function Espace() {
         </>
       ) : (
         <>
-          {moi.membre.estAdmin && <PanneauAdmin onChangement={recharger} />}
           <FormulaireEnigme enigme={moi.membre.enigme} onEnregistre={recharger} />
           <Preferences moi={moi} onEnregistre={recharger} />
         </>
       )}
+      <Toasts toasts={toasts} onFermer={fermerToast} />
     </div>
   );
 }

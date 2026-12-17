@@ -54,7 +54,7 @@ export type VueMoi = {
 };
 
 export type EtatFamille = {
-  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean }[];
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
   peutTirer: boolean;
@@ -109,6 +109,16 @@ export class FamillesService {
     const aNettoyer = tous.filter((m) => m.refus.includes(id));
     for (const m of aNettoyer) m.refus = m.refus.filter((r) => r !== id);
     if (aNettoyer.length) await this.membres.save(aNettoyer);
+  }
+
+  /** Nouveau lien pour un membre qui a perdu le sien (l'ancien ne fonctionne plus). Possible même après le tirage. */
+  async nouveauLien(admin: Membre, id: string): Promise<{ prenom: string; jeton: string }> {
+    this.exigerAdmin(admin);
+    const membre = (await this.membresDe(admin.famille.id)).find((m) => m.id === id);
+    if (!membre) throw new NotFoundException('Membre introuvable');
+    const jeton = nouveauJeton();
+    await this.membres.update({ id }, { jetonHash: hacherJeton(jeton) });
+    return { prenom: membre.prenom, jeton };
   }
 
   async moi(membre: Membre): Promise<VueMoi> {
@@ -177,7 +187,7 @@ export class FamillesService {
     const analyse = analyser(tous.map((m) => m.id), this.refusDe(tous));
     const raison = this.raisonDeBlocage(admin, tous, analyse.sansPereNoel.length + analyse.sansDestinataire.length);
     return {
-      membres: tous.map((m) => ({ id: m.id, prenom: m.prenom, estAdmin: m.estAdmin, pret: m.enigme !== null })),
+      membres: tous.map((m) => ({ id: m.id, prenom: m.prenom, estAdmin: m.estAdmin, pret: m.enigme !== null, aDecouvert: m.enigmeResolue })),
       sansPereNoel: analyse.sansPereNoel.map(prenom),
       sansDestinataire: analyse.sansDestinataire.map(prenom),
       peutTirer: raison === null,
