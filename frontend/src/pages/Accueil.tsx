@@ -50,8 +50,8 @@ export default function Accueil() {
           <span className="etiquette">Lavable à 30°</span>
         </p>
         <p className="m-0 max-w-2xl rounded-lg bg-black/30 p-3 text-lg">
-          Le Secret Santa des familles, amis et collègues… fans d’escape game. Ton père Noël ne saura à qui il offre qu’une
-          fois <strong>son énigme résolue par toi</strong>.
+          Le Secret Santa des familles, amis et collègues… fans d’escape game. Ton cadeau restera ficelé
+          tant que tu n’auras pas <strong>résolu l’énigme de ton père Noël</strong>.
         </p>
         {espaces.length > 0 && (
           <nav aria-label="Mes groupes" className="flex flex-col items-center gap-2">

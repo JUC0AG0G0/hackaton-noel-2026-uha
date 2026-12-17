@@ -44,13 +44,24 @@ export default function LivraisonExpress({ onFermer, alea = aleaCrypto }: Readon
           </p>
         )}
         <button type="button" className="jeu-ciel relative h-72 w-full cursor-pointer overflow-hidden rounded-lg border-4 border-dashed border-[var(--sapin)] p-0" onClick={action} aria-label={partie && !fini ? 'Lâcher un cadeau' : 'Lancer la tournée'}>
-          <span className="traineau-jeu" style={{ left: `${X_TRAINEAU}%` }} aria-hidden="true">🛷🎅</span>
-          {partie?.cadeaux.map((c) => (
-            <span key={c.id} className="cadeau-jeu" style={{ left: `${X_TRAINEAU}%`, top: `${12 + c.y * 0.72}%` }} aria-hidden="true">🎁</span>
-          ))}
+          <span className="lune-jeu" aria-hidden="true" />
+          <span className="visee-jeu" style={{ left: `${X_TRAINEAU}%` }} aria-hidden="true" />
           {partie?.cheminees.map((c) => (
-            <span key={c.id} className="cheminee-jeu" style={{ left: `${c.x}%` }} aria-hidden="true" />
+            <span key={c.id} className="maison-jeu" style={{ left: `${c.x}%` }} aria-hidden="true">
+              <span className="maison-fumee" />
+              <span className="maison-cheminee" />
+              <span className="maison-toit" />
+              <span className="maison-murs">
+                <span className="maison-fenetre" />
+                <span className="maison-fenetre" />
+              </span>
+            </span>
           ))}
+          <span className="sol-jeu" aria-hidden="true" />
+          {partie?.cadeaux.map((c) => (
+            <span key={c.id} className="cadeau-jeu" style={{ left: `${X_TRAINEAU}%`, top: `${14 + c.y * 0.38}%`, rotate: `${c.y * 4}deg` }} aria-hidden="true">🎁</span>
+          ))}
+          <span className="traineau-jeu" style={{ left: `${X_TRAINEAU}%` }} aria-hidden="true">🦌🦌🛷🎅</span>
           {partie?.dernier && !fini && (
             <span key={partie.livres + partie.rates} className="resultat-jeu" aria-hidden="true">{partie.dernier === 'livre' ? 'Livré ! 🎉' : 'Raté… ❄️'}</span>
           )}

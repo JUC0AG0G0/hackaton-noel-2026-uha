@@ -19,8 +19,8 @@ export default function APropos() {
       titre="À propos"
       chapo={
         <p className="m-0 text-lg">
-          <strong>Lutin Codé</strong>, c’est le Secret Santa des familles, bandes d’amis, équipes et classes trop nombreuses… et fans d’escape game : ton père
-          Noël ne saura à qui il offre qu’une fois <strong>son énigme résolue par toi</strong>.
+          <strong>Lutin Codé</strong>, c’est le Secret Santa des familles, bandes d’amis, équipes et classes trop nombreuses… et fans d’escape game : ton cadeau
+          reste ficelé tant que tu n’as pas <strong>résolu l’énigme de ton père Noël</strong>.
         </p>
       }
     >
