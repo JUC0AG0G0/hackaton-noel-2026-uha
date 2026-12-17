@@ -1,6 +1,8 @@
-# Hackathon de Noël 2026 - UHA
+# Super Secret Santa · Hackathon de Noël 2026 - UHA
 
-Base de projet : front React, API NestJS, base PostgreSQL. Tout se lance avec une seule commande.
+Un Secret Santa où chaque père Noël écrit une énigme : il ne découvre à qui il offre que lorsque son destinataire l'a résolue. Sujet et correspondance avec le code : [`docs/sujet.md`](docs/sujet.md).
+
+Front React, API NestJS, base PostgreSQL. Tout se lance avec une seule commande.
 Dépôt : <https://github.com/JUC0AG0G0/hackaton-noel-2026-uha>
 
 ## Démarrer (dev)
@@ -31,6 +33,29 @@ docker compose down             # arrêter (les données sont gardées)
 docker compose down -v          # arrêter et effacer la base
 ```
 
+## Comment ça marche
+
+1. Sur l'accueil, crée une famille (nom, événement, date, ton prénom) : tu en es l'administrateur.
+2. Dans ton espace, invite chaque membre : un **lien personnel** (`/rejoindre/<jeton>`) est affiché une seule fois, envoie-le-lui.
+3. Chacun choisit ses refus et ses envies, puis écrit son énigme : devinette, QCM, anagramme ou cadenas (modèles fournis).
+4. L'administrateur lance le tirage quand tout le monde est prêt. Les blocages (personne n'accepte d'offrir à quelqu'un) sont signalés avant.
+5. Chacun résout l'énigme de son père Noël (indice après 3 essais). Le père Noël découvre alors son destinataire et ses envies.
+6. Le lendemain de l'événement, la famille est supprimée automatiquement.
+
+### API
+
+| Route | Rôle |
+| --- | --- |
+| `POST /api/familles` | Crée une famille et son administrateur, renvoie son jeton |
+| `GET /api/moi` | Espace du membre (jamais de solution ni de destinataire caché) |
+| `PUT /api/moi/preferences` | Refus et intérêts |
+| `PUT /api/moi/enigme` | Énigme du père Noël (solution stockée en empreinte salée) |
+| `POST /api/moi/reponse` | Répond à l'énigme de son père Noël |
+| `POST /api/famille/membres` · `DELETE /api/famille/membres/:id` | Inviter, retirer (admin) |
+| `GET /api/famille/etat` · `POST /api/famille/tirage` | Suivi des inscriptions et tirage (admin) |
+
+Authentification : `Authorization: Bearer <jeton du lien personnel>`.
+
 ## Stack
 
 | Partie | Techno |
@@ -45,9 +70,9 @@ docker compose down -v          # arrêter et effacer la base
 ```
 .
 ├── backend/            API NestJS (préfixe /api)
-│   └── src/            main.ts, app.module.ts, health.controller.ts, common/ (erreurs, pagination)
+│   └── src/            tirage/ (répartition), enigmes/ (formes, empreintes), familles/ (API, purge), common/
 ├── frontend/           React + Vite + Tailwind
-│   └── src/            router.tsx, pages/, components/, legal-info.ts
+│   └── src/            router.tsx, pages/ (Accueil, Espace, Rejoindre…), espace/ (préférences, énigmes, admin), api.ts
 ├── docs/               sujet, planning, notes
 ├── pgadmin/            serveur pgAdmin pré-déclaré
 ├── docker-compose.yml       dev
@@ -81,8 +106,12 @@ git push -u origin feat/ma-fonctionnalite
 
 Puis PR vers `main`, checks verts, merge commit. Détails dans [`AGENTS.md`](AGENTS.md).
 
+## Easter egg
+
+Sur n'importe quelle page, tape ↑ ↑ ↓ ↓ ← → ← → B A.
+
 ## À compléter
 
 - `frontend/src/legal-info.ts` : éditeur, e-mail, hébergeur, domaine
-- `docs/sujet.md` et `docs/planning.md`
+- `docs/planning.md` (rôles de l'équipe)
 - nom du runner dans `ci.yml` (`[self-hosted, hackathon]`) si le déploiement est utilisé
