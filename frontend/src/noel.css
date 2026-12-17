@@ -33,7 +33,7 @@
     color: var(--encre);
     /*
      * Nuit d'hiver tricotée : mailles en « V » par-dessus un ciel étoilé qui descend du bleu nuit
-     * au vert sapin, et un paysage enneigé (sapins, chalets) fixé en bas de l'écran.
+     * au vert sapin (le paysage enneigé est le composant <Paysage />, fixé en bas de l'écran).
      */
     background-color: #0c1f3a;
     background-image:
@@ -41,7 +41,6 @@
       linear-gradient(225deg, rgb(255 255 255 / 5%) 25%, transparent 25%),
       linear-gradient(135deg, rgb(0 0 0 / 10%) 25%, transparent 25%),
       linear-gradient(225deg, rgb(0 0 0 / 10%) 25%, transparent 25%),
-      url('/motifs/paysage.svg'),
       radial-gradient(1.5px 1.5px at 10% 12%, #fff 50%, transparent 51%),
       radial-gradient(1px 1px at 23% 30%, #fffc 50%, transparent 51%),
       radial-gradient(2px 2px at 37% 8%, #fff 50%, transparent 51%),
@@ -59,7 +58,6 @@
       14px 18px,
       14px 18px,
       14px 18px,
-      100% auto,
       auto,
       auto,
       auto,
@@ -77,7 +75,6 @@
       0 0,
       0 9px,
       0 9px,
-      bottom center,
       0 0,
       0 0,
       0 0,
@@ -90,8 +87,8 @@
       0 0,
       0 0,
       0 0;
-    background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-    background-attachment: scroll, scroll, scroll, scroll, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed;
+    background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-attachment: scroll, scroll, scroll, scroll, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed, fixed;
   }
 
   /* Bandes de frise en haut et en bas de chaque page, comme le bord côte d'un pull */
@@ -463,6 +460,32 @@
   animation: dandiner calc(var(--disco-duree, 1.2s) * 2) ease-in-out infinite alternate;
 }
 
+/* Paysage fixé en bas de l'écran, derrière tout le reste */
+.paysage {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: min(32vh, 300px);
+  pointer-events: none;
+}
+
+.sapin-decor {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* En disco et pendant la musique, les sapins dansent et leurs boules clignotent */
+.mode-disco .sapin-decor,
+.mode-fete .sapin-decor {
+  animation: sapin-danse 0.45s ease-in-out infinite alternate;
+}
+
+.mode-disco .sapin-boule,
+.mode-fete .sapin-boule {
+  animation: clignoter 0.3s steps(2) infinite;
+}
+
 /* Mode fête (« musique ») : tout bouge en rythme */
 .mode-fete main > * > * {
   animation: rebondir 0.4s ease-in-out infinite alternate;
@@ -501,38 +524,8 @@
   animation: balayer 1.6s ease-in-out infinite alternate-reverse;
 }
 
-.egaliseur {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 22vh;
-  transform: translateX(-50%);
-}
 
-.egaliseur span {
-  width: clamp(8px, 2.5vw, 22px);
-  height: 100%;
-  background: linear-gradient(to top, var(--sapin), var(--or), var(--houx));
-  border-radius: 4px 4px 0 0;
-  transform-origin: bottom;
-  animation: egaliser 0.5s ease-in-out infinite alternate;
-}
 
-.fete-titre {
-  position: absolute;
-  top: 18vh;
-  left: 50%;
-  margin: 0;
-  font-family: Bungee, system-ui, sans-serif;
-  font-size: clamp(1.4rem, 5vw, 3rem);
-  color: var(--or);
-  white-space: nowrap;
-  text-shadow: 3px 3px 0 var(--houx), 6px 6px 0 var(--encre);
-  animation: pulser 0.4s ease-in-out infinite alternate;
-}
 
 .couper-musique {
   position: fixed;
@@ -718,6 +711,15 @@
   }
 }
 
+@keyframes sapin-danse {
+  from {
+    transform: rotate(-9deg) scaleY(0.94);
+  }
+  to {
+    transform: rotate(9deg) scaleY(1.06);
+  }
+}
+
 @keyframes dandiner {
   from {
     transform: rotate(-2deg) scale(0.98);
@@ -762,23 +764,7 @@
   }
 }
 
-@keyframes egaliser {
-  from {
-    transform: scaleY(0.15);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
 
-@keyframes pulser {
-  from {
-    transform: translateX(-50%) scale(1) rotate(-3deg);
-  }
-  to {
-    transform: translateX(-50%) scale(1.12) rotate(3deg);
-  }
-}
 
 @keyframes disco {
   to {
@@ -794,7 +780,7 @@
 
 @keyframes tomber {
   to {
-    transform: translateY(110vh) rotate(360deg);
+    transform: translate(var(--derive, 0), 110vh) rotate(360deg);
   }
 }
 
@@ -856,10 +842,9 @@
   .mode-disco-fou main > * > *,
   .mode-fete main > * > *,
   .projecteur,
-  .egaliseur span,
   .traineau-jeu,
   .maison-fumee,
-  .fete-titre,
+  .sapin-decor,
   .mode-panne .ampoule {
     animation: none;
   }

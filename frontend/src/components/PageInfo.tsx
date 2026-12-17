@@ -11,7 +11,7 @@ type Props = Readonly<{
 /** Mise en page des pages de texte (à propos, pages légales) : titre, blocs, bouton de retour en haut et en bas. */
 export default function PageInfo({ titre, chapo, children }: Props) {
   return (
-    <div className="min-h-dvh bg-[var(--sapin)] px-4 pt-10 pb-20 text-slate-900">
+    <div className="min-h-dvh px-4 pt-10 pb-20 text-slate-900">
       <article className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="carte flex flex-col gap-3">
           <RetourAccueil className="self-start" />

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENEMENT_SECRET, retenirSecret, SECRETS, secretsTrouves, taper, type Secret } from '../secrets';
 import LivraisonExpress from '../jeux/LivraisonExpress';
+import { hasard } from '../hasard';
 import Neige from './Neige';
 
 // three.js ne se charge qu'à l'ouverture du jeu 3D
@@ -8,6 +9,9 @@ const TourDeCadeaux = lazy(() => import('../jeux/TourDeCadeaux'));
 
 /** Durée de passage du traîneau et de la danse du lutin. */
 export const DUREE_SURPRISE_MS = 9000;
+/** Pluie de cadeaux : combien par niveau, et lesquels. */
+export const CADEAUX_PAR_NIVEAU = 40;
+const CADEAUX_QUI_TOMBENT = ['🎁', '🎁', '🎀', '🧸', '🍬', '🍪', '⭐', '🎄', '🧦'];
 /** Clics rapides sur la guirlande pour la faire disjoncter. */
 export const CLICS_AMPOULES = 5;
 export const TITRE_ABSENT = '🎅 Reviens, les lutins s’ennuient !';
@@ -136,20 +140,24 @@ export default function Secrets() {
       {niveaux.tempete > 0 && <Neige tempete intensite={niveaux.tempete} />}
       {niveaux.cadeaux > 0 && (
         <div aria-hidden="true" data-testid="pluie-cadeaux">
-          {Array.from({ length: 24 * niveaux.cadeaux }, (_, i) => (
-            <span
-              key={i}
-              className="flocon flocon-pere-noel"
-              style={{
-                left: `${(i * 41) % 100}%`,
-                fontSize: `${1.4 + (i % 3) * 0.4}rem`,
-                animationDuration: `${(3 + (i % 4)) / Math.sqrt(niveaux.cadeaux)}s`,
-                animationDelay: `${-(i % 7) * 0.5}s`,
-              }}
-            >
-              {['🎁', '🎀', '🧸', '🍬', '🍪', '⭐'][i % 6]}
-            </span>
-          ))}
+          {Array.from({ length: CADEAUX_PAR_NIVEAU * niveaux.cadeaux }, (_, i) => {
+            const duree = (3 + hasard(i, 41) * 5) / Math.sqrt(niveaux.cadeaux);
+            return (
+              <span
+                key={i}
+                className="flocon flocon-pere-noel"
+                style={{
+                  left: `${hasard(i, 42) * 100}%`,
+                  fontSize: `${1.1 + hasard(i, 43) * 1.3}rem`,
+                  animationDuration: `${duree}s`,
+                  animationDelay: `${-hasard(i, 44) * duree}s`,
+                  ['--derive' as string]: `${(hasard(i, 45) - 0.5) * 40}vw`,
+                }}
+              >
+                {CADEAUX_QUI_TOMBENT[Math.floor(hasard(i, 46) * CADEAUX_QUI_TOMBENT.length)]}
+              </span>
+            );
+          })}
         </div>
       )}
       {passagers.includes('traineau') && (
@@ -169,12 +177,6 @@ export default function Secrets() {
         <div className="fete" aria-hidden="true" data-testid="fete">
           <span className="projecteur projecteur-gauche" />
           <span className="projecteur projecteur-droit" />
-          <div className="egaliseur">
-            {Array.from({ length: 16 }, (_, i) => (
-              <span key={i} style={{ animationDelay: `${-(i * 0.13) % 0.9}s`, animationDuration: `${0.35 + (i % 5) * 0.08}s` }} />
-            ))}
-          </div>
-          <p className="fete-titre">🎶 Mode fête 🎶</p>
         </div>
       )}
       {musique && (

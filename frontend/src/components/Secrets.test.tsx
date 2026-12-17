@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signalerSecret } from '../secrets';
-import Secrets, { DUREE_SURPRISE_MS, messageConsole, NIVEAU_MAX, TITRE_ABSENT } from './Secrets';
+import Secrets, { CADEAUX_PAR_NIVEAU, DUREE_SURPRISE_MS, messageConsole, NIVEAU_MAX, TITRE_ABSENT } from './Secrets';
 
 const arreter = vi.fn();
 let finMorceau: (() => void) | undefined;
@@ -42,7 +42,7 @@ describe('<Secrets />', () => {
     expect(screen.getByTestId('neige').children.length).toBe(flocons * 2);
     taperMot('cadeau');
     taperMot('cadeau');
-    expect(screen.getByTestId('pluie-cadeaux').children).toHaveLength(48);
+    expect(screen.getByTestId('pluie-cadeaux').children).toHaveLength(CADEAUX_PAR_NIVEAU * 2);
     taperMot('disco');
     expect(document.body.classList.contains('mode-disco')).toBe(true);
     expect(document.body.classList.contains('mode-disco-fou')).toBe(false);

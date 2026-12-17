@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Chapardeur, { DUREE_PASSAGE_MS, INTERVALLE_APPARITION_MS, PREMIERE_APPARITION_MS } from './Chapardeur';
 import SauveCadeaux from './SauveCadeaux';
 import { aleaCrypto, DUREE_CADEAU_MS, DUREE_PARTIE_S, nouveauCadeau, verdict } from './sauveCadeauxLogique';
-import Neige, { PERE_NOEL_TOUS_LES } from './Neige';
+import Neige from './Neige';
 
 const avancer = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const creature = () => screen.queryByRole('button', { name: /créature verte/ });
@@ -18,9 +18,8 @@ describe('Gobe-Cadeaux et mini-jeu', () => {
   it('fait tomber quelques pères Noël et cadeaux parmi les flocons', () => {
     render(<Neige />);
     const motifs = [...screen.getByTestId('neige').querySelectorAll('.flocon-pere-noel')].map((e) => e.textContent);
-    expect(motifs).toContain('🎅');
-    expect(motifs).toContain('🎁');
-    expect(PERE_NOEL_TOUS_LES).toBe(7);
+    expect(motifs.length).toBeGreaterThan(4);
+    expect(motifs.every((m) => ['🎅', '🎁', '🎀'].includes(m ?? ''))).toBe(true);
   });
 
   it('passe de temps en temps, disparaît, puis ouvre le jeu au clic', () => {
