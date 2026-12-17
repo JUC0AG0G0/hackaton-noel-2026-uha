@@ -14,7 +14,15 @@ export type EnigmePublique = {
 };
 
 export type Moi = {
-  membre: { id: string; prenom: string; estAdmin: boolean; interets: string[]; refus: string[]; enigme: EnigmePublique | null };
+  membre: {
+    id: string;
+    prenom: string;
+    estAdmin: boolean;
+    interets: string[];
+    refus: string[];
+    enigme: EnigmePublique | null;
+    email: string | null;
+  };
   famille: {
     id: string;
     nom: string;
@@ -30,7 +38,8 @@ export type Moi = {
 
 export type EtatFamille = {
   codeInvitation: string;
-  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
+  slackConnecte: boolean;
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean; joignable: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
   peutTirer: boolean;
@@ -84,6 +93,12 @@ export const api = {
     appeler<{ jeton: string }>('POST', `/invitations/${encodeURIComponent(code)}`, { prenom }, null),
   changerLienFamille: () => appeler<{ codeInvitation: string }>('POST', '/famille/invitation'),
   moi: () => appeler<Moi>('GET', '/moi'),
+  majContact: (email: string | null) => appeler<void>('PUT', '/moi/contact', { email }),
+  clePush: () => appeler<{ cle: string | null }>('GET', '/push/cle', undefined, null),
+  abonnerPush: (abonnement: PushSubscriptionJSON) => appeler<void>('POST', '/moi/push', abonnement),
+  desabonnerPush: (endpoint: string) => appeler<void>('DELETE', '/moi/push', { endpoint }),
+  majSlack: (webhook: string | null) => appeler<void>('PUT', '/famille/slack', { webhook }),
+  relancer: () => appeler<{ relances: number }>('POST', '/famille/relance'),
   majPreferences: (corps: { refus: string[]; interets: string[] }) => appeler<void>('PUT', '/moi/preferences', corps),
   majEnigme: (corps: SaisieEnigme) => appeler<void>('PUT', '/moi/enigme', corps),
   repondre: (reponse: string) => appeler<ResultatReponse>('POST', '/moi/reponse', { reponse }),

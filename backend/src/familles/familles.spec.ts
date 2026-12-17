@@ -2,6 +2,11 @@ import { BadRequestException, ConflictException, ForbiddenException, NotFoundExc
 import { randomUUID } from 'crypto';
 import type { FindOperator, Repository } from 'typeorm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ConfigService } from '@nestjs/config';
+import { vi } from 'vitest';
+import { CoffreJetons } from '../notifications/coffre-jetons';
+import type { NotificationsService } from '../notifications/notifications.service';
+import type { PushService } from '../notifications/push.service';
 import { Famille } from './famille.entity';
 import { FamillesController } from './familles.controller';
 import { FamillesService } from './familles.service';
@@ -63,15 +68,27 @@ const enigme = (solution = 'sapin') => ({ type: 'devinette' as const, scenario: 
 describe('Super Secret Santa (service)', () => {
   let base: ReturnType<typeof fausseBase>;
   let service: FamillesService;
+  let notifier: Record<string, ReturnType<typeof vi.fn>>;
+  const coffre = new CoffreJetons(new ConfigService({ APP_SECRET: 'secret-de-test', SITE_URL: 'https://noel.test' }));
   const bearer = (jeton: string) => `Bearer ${jeton}`;
   const connecter = (jeton: string) => service.authentifier(bearer(jeton));
 
   beforeEach(() => {
     base = fausseBase();
+    notifier = {
+      bienvenue: vi.fn(),
+      arrivee: vi.fn(),
+      tirage: vi.fn(),
+      destinataireRevele: vi.fn(),
+      relance: vi.fn(),
+      connecterSlack: vi.fn().mockResolvedValue(true),
+    };
     service = new FamillesService(
       base.repoFamilles as unknown as Repository<Famille>,
       base.repoMembres as unknown as Repository<Membre>,
-      (max) => max - 1,
+      coffre,
+      notifier as unknown as NotificationsService,
+      (max: number) => max - 1,
     );
   });
 
@@ -236,6 +253,55 @@ describe('Super Secret Santa (service)', () => {
     expect(vue.famille).toMatchObject({ nom: 'Les collègues', dateEvenement: null });
   });
 
+  it('garde le lien personnel chiffré pour pouvoir le renvoyer', async () => {
+    const { b } = await familleDeTrois();
+    const stocke = base.membres.get(b.id)!;
+    expect(stocke.jetonChiffre).not.toContain(b.jeton);
+    expect(coffre.lienPersonnel(stocke.jetonChiffre)).toBe(`https://noel.test/rejoindre/${b.jeton}`);
+    expect(notifier.arrivee).toHaveBeenCalledWith(expect.objectContaining({ nom: 'Famille' }), 'Cléa', 3);
+  });
+
+  it('enregistre l’e-mail, envoie le lien de bienvenue une seule fois, et permet de l’effacer', async () => {
+    const { b } = await familleDeTrois();
+    await service.majContact(await connecter(b.jeton), '  Bob@Exemple.FR ');
+    expect(base.membres.get(b.id)!.email).toBe('bob@exemple.fr');
+    expect(notifier.bienvenue).toHaveBeenCalledTimes(1);
+    await service.majContact(await connecter(b.jeton), 'bob@exemple.fr');
+    expect(notifier.bienvenue).toHaveBeenCalledTimes(1);
+    expect((await service.moi(await connecter(b.jeton))).membre.email).toBe('bob@exemple.fr');
+    await service.majContact(await connecter(b.jeton), null);
+    expect(base.membres.get(b.id)!.email).toBeNull();
+  });
+
+  it('branche le canal Slack après un message de test, et le débranche', async () => {
+    const { jAdmin } = await familleDeTrois();
+    await service.majSlack(await connecter(jAdmin), 'https://hooks.slack.com/services/T0/B0/abcdefghij');
+    const etat = await service.etat(await connecter(jAdmin));
+    expect(etat.slackConnecte).toBe(true);
+    expect(JSON.stringify(etat)).not.toContain('hooks.slack.com');
+    notifier.connecterSlack.mockResolvedValueOnce(false);
+    await expect(service.majSlack(await connecter(jAdmin), 'https://hooks.slack.com/services/T0/B0/mauvais000')).rejects.toThrow('Slack refuse');
+    await service.majSlack(await connecter(jAdmin), null);
+    expect((await service.etat(await connecter(jAdmin))).slackConnecte).toBe(false);
+  });
+
+  it('relance ceux qui n’ont pas écrit leur énigme, puis ceux qui n’ont pas résolu celle de leur père Noël', async () => {
+    const { jAdmin, admin, b, c } = await familleDeTrois();
+    await service.majEnigme(await connecter(jAdmin), enigme('mot'));
+    expect(await service.relancer(await connecter(jAdmin))).toEqual({ relances: 2 });
+    expect(notifier.relance).toHaveBeenLastCalledWith(expect.anything(), [expect.objectContaining({ prenom: 'Bob' }), expect.objectContaining({ prenom: 'Cléa' })], true);
+    for (const j of [b.jeton, c.jeton]) await service.majEnigme(await connecter(j), enigme('mot'));
+    await service.tirage(await connecter(jAdmin));
+    expect(notifier.tirage).toHaveBeenCalledWith(expect.anything(), expect.arrayContaining([expect.objectContaining({ prenom: 'Bob' })]));
+    expect(await service.relancer(await connecter(jAdmin))).toEqual({ relances: 3 });
+    expect(notifier.relance).toHaveBeenLastCalledWith(expect.anything(), expect.any(Array), false);
+    for (const j of [jAdmin, b.jeton, c.jeton]) await service.repondre(await connecter(j), 'mot');
+    expect(notifier.destinataireRevele).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), 3, 3);
+    await expect(service.relancer(await connecter(jAdmin))).rejects.toThrow('Personne à relancer');
+    await expect(service.relancer(await connecter(b.jeton))).rejects.toThrow(ForbiddenException);
+    expect(admin).toBeDefined();
+  });
+
   it('supprime les familles dont l’événement est passé', async () => {
     await familleDeTrois();
     await service.creer({ nom: 'Collègues', evenement: 'Pot de fin d’année', prenom: 'Zoé' });
@@ -260,7 +326,8 @@ describe('FamillesController', () => {
         },
       },
     ) as unknown as FamillesService;
-    const ctrl = new FamillesController(service);
+    const push = { clePublique: 'cle', abonner: vi.fn(), desabonner: vi.fn() } as unknown as PushService;
+    const ctrl = new FamillesController(service, push);
     const auth = 'Bearer j';
     expect(await ctrl.creer({} as never)).toBe('creer');
     expect(await ctrl.moi(auth)).toBe('moi');
@@ -275,9 +342,18 @@ describe('FamillesController', () => {
     expect(await ctrl.rejoindre('c', { prenom: 'Z' })).toBe('rejoindre');
     expect(await ctrl.changerLienFamille(auth)).toBe('changerLienFamille');
     expect(await ctrl.nouveauLien('id', auth)).toBe('nouveauLien');
+    await ctrl.contact({ email: 'a@b.fr' }, auth);
+    await ctrl.slack({ webhook: null }, auth);
+    expect(await ctrl.relancer(auth)).toBe('relancer');
+    expect(ctrl.clePush()).toEqual({ cle: 'cle' });
+    const abonnement = { endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'p', auth: 'a' } };
+    await ctrl.abonner(abonnement, auth);
+    await ctrl.desabonner({ endpoint: abonnement.endpoint }, auth);
+    expect(push.abonner).toHaveBeenCalledWith(membre, abonnement);
+    expect(push.desabonner).toHaveBeenCalledWith(membre, abonnement.endpoint);
     expect(appels.filter((a) => a !== 'authentifier')).toEqual([
       'creer', 'moi', 'majPreferences', 'majEnigme', 'repondre', 'ajouterMembre', 'retirerMembre', 'etat', 'tirage',
-      'infosInvitation', 'rejoindre', 'changerLienFamille', 'nouveauLien',
+      'infosInvitation', 'rejoindre', 'changerLienFamille', 'nouveauLien', 'majContact', 'majSlack', 'relancer',
     ]);
   });
 });

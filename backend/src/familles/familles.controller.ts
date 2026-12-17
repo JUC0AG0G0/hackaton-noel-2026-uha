@@ -1,6 +1,17 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AjouterMembreDto, CreerFamilleDto, EnigmeDto, PreferencesDto, ReponseDto } from './familles.dto';
+import { PushService } from '../notifications/push.service';
+import {
+  AbonnementPushDto,
+  AjouterMembreDto,
+  ContactDto,
+  CreerFamilleDto,
+  DesabonnementPushDto,
+  EnigmeDto,
+  PreferencesDto,
+  ReponseDto,
+  SlackDto,
+} from './familles.dto';
 import { FamillesService } from './familles.service';
 
 /**
@@ -11,7 +22,10 @@ import { FamillesService } from './familles.service';
 @ApiBearerAuth()
 @Controller()
 export class FamillesController {
-  constructor(private readonly service: FamillesService) {}
+  constructor(
+    private readonly service: FamillesService,
+    private readonly push: PushService,
+  ) {}
 
   @Post('familles')
   creer(@Body() dto: CreerFamilleDto) {
@@ -70,6 +84,41 @@ export class FamillesController {
   @Post('famille/membres/:id/lien')
   async nouveauLien(@Param('id', ParseUUIDPipe) id: string, @Headers('authorization') auth?: string) {
     return this.service.nouveauLien(await this.service.authentifier(auth), id);
+  }
+
+  @Put('moi/contact')
+  @HttpCode(204)
+  async contact(@Body() dto: ContactDto, @Headers('authorization') auth?: string) {
+    await this.service.majContact(await this.service.authentifier(auth), dto.email);
+  }
+
+  /** Clé publique VAPID, pour que le navigateur s'abonne aux notifications (null si désactivées). */
+  @Get('push/cle')
+  clePush() {
+    return { cle: this.push.clePublique };
+  }
+
+  @Post('moi/push')
+  @HttpCode(204)
+  async abonner(@Body() dto: AbonnementPushDto, @Headers('authorization') auth?: string) {
+    await this.push.abonner(await this.service.authentifier(auth), dto);
+  }
+
+  @Delete('moi/push')
+  @HttpCode(204)
+  async desabonner(@Body() dto: DesabonnementPushDto, @Headers('authorization') auth?: string) {
+    await this.push.desabonner(await this.service.authentifier(auth), dto.endpoint);
+  }
+
+  @Put('famille/slack')
+  @HttpCode(204)
+  async slack(@Body() dto: SlackDto, @Headers('authorization') auth?: string) {
+    await this.service.majSlack(await this.service.authentifier(auth), dto.webhook);
+  }
+
+  @Post('famille/relance')
+  async relancer(@Headers('authorization') auth?: string) {
+    return this.service.relancer(await this.service.authentifier(auth));
   }
 
   @Get('famille/etat')

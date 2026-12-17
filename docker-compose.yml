@@ -47,6 +47,15 @@ services:
       DB_SYNC: "true"
       # Jeton de l'espace d'administration (/admin) en dev : « dev ». La prod utilise le secret ADMIN_TOKEN.
       ADMIN_TOKEN: ${ADMIN_TOKEN:-dev}
+      # Notifications en dev : les e-mails partent vers Mailpit (http://localhost:8025), jamais vers de vraies adresses.
+      # APP_SECRET chiffre les liens personnels envoyés ; en prod, c'est un secret GitHub.
+      APP_SECRET: ${APP_SECRET:-dev}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: "Super Secret Santa <santa@localhost>"
+      # Notifications web : génère des clés avec « npx web-push generate-vapid-keys » (facultatif en dev)
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       SITE_URL: http://localhost:5173
     ports:
       - "127.0.0.1:3000:3000"
@@ -55,6 +64,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Boîte mail de test : tous les e-mails envoyés en dev s'affichent sur http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
 
   frontend:
     image: node:22-alpine

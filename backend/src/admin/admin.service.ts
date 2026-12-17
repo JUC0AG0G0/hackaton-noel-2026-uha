@@ -11,8 +11,9 @@ import { createHash, timingSafeEqual } from 'crypto';
 import { Repository } from 'typeorm';
 import { aujourdhui } from '../common/dates';
 import { Famille } from '../familles/famille.entity';
-import { hacherJeton, jetonDepuisEntete, nouveauJeton } from '../familles/jetons';
+import { jetonDepuisEntete, nouveauJeton } from '../familles/jetons';
 import { Membre } from '../familles/membre.entity';
+import { CoffreJetons } from '../notifications/coffre-jetons';
 
 export type FamilleAdmin = {
   id: string;
@@ -34,6 +35,7 @@ export class AdminService {
     @InjectRepository(Famille) private readonly familles: Repository<Famille>,
     @InjectRepository(Membre) private readonly membres: Repository<Membre>,
     private readonly config: ConfigService,
+    private readonly coffre: CoffreJetons,
   ) {}
 
   verifier(entete: string | undefined): void {
@@ -88,7 +90,8 @@ export class AdminService {
         famille: famille as Famille,
         prenom: ancien.prenom,
         estAdmin: ancien.estAdmin,
-        jetonHash: hacherJeton(jeton),
+        ...this.coffre.proteger(jeton),
+        email: ancien.email,
         interets: ancien.interets,
         refus: [],
         enigme: null,

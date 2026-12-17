@@ -105,19 +105,12 @@ describe('<Espace />', () => {
     }
   });
 
-  it('propose d’activer les notifications du navigateur', async () => {
-    const demande = vi.fn().mockResolvedValue('granted');
-    vi.stubGlobal('Notification', Object.assign(vi.fn(), { permission: 'default', requestPermission: demande }));
-    try {
-      enregistrerJeton('j');
-      m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false } }));
-      afficher();
-      fireEvent.click(await screen.findByRole('button', { name: /Me prévenir/ }));
-      await vi.waitFor(() => expect(screen.queryByRole('button', { name: /Me prévenir/ })).toBeNull());
-      expect(demande).toHaveBeenCalled();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it('propose d’être prévenu par e-mail ou notification', async () => {
+    enregistrerJeton('j');
+    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false, email: 'jules@x.fr' } }));
+    afficher();
+    expect(await screen.findByRole('heading', { name: /Me prévenir/ })).toBeTruthy();
+    expect((screen.getByLabelText(/Mon e-mail/) as HTMLInputElement).value).toBe('jules@x.fr');
   });
 
   it('affiche un groupe sans date, sans compte à rebours', async () => {

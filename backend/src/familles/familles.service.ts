@@ -25,6 +25,8 @@ import { analyser, tirer, type Alea } from '../tirage/tirage';
 import { AjouterMembreDto, CreerFamilleDto, EnigmeDto, PreferencesDto } from './familles.dto';
 import { Famille } from './famille.entity';
 import { INTERETS } from './interets';
+import { CoffreJetons } from '../notifications/coffre-jetons';
+import { NotificationsService } from '../notifications/notifications.service';
 import { hacherJeton, jetonDepuisEntete, nouveauJeton } from './jetons';
 import { Membre } from './membre.entity';
 
@@ -49,6 +51,7 @@ export type VueMoi = {
     interets: string[];
     refus: string[];
     enigme: (EnigmePublique & { indice: string | null }) | null;
+    email: string | null;
   };
   famille: Pick<Famille, 'id' | 'nom' | 'evenement' | 'dateEvenement' | 'statut'>;
   autres: { id: string; prenom: string }[];
@@ -64,7 +67,9 @@ export type InfosInvitation = Pick<Famille, 'nom' | 'evenement' | 'dateEvenement
 export type EtatFamille = {
   /** Code du lien commun à partager à toute la famille. */
   codeInvitation: string;
-  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
+  /** Un canal Slack est branché (l'adresse du webhook n'est jamais renvoyée). */
+  slackConnecte: boolean;
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean; joignable: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
   peutTirer: boolean;
@@ -76,6 +81,8 @@ export class FamillesService {
   constructor(
     @InjectRepository(Famille) private readonly familles: Repository<Famille>,
     @InjectRepository(Membre) private readonly membres: Repository<Membre>,
+    private readonly coffre: CoffreJetons,
+    private readonly notifier: NotificationsService,
     @Optional() @Inject(ALEA) private readonly alea: Alea = aleaCrypto,
   ) {}
 
@@ -107,6 +114,7 @@ export class FamillesService {
     this.exigerInscriptions(admin);
     const jeton = await this.inscrire(admin.famille, dto.prenom, false);
     const membre = await this.membres.findOne({ where: { jetonHash: hacherJeton(jeton) } });
+    await this.annoncerArrivee(admin.famille, membre!.prenom);
     return { id: membre!.id, prenom: membre!.prenom, jeton };
   }
 
@@ -135,7 +143,9 @@ export class FamillesService {
     if (famille.statut !== 'inscriptions') throw new ConflictException('Le tirage a déjà eu lieu : les inscriptions sont fermées');
     const deja = (await this.membresDe(famille.id)).some((m) => normaliserPrenom(m.prenom) === normaliserPrenom(prenom));
     if (deja) throw new ConflictException(`Quelqu’un s’appelle déjà « ${prenom.trim()} » dans cette famille : ajoute une initiale`);
-    return { jeton: await this.inscrire(famille, prenom, false) };
+    const jeton = await this.inscrire(famille, prenom, false);
+    await this.annoncerArrivee(famille, prenom.trim());
+    return { jeton };
   }
 
   /** Change le lien commun (l'ancien ne fonctionne plus), par exemple s'il a trop circulé. */
@@ -152,7 +162,7 @@ export class FamillesService {
     const membre = (await this.membresDe(admin.famille.id)).find((m) => m.id === id);
     if (!membre) throw new NotFoundException('Membre introuvable');
     const jeton = nouveauJeton();
-    await this.membres.update({ id }, { jetonHash: hacherJeton(jeton) });
+    await this.membres.update({ id }, this.coffre.proteger(jeton));
     return { prenom: membre.prenom, jeton };
   }
 
@@ -169,6 +179,7 @@ export class FamillesService {
         interets: membre.interets,
         refus: membre.refus,
         enigme: membre.enigme ? { ...versPublique(membre.enigme), indice: membre.enigme.indice } : null,
+        email: membre.email,
       },
       famille: { id, nom, evenement, dateEvenement, statut },
       autres: tous.filter((m) => m.id !== membre.id).map((m) => ({ id: m.id, prenom: m.prenom })),
@@ -208,6 +219,9 @@ export class FamillesService {
     if (pereNoel.enigmeResolue) return { correct: true, tentatives: membre.tentatives, indice: null };
     if (verifierReponse(reponse, pereNoel.enigme)) {
       await this.membres.update({ id: pereNoel.id }, { enigmeResolue: true });
+      const tous = await this.membresDe(membre.famille.id);
+      const trouves = tous.filter((m) => m.enigmeResolue || m.id === pereNoel.id).length;
+      await this.notifier.destinataireRevele(pereNoel, membre.famille, trouves, tous.length);
       return { correct: true, tentatives: membre.tentatives, indice: null };
     }
     const tentatives = membre.tentatives + 1;
@@ -225,7 +239,15 @@ export class FamillesService {
     const codeInvitation = admin.famille.codeInvitation ?? (await this.changerLienFamille(admin)).codeInvitation;
     return {
       codeInvitation,
-      membres: tous.map((m) => ({ id: m.id, prenom: m.prenom, estAdmin: m.estAdmin, pret: m.enigme !== null, aDecouvert: m.enigmeResolue })),
+      slackConnecte: !!admin.famille.slackWebhook,
+      membres: tous.map((m) => ({
+        id: m.id,
+        prenom: m.prenom,
+        estAdmin: m.estAdmin,
+        pret: m.enigme !== null,
+        aDecouvert: m.enigmeResolue,
+        joignable: !!m.email,
+      })),
       sansPereNoel: analyse.sansPereNoel.map(prenom),
       sansDestinataire: analyse.sansDestinataire.map(prenom),
       peutTirer: raison === null,
@@ -242,6 +264,36 @@ export class FamillesService {
     for (const m of tous) m.destinataireId = repartition.get(m.id)!;
     await this.membres.save(tous);
     await this.familles.update({ id: admin.famille.id }, { statut: 'tiree' });
+    await this.notifier.tirage(admin.famille, tous);
+  }
+
+  /** E-mail facultatif : à l'enregistrement, il reçoit son lien personnel pour revenir sans rien ressaisir. */
+  async majContact(membre: Membre, email: string | null): Promise<void> {
+    const propre = email?.trim().toLowerCase() || null;
+    await this.membres.update({ id: membre.id }, { email: propre });
+    if (propre && propre !== membre.email) await this.notifier.bienvenue({ ...membre, email: propre }, membre.famille);
+  }
+
+  /** Branche (ou débranche) le canal Slack du groupe ; un message de test vérifie le webhook. */
+  async majSlack(admin: Membre, webhook: string | null): Promise<void> {
+    this.exigerAdmin(admin);
+    if (webhook && !(await this.notifier.connecterSlack(admin.famille, webhook))) {
+      throw new BadRequestException('Slack refuse ce webhook : vérifie l’adresse copiée');
+    }
+    await this.familles.update({ id: admin.famille.id }, { slackWebhook: webhook || null });
+  }
+
+  /** Relance ceux qui font attendre le groupe : énigme pas écrite, ou énigme de leur père Noël pas résolue. */
+  async relancer(admin: Membre): Promise<{ relances: number }> {
+    this.exigerAdmin(admin);
+    const tous = await this.membresDe(admin.famille.id);
+    const avantTirage = admin.famille.statut === 'inscriptions';
+    const enAttente = avantTirage
+      ? tous.filter((m) => !m.enigme)
+      : tous.filter((m) => tous.some((p) => p.destinataireId === m.id && !p.enigmeResolue));
+    if (!enAttente.length) throw new BadRequestException('Personne à relancer : tout le monde est à jour 🎉');
+    await this.notifier.relance(admin.famille, enAttente, avantTirage);
+    return { relances: enAttente.length };
   }
 
   /**
@@ -261,7 +313,8 @@ export class FamillesService {
       famille,
       prenom: prenom.trim(),
       estAdmin,
-      jetonHash: hacherJeton(jeton),
+      ...this.coffre.proteger(jeton),
+      email: null,
       interets: [],
       refus: [],
       enigme: null,
@@ -270,6 +323,11 @@ export class FamillesService {
       tentatives: 0,
     });
     return jeton;
+  }
+
+  private async annoncerArrivee(famille: Famille, prenom: string): Promise<void> {
+    const total = (await this.membresDe(famille.id)).length;
+    await this.notifier.arrivee(famille, prenom, total);
   }
 
   private async familleParCode(code: string): Promise<Famille> {

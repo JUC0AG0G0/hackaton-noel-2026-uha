@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  IsEmail,
   IsArray,
   IsDateString,
   IsIn,
@@ -8,12 +10,16 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
+  ValidateIf,
+  ValidateNested,
   Length,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
 import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
+import { WEBHOOK_SLACK } from '../notifications/slack.service';
 import { INTERETS } from './interets';
 
 export class CreerFamilleDto {
@@ -106,4 +112,50 @@ export class ReponseDto {
   @IsString()
   @Length(1, 100)
   reponse: string;
+}
+
+export class ContactDto {
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'jules@exemple.fr', description: 'null ou vide pour ne plus recevoir d’e-mails' })
+  @ValidateIf((dto: ContactDto) => !!dto.email)
+  @IsEmail({}, { message: 'Adresse e-mail invalide' })
+  @MaxLength(254)
+  email: string | null;
+}
+
+export class SlackDto {
+  @ApiPropertyOptional({ type: String, nullable: true, example: 'https://hooks.slack.com/services/T000/B000/XXXX' })
+  @ValidateIf((dto: SlackDto) => !!dto.webhook)
+  @Matches(WEBHOOK_SLACK, { message: 'L’adresse doit être un webhook entrant Slack (https://hooks.slack.com/services/…)' })
+  webhook: string | null;
+}
+
+class ClesPushDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 200)
+  p256dh: string;
+
+  @ApiProperty()
+  @IsString()
+  @Length(1, 100)
+  auth: string;
+}
+
+export class AbonnementPushDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 1000)
+  endpoint: string;
+
+  @ApiProperty({ type: ClesPushDto })
+  @ValidateNested()
+  @Type(() => ClesPushDto)
+  keys: ClesPushDto;
+}
+
+export class DesabonnementPushDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 1000)
+  endpoint: string;
 }

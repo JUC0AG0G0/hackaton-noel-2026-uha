@@ -37,6 +37,12 @@ describe('client API', () => {
     await api.retirerMembre('a/b');
     await api.etat();
     await expect(api.tirage()).resolves.toBeUndefined();
+    await api.majContact(null);
+    await api.clePush();
+    await api.abonnerPush({ endpoint: 'e' });
+    await api.desabonnerPush('e');
+    await api.majSlack(null);
+    await api.relancer();
     expect(fetchMock.mock.calls.map(([url, init]) => `${init.method} ${url}`)).toEqual([
       'POST /api/familles',
       'GET /api/moi',
@@ -46,6 +52,12 @@ describe('client API', () => {
       'DELETE /api/famille/membres/a%2Fb',
       'GET /api/famille/etat',
       'POST /api/famille/tirage',
+      'PUT /api/moi/contact',
+      'GET /api/push/cle',
+      'POST /api/moi/push',
+      'DELETE /api/moi/push',
+      'PUT /api/famille/slack',
+      'POST /api/famille/relance',
     ]);
     expect(fetchMock.mock.calls[1][1].headers).toEqual({});
   });

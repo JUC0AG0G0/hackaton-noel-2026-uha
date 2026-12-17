@@ -42,5 +42,5 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Charte de Noël, responsive | thème « pull de Noël moche » (`frontend/src/noel.css`) : mailles de tricot, frise pixel (rennes, sapins, flocons), guirlande qui clignote, étiquettes cousues, polices auto-hébergées Bungee et Pixelify Sans |
 | Easter egg | code secret ↑ ↑ ↓ ↓ ← → ← → B A : « papillote surprise » |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
-| Notifications | `frontend/src/notifications.ts` : notifications dans la page et du navigateur, espace mis à jour automatiquement |
+| Notifications | e-mails SMTP et notifications web (push) avec lien personnel, annonces Slack par webhook, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
 | Déploiement | `docker-compose.prod.yml` + job `deploy` de la CI sur le runner self-hosted |

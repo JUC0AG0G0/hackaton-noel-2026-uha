@@ -4,6 +4,7 @@ import type { Repository } from 'typeorm';
 import { describe, expect, it, vi } from 'vitest';
 import type { Famille } from '../familles/famille.entity';
 import { hacherJeton } from '../familles/jetons';
+import { CoffreJetons } from '../notifications/coffre-jetons';
 import type { Membre } from '../familles/membre.entity';
 import { AdminController } from './admin.controller';
 import { AdminModule } from './admin.module';
@@ -41,6 +42,7 @@ function service(adminToken?: string) {
     familles as unknown as Repository<Famille>,
     membres as unknown as Repository<Membre>,
     new ConfigService(adminToken ? { ADMIN_TOKEN: adminToken } : {}),
+    new CoffreJetons(new ConfigService({})),
   );
   return { svc, familles, membres };
 }

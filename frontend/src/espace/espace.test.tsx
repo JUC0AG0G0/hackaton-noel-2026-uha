@@ -21,6 +21,8 @@ vi.mock('../api', async (original) => {
       ajouterMembre: vi.fn(),
       nouveauLien: vi.fn(),
       changerLienFamille: vi.fn(),
+      majSlack: vi.fn(),
+      relancer: vi.fn(),
       retirerMembre: vi.fn(),
       etat: vi.fn(),
       tirage: vi.fn(),
@@ -167,8 +169,8 @@ describe('espace membre', () => {
     try {
       m.etat.mockResolvedValue(
         unEtat({ membres: [
-          { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: true },
-          { id: 'm2', prenom: 'Bob', estAdmin: false, pret: true, aDecouvert: false },
+          { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: true, joignable: false },
+          { id: 'm2', prenom: 'Bob', estAdmin: false, pret: true, aDecouvert: false, joignable: false },
         ] }),
       );
       render(<PanneauAdmin tiree onChangement={vi.fn()} />);
@@ -177,11 +179,31 @@ describe('espace membre', () => {
       expect(screen.getByText(/attend que son énigme soit résolue/)).toBeTruthy();
       expect(screen.queryByRole('button', { name: /Lancer le tirage/ })).toBeNull();
       expect(screen.queryByLabelText('Lien commun du groupe')).toBeNull();
+      expect(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas résolu/ })).toBeTruthy();
       await vi.advanceTimersByTimeAsync(8000);
       expect(m.etat).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('branche Slack, le débranche et relance les retardataires', async () => {
+    m.etat.mockResolvedValueOnce(unEtat()).mockResolvedValue(unEtat({ slackConnecte: true }));
+    m.majSlack.mockResolvedValue(undefined);
+    m.relancer.mockResolvedValueOnce({ relances: 1 }).mockResolvedValueOnce({ relances: 2 });
+    render(<PanneauAdmin onChangement={vi.fn()} />);
+    expect(await screen.findByTitle('Prévenu par e-mail')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Webhook Slack/), { target: { value: ' https://hooks.slack.com/services/T/B/x ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Brancher Slack' }));
+    expect((await screen.findByRole('status')).textContent).toMatch(/Canal Slack branché/);
+    expect(m.majSlack).toHaveBeenCalledWith('https://hooks.slack.com/services/T/B/x');
+    await screen.findByText(/annoncés/);
+    fireEvent.click(screen.getByRole('button', { name: 'Débrancher' }));
+    await waitFor(() => expect(m.majSlack).toHaveBeenLastCalledWith(null));
+    fireEvent.click(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas écrit/ }));
+    expect((await screen.findByText('1 relance envoyée 📣'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas écrit/ }));
+    expect((await screen.findByText('2 relances envoyées 📣'))).toBeTruthy();
   });
 
   it('prévient quand des refus bloquent le tirage ou qu’une action échoue', async () => {

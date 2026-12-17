@@ -5,9 +5,10 @@ import Toasts, { type Toast } from '../components/Toasts';
 import Destinataire from '../espace/Destinataire';
 import FormulaireEnigme from '../espace/FormulaireEnigme';
 import PanneauAdmin from '../espace/PanneauAdmin';
+import Prevenir from '../espace/Prevenir';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
-import { changements, INTERVALLE_SUIVI_MS, notificationsDisponibles, notifierNavigateur } from '../notifications';
+import { changements, INTERVALLE_SUIVI_MS, notifierNavigateur } from '../notifications';
 import { texteDate } from '../dates';
 import { lireJeton, oublierJeton } from '../session';
 
@@ -25,7 +26,6 @@ export default function Espace() {
   );
 
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [permission, setPermission] = useState(() => (notificationsDisponibles() ? Notification.permission : 'denied'));
   const precedent = useRef<Moi | null>(null);
   const prochainId = useRef(0);
 
@@ -61,10 +61,6 @@ export default function Espace() {
     const minuteur = setInterval(recharger, INTERVALLE_SUIVI_MS);
     return () => clearInterval(minuteur);
   }, [recharger]);
-
-  const activerNotifications = async () => {
-    setPermission(await Notification.requestPermission());
-  };
 
   const quitter = () => {
     oublierJeton();
@@ -105,11 +101,6 @@ export default function Espace() {
           {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'} La page se met à jour
           toute seule.
         </p>
-        {permission === 'default' && (
-          <button type="button" className="bouton bouton-or self-start" onClick={() => void activerNotifications()}>
-            🔔 Me prévenir du tirage et de la révélation
-          </button>
-        )}
       </header>
 
       {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} onChangement={recharger} />}
@@ -124,6 +115,7 @@ export default function Espace() {
           <Preferences moi={moi} onEnregistre={recharger} />
         </>
       )}
+      <Prevenir key={moi.membre.id} email={moi.membre.email} onEnregistre={recharger} />
       <Toasts toasts={toasts} onFermer={fermerToast} />
     </div>
   );

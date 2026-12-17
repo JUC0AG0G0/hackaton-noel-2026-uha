@@ -11,6 +11,7 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
   const [prenom, setPrenom] = useState('');
   const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
   const [retour, setRetour] = useState<Retour>(null);
+  const [webhook, setWebhook] = useState('');
 
   const recharger = useCallback(() => {
     api.etat().then(setEtat, (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }));
@@ -22,10 +23,12 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
     return () => clearInterval(minuteur);
   }, [recharger]);
 
+  /** Lance une action ; le message de succès peut venir de l'action elle-même. */
   const agir = async (action: () => Promise<unknown>, succes?: string) => {
     try {
-      await action();
-      setRetour(succes ? { type: 'ok', texte: succes } : null);
+      const resultat = await action();
+      const texte = typeof resultat === 'string' ? resultat : succes;
+      setRetour(texte ? { type: 'ok', texte } : null);
       recharger();
       onChangement();
     } catch (erreur) {
@@ -47,6 +50,20 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
       const membre = await api.nouveauLien(id);
       setInvitation({ prenom: membre.prenom, lien: lienInvitation(membre.jeton) });
     }, 'Nouveau lien créé : l’ancien ne fonctionne plus');
+
+  const brancherSlack = (e: FormEvent) => {
+    e.preventDefault();
+    void agir(async () => {
+      await api.majSlack(webhook.trim());
+      setWebhook('');
+    }, 'Canal Slack branché : un message de test vient d’y être posté 🎄');
+  };
+
+  const relancer = () =>
+    void agir(async () => {
+      const { relances } = await api.relancer();
+      return `${relances} relance${relances > 1 ? 's' : ''} envoyée${relances > 1 ? 's' : ''} 📣`;
+    });
 
   const copier = async (lien: string) => {
     try {
@@ -112,6 +129,7 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
                 <span>
                   {tiree ? (m.aDecouvert ? '🎁' : '🔒') : m.pret ? '✅' : '⏳'} <strong>{m.prenom}</strong>
                   {m.estAdmin && ' (admin)'}
+                  {m.joignable && <span title="Prévenu par e-mail"> 📬</span>}
                   <span className="sr-only">
                     {tiree
                       ? m.aDecouvert
@@ -156,6 +174,31 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
           </div>
           )}
         </>
+      )}
+      {etat && (
+        <div className="flex flex-col gap-2 rounded-xl bg-white/70 p-3">
+          <p className="m-0 font-bold">📣 Prévenir le groupe</p>
+          <button type="button" className="bouton bouton-or self-start" onClick={relancer}>
+            {tiree ? 'Relancer ceux qui n’ont pas résolu leur énigme' : 'Relancer ceux qui n’ont pas écrit leur énigme'}
+          </button>
+          <p className="m-0 text-sm">Par e-mail (📬) et notification, avec leur lien personnel.</p>
+          {etat.slackConnecte ? (
+            <p className="m-0 flex flex-wrap items-center gap-2">
+              ✅ Canal Slack branché : arrivées, tirage et avancement y sont annoncés.
+              <button type="button" className="border-0 bg-transparent p-0 text-sm underline" onClick={() => void agir(() => api.majSlack(null), 'Canal Slack débranché')}>
+                Débrancher
+              </button>
+            </p>
+          ) : (
+            <form className="flex flex-wrap items-end gap-2" onSubmit={brancherSlack}>
+              <label className="flex grow flex-col gap-1 text-sm font-bold">
+                Webhook Slack du canal (facultatif)
+                <input required type="url" className="champ font-normal" placeholder="https://hooks.slack.com/services/…" value={webhook} onChange={(e) => setWebhook(e.target.value)} />
+              </label>
+              <button type="submit" className="bouton">Brancher Slack</button>
+            </form>
+          )}
+        </div>
       )}
       <Message retour={retour} />
     </section>

@@ -2,7 +2,10 @@
 # Les valeurs viennent des secrets GitHub (injectés par la CI) :
 #   APP_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (+ DB_SYNC facultatif, true par défaut)
 #   ADMIN_TOKEN facultatif : jeton de l'espace d'administration (/admin)
-#   SITE_URL facultatif : adresse publique (https://…), pour les aperçus de partage
+#   SITE_URL facultatif : adresse publique (https://…), pour les aperçus de partage et les liens des notifications
+#   APP_SECRET : clé qui chiffre les liens personnels envoyés par e-mail et notification
+#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM facultatifs : envoi des e-mails (voir docs/notifications.md)
+#   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT facultatifs : notifications web
 # En local : APP_PORT=24817 POSTGRES_USER=hackathon POSTGRES_PASSWORD=test POSTGRES_DB=hackathon \
 #            docker compose -f docker-compose.prod.yml up -d --build
 name: hackathon-noel
@@ -38,7 +41,16 @@ services:
       # Jeton de l'espace d'administration (secret GitHub) ; vide : administration désactivée
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       # Adresse publique du site (à renseigner une fois le domaine connu)
-      SITE_URL: ${SITE_URL:-}
+      SITE_URL: ${SITE_URL:-https://hackathon-noel-2026-uha.julescorneille.fr}
+      APP_SECRET: ${APP_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     depends_on:
       db:
         condition: service_healthy
@@ -48,7 +60,7 @@ services:
       context: ./frontend
       args:
         BUILD_DATE: ${BUILD_DATE:-}
-        SITE_URL: ${SITE_URL:-}
+        SITE_URL: ${SITE_URL:-https://hackathon-noel-2026-uha.julescorneille.fr}
     restart: unless-stopped
     ports:
       - "${APP_PORT:?secret APP_PORT manquant}:8080"

@@ -7,7 +7,9 @@ const DONNEES = [
   ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
   ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
   ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
-  ['Son lien personnel', 'une empreinte chiffrée du lien, jamais le lien lui-même', 'reconnaître le membre sans mot de passe'],
+  ['Son lien personnel', 'une empreinte du lien, et une copie chiffrée', 'le reconnaître sans mot de passe, et lui renvoyer son lien dans les e-mails et notifications'],
+  ['Son e-mail (facultatif)', 'l’adresse qu’il a donnée dans son espace', 'le prévenir du tirage, de la résolution de son énigme et des relances'],
+  ['Ses appareils (facultatif)', 'l’adresse technique d’abonnement aux notifications de chaque appareil autorisé', 'lui envoyer les notifications web'],
 ] as const;
 
 export default function Confidentialite() {
@@ -86,12 +88,22 @@ export default function Confidentialite() {
         </ul>
       </Section>
 
-      <Section titre="Notifications">
-        <p className="m-0">
-          Si tu les autorises, ton navigateur affiche une notification quand le tirage a lieu ou quand ton énigme est résolue.
-          Elles sont créées par la page elle-même pendant qu’elle est ouverte : aucun service de notification tiers n’est utilisé.
-          Tu peux retirer l’autorisation à tout moment dans les réglages de ton navigateur.
-        </p>
+      <Section titre="E-mails, notifications et Slack">
+        <ul className="m-0 flex flex-col gap-2 pl-5">
+          <li>
+            <strong>E-mails</strong> : seulement si tu donnes ton adresse dans ton espace. Ils sont envoyés par notre prestataire
+            d’envoi et contiennent ton lien personnel. Efface ton adresse dans « Me prévenir » pour ne plus en recevoir.
+          </li>
+          <li>
+            <strong>Notifications web</strong> : seulement si tu les actives sur un appareil. Elles transitent, chiffrées, par le
+            service de notification de ton navigateur (Google, Mozilla, Apple ou Microsoft). « Couper les notifications ici » ou
+            les réglages du navigateur les arrêtent.
+          </li>
+          <li>
+            <strong>Slack</strong> : si l’organisateur branche le canal de son groupe, les arrivées (prénoms), le tirage et
+            l’avancement y sont annoncés. Jamais de lien personnel, d’énigme ni de « qui offre à qui ».
+          </li>
+        </ul>
       </Section>
 
       <Section titre="Contributeurs affichés depuis GitHub">

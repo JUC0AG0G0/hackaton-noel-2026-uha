@@ -23,6 +23,10 @@ export class Famille {
   @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
   codeInvitation: string | null;
 
+  /** Webhook entrant du canal Slack du groupe (jamais renvoyé au front). */
+  @Column({ type: 'text', nullable: true })
+  slackWebhook: string | null;
+
   @Column({ type: 'varchar', length: 20, default: 'inscriptions' })
   statut: StatutFamille;
 

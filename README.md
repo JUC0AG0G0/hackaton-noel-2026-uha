@@ -44,6 +44,14 @@ docker compose down -v          # arrêter et effacer la base
 
 L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, tirage, énigme résolue. Chaque changement s'affiche en notification dans la page et, si le membre l'a autorisé, en notification du navigateur.
 
+### Prévenir les participants
+
+- **E-mail** (facultatif, donné dans « Me prévenir ») et **notifications web** sur chaque appareil : bienvenue, tirage, énigme résolue, relances. Chaque message contient le **lien personnel** du participant, qui ouvre directement son espace.
+- **Slack** : l'organisateur branche le webhook du canal de son groupe ; arrivées, tirage et avancement y sont annoncés (sans lien personnel).
+- Bouton **Relancer** dans le panneau admin pour ceux qui font attendre le groupe.
+
+Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifications.md`](docs/notifications.md). En dev, Mailpit affiche les e-mails sur http://localhost:8025.
+
 ### Formes d'énigmes
 
 Devinette, QCM, anagramme, cadenas, message codé (César, avec roue de décodage), morse (avec carnet de traduction), rébus emoji et mot mystère. Le texte à décoder est calculé par le serveur ; la solution n'en sort jamais.
@@ -59,6 +67,8 @@ Réservé à l'organisation : liste de toutes les familles avec leur avancement,
 | `POST /api/familles` | Crée une famille et son administrateur, renvoie son jeton |
 | `GET /api/invitations/:code` · `POST /api/invitations/:code` | Lien commun : infos de la famille, inscription avec son prénom |
 | `POST /api/famille/invitation` | Change le lien commun (admin) |
+| `PUT /api/moi/contact` · `GET /api/push/cle` · `POST`/`DELETE /api/moi/push` | E-mail facultatif, abonnement aux notifications web |
+| `PUT /api/famille/slack` · `POST /api/famille/relance` | Canal Slack du groupe, relance des retardataires (admin) |
 | `GET /api/moi` | Espace du membre (jamais de solution ni de destinataire caché) |
 | `PUT /api/moi/preferences` | Refus et intérêts |
 | `PUT /api/moi/enigme` | Énigme du père Noël (solution stockée en empreinte salée) |

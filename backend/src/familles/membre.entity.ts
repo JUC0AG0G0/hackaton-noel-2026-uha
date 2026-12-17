@@ -21,6 +21,14 @@ export class Membre {
   @Column({ length: 64 })
   jetonHash: string;
 
+  /** Copie chiffrée du jeton, pour renvoyer son lien personnel par e-mail ou notification. */
+  @Column({ type: 'text', nullable: true })
+  jetonChiffre: string | null;
+
+  /** E-mail facultatif, pour être prévenu de l'avancement. */
+  @Column({ type: 'varchar', length: 254, nullable: true })
+  email: string | null;
+
   @Column({ type: 'simple-json', default: '[]' })
   interets: string[];
 

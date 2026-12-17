@@ -2,7 +2,7 @@ import type { EtatFamille, Moi } from '../api';
 
 export function unMoi(modif: Partial<Moi> = {}): Moi {
   return {
-    membre: { id: 'm1', prenom: 'Jules', estAdmin: true, interets: ['Lecture'], refus: [], enigme: null },
+    membre: { id: 'm1', prenom: 'Jules', estAdmin: true, interets: ['Lecture'], refus: [], enigme: null, email: null },
     famille: { id: 'f1', nom: 'Famille Test', evenement: 'Réveillon', dateEvenement: '2999-12-24', statut: 'inscriptions' },
     autres: [
       { id: 'm2', prenom: 'Bob' },
@@ -18,9 +18,10 @@ export function unMoi(modif: Partial<Moi> = {}): Moi {
 export function unEtat(modif: Partial<EtatFamille> = {}): EtatFamille {
   return {
     codeInvitation: 'code-famille',
+    slackConnecte: false,
     membres: [
-      { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: false },
-      { id: 'm2', prenom: 'Bob', estAdmin: false, pret: false, aDecouvert: false },
+      { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: false, joignable: true },
+      { id: 'm2', prenom: 'Bob', estAdmin: false, pret: false, aDecouvert: false, joignable: false },
     ],
     sansPereNoel: [],
     sansDestinataire: [],
