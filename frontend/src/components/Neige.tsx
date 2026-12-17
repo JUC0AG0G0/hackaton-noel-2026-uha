@@ -10,10 +10,11 @@ function motif(i: number): { emoji: string; classe: string } {
   return { emoji: '❄', classe: 'flocon' };
 }
 
-export default function Neige({ tempete = false }: Readonly<{ tempete?: boolean }>) {
+/** tempete : trois fois plus de flocons ; intensite multiplie encore (et accélère) la tempête. */
+export default function Neige({ tempete = false, intensite = 1 }: Readonly<{ tempete?: boolean; intensite?: number }>) {
   return (
     <div aria-hidden="true" className={tempete ? 'tempete' : undefined} data-testid="neige">
-      {Array.from({ length: NOMBRE_FLOCONS * (tempete ? 3 : 1) }, (_, i) => {
+      {Array.from({ length: NOMBRE_FLOCONS * (tempete ? 3 : 1) * intensite }, (_, i) => {
         const { emoji, classe } = motif(i);
         const pereNoel = emoji !== '❄';
         return (
@@ -23,7 +24,7 @@ export default function Neige({ tempete = false }: Readonly<{ tempete?: boolean 
             style={{
               left: `${(i * 37) % 100}%`,
               fontSize: pereNoel ? '1.6rem' : `${0.6 + ((i * 7) % 10) / 10}rem`,
-              animationDuration: `${(pereNoel ? 14 : 8) + ((i * 13) % 9)}s`,
+              animationDuration: `${((pereNoel ? 14 : 8) + ((i * 13) % 9)) / intensite}s`,
               animationDelay: `${-((i * 5) % 11)}s`,
             }}
           >

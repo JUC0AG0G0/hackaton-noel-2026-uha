@@ -1,7 +1,17 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signalerSecret } from '../secrets';
-import Secrets, { DUREE_SURPRISE_MS, messageConsole, TITRE_ABSENT } from './Secrets';
+import Secrets, { DUREE_SURPRISE_MS, messageConsole, NIVEAU_MAX, TITRE_ABSENT } from './Secrets';
+
+const arreter = vi.fn();
+let finJingle: (() => void) | undefined;
+vi.mock('../jeux/jingle', () => ({
+  jouerJingle: (_c: unknown, onFin?: () => void) => {
+    finJingle = onFin;
+    return { arreter: () => (arreter(), onFin?.()), analyseur: {} };
+  },
+}));
+vi.mock('../jeux/TourDeCadeaux', () => ({ default: ({ onFermer }: { onFermer: () => void }) => <button onClick={onFermer}>Tour 3D</button> }));
 
 function taperMot(mot: string, cible: Window | Element = window) {
   for (const touche of mot) fireEvent.keyDown(cible, { key: touche });
@@ -14,25 +24,60 @@ describe('<Secrets />', () => {
     vi.useRealTimers();
     localStorage.clear();
     document.body.className = '';
+    arreter.mockClear();
   });
 
-  it('déclenche les surprises des mots secrets, puis les range', () => {
+  it('rend neige, cadeaux et disco infinis, et de pire en pire', () => {
     render(<Secrets />);
-    taperMot('hohoho');
-    expect(screen.getByText('🦌🦌🦌🛷🎅')).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toMatch(/Le traîneau pressé \(1\/9\)/);
     taperMot('neige');
-    expect(screen.getAllByTestId('neige')).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toMatch(/La tempête de neige \(1\/12\)/);
+    const flocons = screen.getByTestId('neige').children.length;
+    taperMot('neige');
+    expect(screen.getByTestId('neige').children.length).toBe(flocons * 2);
     taperMot('cadeau');
-    expect(screen.getByTestId('pluie-cadeaux')).toBeTruthy();
-    taperMot('lutin');
-    expect(screen.getByText('🧝')).toBeTruthy();
+    taperMot('cadeau');
+    expect(screen.getByTestId('pluie-cadeaux').children).toHaveLength(48);
     taperMot('disco');
     expect(document.body.classList.contains('mode-disco')).toBe(true);
-    act(() => vi.advanceTimersByTime(DUREE_SURPRISE_MS));
-    expect(screen.queryByText('🦌🦌🦌🛷🎅')).toBeNull();
-    expect(document.body.classList.contains('mode-disco')).toBe(false);
+    expect(document.body.classList.contains('mode-disco-fou')).toBe(false);
+    for (let i = 0; i < NIVEAU_MAX + 2; i++) taperMot('disco');
+    expect(document.body.classList.contains('mode-disco-fou')).toBe(true);
+    expect(document.body.style.getPropertyValue('--disco-duree')).toBe(`${1.2 / NIVEAU_MAX}s`);
+    act(() => vi.advanceTimersByTime(DUREE_SURPRISE_MS * 10));
+    // Toujours là : c'est infini
+    expect(screen.getByTestId('neige')).toBeTruthy();
+    expect(screen.getByTestId('pluie-cadeaux')).toBeTruthy();
+    expect(document.body.classList.contains('mode-disco')).toBe(true);
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('ouvre le jeu du traîneau en attrapant le père Noël, et le jeu 3D en attrapant le lutin', async () => {
+    vi.useRealTimers(); // le chargement différé du jeu 3D a besoin des vrais minuteurs
+    render(<Secrets />);
+    taperMot('hohoho');
+    fireEvent.click(screen.getByRole('button', { name: 'Attraper le père Noël' }));
+    expect(screen.getByRole('dialog', { name: 'Livraison express' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    taperMot('lutin');
+    fireEvent.click(screen.getByRole('button', { name: 'Attraper le lutin' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tour 3D' }));
+    expect(screen.queryByRole('button', { name: 'Tour 3D' })).toBeNull();
+  });
+
+  it('lance le galop des lutins et le mode fête avec « musique », puis coupe le son', () => {
+    render(<Secrets />);
+    taperMot('musique');
+    expect(screen.getByTestId('fete')).toBeTruthy();
+    expect(document.body.classList.contains('mode-fete')).toBe(true);
+    taperMot('musique'); // pas de deuxième musique par-dessus
+    fireEvent.click(screen.getByRole('button', { name: /Couper la musique/ }));
+    expect(arreter).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('fete')).toBeNull();
+    expect(document.body.classList.contains('mode-fete')).toBe(false);
+    taperMot('musique');
+    act(() => finJingle?.());
+    expect(screen.queryByTestId('fete')).toBeNull();
   });
 
   it('ignore ce qu’on tape dans un champ', () => {
@@ -42,8 +87,8 @@ describe('<Secrets />', () => {
         <input aria-label="Champ" />
       </>,
     );
-    taperMot('hohoho', screen.getByLabelText('Champ'));
-    expect(screen.queryByText('🦌🦌🦌🛷🎅')).toBeNull();
+    taperMot('neige', screen.getByLabelText('Champ'));
+    expect(screen.queryByTestId('neige')).toBeNull();
   });
 
   it('fait disjoncter la guirlande après cinq clics rapides', () => {
@@ -58,10 +103,12 @@ describe('<Secrets />', () => {
     expect(document.body.classList.contains('mode-panne')).toBe(false);
     fireEvent.click(screen.getByTestId('guirlande'));
     expect(document.body.classList.contains('mode-panne')).toBe(true);
+    act(() => vi.advanceTimersByTime(DUREE_SURPRISE_MS));
+    expect(document.body.classList.contains('mode-panne')).toBe(false);
   });
 
   it('réclame le visiteur quand il change d’onglet, et compte les secrets trouvés ailleurs', () => {
-    render(<Secrets />);
+    const { unmount } = render(<Secrets />);
     document.title = 'Lutin Codé';
     const cache = (valeur: boolean) => {
       Object.defineProperty(document, 'hidden', { value: valeur, configurable: true });
@@ -74,7 +121,10 @@ describe('<Secrets />', () => {
     expect(screen.getByRole('status').textContent).toMatch(/Les lutins qui s’ennuient/);
     cache(false);
     act(() => signalerSecret('papillote'));
-    expect(screen.getByRole('status').textContent).toMatch(/papillote du père Noël \(2\/9\)/);
+    expect(screen.getByRole('status').textContent).toMatch(/papillote du père Noël \(2\/12\)/);
+    taperMot('musique');
+    unmount();
+    expect(arreter).toHaveBeenCalled();
   });
 
   it('laisse un mot aux curieux dans la console', () => {

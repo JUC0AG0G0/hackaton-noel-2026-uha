@@ -1,34 +1,64 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENEMENT_SECRET, retenirSecret, SECRETS, secretsTrouves, taper, type Secret } from '../secrets';
+import { jouerJingle, type Jingle } from '../jeux/jingle';
+import LivraisonExpress from '../jeux/LivraisonExpress';
 import Neige from './Neige';
 
-/** Durée d'une surprise à l'écran. */
-export const DUREE_SURPRISE_MS = 7000;
+// three.js ne se charge qu'à l'ouverture du jeu 3D
+const TourDeCadeaux = lazy(() => import('../jeux/TourDeCadeaux'));
+
+/** Durée de passage du traîneau et de la danse du lutin. */
+export const DUREE_SURPRISE_MS = 9000;
 /** Clics rapides sur la guirlande pour la faire disjoncter. */
 export const CLICS_AMPOULES = 5;
 export const TITRE_ABSENT = '🎅 Reviens, les lutins s’ennuient !';
+/** Chaque fois qu'on retape « neige », « cadeau » ou « disco », ça empire (jusqu'à ce niveau). */
+export const NIVEAU_MAX = 5;
+
+type Permanent = 'tempete' | 'cadeaux' | 'disco';
+type Passager = 'traineau' | 'lutin' | 'ampoules';
+const PERMANENTS: Secret[] = ['tempete', 'cadeaux', 'disco'];
 
 function estUnChamp(cible: EventTarget | null): boolean {
   return cible instanceof HTMLElement && (cible.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(cible.tagName));
 }
 
-/** Toutes les petites surprises cachées du site, et le compteur de secrets trouvés. */
+/** Toutes les surprises cachées du site, les deux jeux secrets et le compteur de secrets trouvés. */
 export default function Secrets() {
-  const [actifs, setActifs] = useState<Secret[]>([]);
+  const [niveaux, setNiveaux] = useState<Record<Permanent, number>>({ tempete: 0, cadeaux: 0, disco: 0 });
+  const [passagers, setPassagers] = useState<Passager[]>([]);
   const [annonce, setAnnonce] = useState<string | null>(null);
+  const [jeu, setJeu] = useState<'livraison' | 'tour' | null>(null);
+  const [musique, setMusique] = useState<Jingle | null>(null);
   const clics = useRef<number[]>([]);
+  const musiqueRef = useRef<Jingle | null>(null);
 
   useEffect(() => {
     const minuteurs: ReturnType<typeof setTimeout>[] = [];
-    const declencher = (secret: Secret, montrer = true) => {
-      if (montrer) {
-        setActifs((a) => (a.includes(secret) ? a : [...a, secret]));
-        minuteurs.push(setTimeout(() => setActifs((a) => a.filter((s) => s !== secret)), DUREE_SURPRISE_MS));
-      }
+    const annoncer = (secret: Secret) => {
       retenirSecret(secret);
-      const total = Object.keys(SECRETS).length;
-      setAnnonce(`🔍 Secret trouvé : ${SECRETS[secret]} (${secretsTrouves().length}/${total})`);
+      setAnnonce(`🔍 Secret trouvé : ${SECRETS[secret]} (${secretsTrouves().length}/${Object.keys(SECRETS).length})`);
       minuteurs.push(setTimeout(() => setAnnonce(null), 3500));
+    };
+    const declencher = (secret: Secret) => {
+      if (PERMANENTS.includes(secret)) {
+        // Infini, et ça empire à chaque fois
+        const cle = secret as Permanent;
+        setNiveaux((n) => ({ ...n, [cle]: Math.min(NIVEAU_MAX, n[cle] + 1) }));
+      } else if (secret === 'musique') {
+        if (!musiqueRef.current) {
+          musiqueRef.current = jouerJingle(undefined, () => {
+            musiqueRef.current = null;
+            setMusique(null);
+          });
+          setMusique(musiqueRef.current);
+        }
+      } else {
+        const passager = secret as Passager;
+        setPassagers((a) => (a.includes(passager) ? a : [...a, passager]));
+        minuteurs.push(setTimeout(() => setPassagers((a) => a.filter((s) => s !== passager)), DUREE_SURPRISE_MS));
+      }
+      annoncer(secret);
     };
 
     let tampon = '';
@@ -58,11 +88,11 @@ export default function Secrets() {
         document.title = TITRE_ABSENT;
       } else if (document.title === TITRE_ABSENT) {
         document.title = titre;
-        declencher('onglet', false);
+        annoncer('onglet');
       }
     };
 
-    const ailleurs = (e: Event) => declencher((e as CustomEvent<Secret>).detail, false);
+    const ailleurs = (e: Event) => annoncer((e as CustomEvent<Secret>).detail);
 
     window.addEventListener('keydown', auClavier);
     window.addEventListener('click', auClic);
@@ -74,36 +104,76 @@ export default function Secrets() {
       document.removeEventListener('visibilitychange', auChangementOnglet);
       window.removeEventListener(EVENEMENT_SECRET, ailleurs);
       minuteurs.forEach(clearTimeout);
+      musiqueRef.current?.arreter();
     };
   }, []);
 
-  // Le mode disco et la guirlande en panne passent par une classe sur <body>
+  // Effets sur toute la page, par des classes sur <body>
   useEffect(() => {
-    document.body.classList.toggle('mode-disco', actifs.includes('disco'));
-    document.body.classList.toggle('mode-panne', actifs.includes('ampoules'));
-  }, [actifs]);
+    const corps = document.body;
+    corps.classList.toggle('mode-disco', niveaux.disco > 0);
+    corps.classList.toggle('mode-disco-fou', niveaux.disco >= 3);
+    corps.style.setProperty('--disco-duree', `${1.2 / Math.max(1, niveaux.disco)}s`);
+    corps.classList.toggle('mode-panne', passagers.includes('ampoules'));
+    corps.classList.toggle('mode-fete', musique !== null);
+  }, [niveaux, passagers, musique]);
 
   return (
     <>
-      {actifs.includes('tempete') && <Neige tempete />}
-      {actifs.includes('traineau') && (
-        <div className="traineau" aria-hidden="true">
-          🦌🦌🦌🛷🎅
-        </div>
-      )}
-      {actifs.includes('cadeaux') && (
+      {niveaux.tempete > 0 && <Neige tempete intensite={niveaux.tempete} />}
+      {niveaux.cadeaux > 0 && (
         <div aria-hidden="true" data-testid="pluie-cadeaux">
-          {Array.from({ length: 24 }, (_, i) => (
-            <span key={i} className="flocon flocon-pere-noel" style={{ left: `${(i * 41) % 100}%`, fontSize: '1.8rem', animationDuration: `${3 + (i % 4)}s`, animationDelay: `${-(i % 3) * 0.4}s` }}>
-              {['🎁', '🎀', '🧸', '🍬'][i % 4]}
+          {Array.from({ length: 24 * niveaux.cadeaux }, (_, i) => (
+            <span
+              key={i}
+              className="flocon flocon-pere-noel"
+              style={{
+                left: `${(i * 41) % 100}%`,
+                fontSize: `${1.4 + (i % 3) * 0.4}rem`,
+                animationDuration: `${(3 + (i % 4)) / Math.sqrt(niveaux.cadeaux)}s`,
+                animationDelay: `${-(i % 7) * 0.5}s`,
+              }}
+            >
+              {['🎁', '🎀', '🧸', '🍬', '🍪', '⭐'][i % 6]}
             </span>
           ))}
         </div>
       )}
-      {actifs.includes('lutin') && (
-        <div className="lutin-danseur" aria-hidden="true">
-          🧝
+      {passagers.includes('traineau') && (
+        <div className="traineau">
+          <span aria-hidden="true">🦌🦌🦌🛷</span>
+          <button type="button" className="secret-cliquable" aria-label="Attraper le père Noël" onClick={() => setJeu('livraison')}>
+            🎅
+          </button>
         </div>
+      )}
+      {passagers.includes('lutin') && (
+        <button type="button" className="lutin-danseur secret-cliquable" aria-label="Attraper le lutin" onClick={() => setJeu('tour')}>
+          🧝
+        </button>
+      )}
+      {musique && (
+        <div className="fete" aria-hidden="true" data-testid="fete">
+          <span className="projecteur projecteur-gauche" />
+          <span className="projecteur projecteur-droit" />
+          <div className="egaliseur">
+            {Array.from({ length: 16 }, (_, i) => (
+              <span key={i} style={{ animationDelay: `${-(i * 0.13) % 0.9}s`, animationDuration: `${0.35 + (i % 5) * 0.08}s` }} />
+            ))}
+          </div>
+          <p className="fete-titre">🎶 Le galop des lutins 🎶</p>
+        </div>
+      )}
+      {musique && (
+        <button type="button" className="bouton bouton-or couper-musique" onClick={() => musique.arreter()}>
+          🔇 Couper la musique
+        </button>
+      )}
+      {jeu === 'livraison' && <LivraisonExpress onFermer={() => setJeu(null)} />}
+      {jeu === 'tour' && (
+        <Suspense fallback={null}>
+          <TourDeCadeaux onFermer={() => setJeu(null)} />
+        </Suspense>
       )}
       {annonce && (
         <p role="status" className="annonce-secret">

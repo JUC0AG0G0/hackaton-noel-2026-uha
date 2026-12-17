@@ -358,7 +358,22 @@
   font-size: 2.6rem;
   white-space: nowrap;
   pointer-events: none;
-  animation: traverser 5s linear forwards;
+  animation: traverser 9s linear forwards;
+}
+
+/* Le père Noël du traîneau et le lutin danseur se laissent attraper */
+.secret-cliquable {
+  padding: 0;
+  font-size: inherit;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.secret-cliquable:focus-visible {
+  outline: 3px dashed var(--or);
 }
 
 .lutin-danseur {
@@ -367,7 +382,6 @@
   left: 1rem;
   z-index: 30;
   font-size: 3.5rem;
-  pointer-events: none;
   animation: danser 0.5s ease-in-out infinite alternate;
 }
 
@@ -388,7 +402,136 @@
 }
 
 .mode-disco {
-  animation: disco 1.2s linear infinite;
+  animation: disco var(--disco-duree, 1.2s) linear infinite;
+}
+
+/* Disco niveau 3 et plus : tout le site se dandine */
+.mode-disco-fou main > * > * {
+  animation: dandiner calc(var(--disco-duree, 1.2s) * 2) ease-in-out infinite alternate;
+}
+
+/* Mode fête (« musique ») : tout bouge en rythme */
+.mode-fete main > * > * {
+  animation: rebondir 0.4s ease-in-out infinite alternate;
+}
+
+.mode-fete .ampoule {
+  animation-duration: 0.15s;
+}
+
+.fete {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+}
+
+.projecteur {
+  position: absolute;
+  top: -10vh;
+  width: 30vw;
+  height: 130vh;
+  background: linear-gradient(to bottom, rgb(255 246 229 / 45%), transparent 80%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+}
+
+.projecteur-gauche {
+  left: 5vw;
+  transform-origin: top center;
+  animation: balayer 1.6s ease-in-out infinite alternate;
+}
+
+.projecteur-droit {
+  right: 5vw;
+  transform-origin: top center;
+  animation: balayer 1.6s ease-in-out infinite alternate-reverse;
+}
+
+.egaliseur {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 22vh;
+  transform: translateX(-50%);
+}
+
+.egaliseur span {
+  width: clamp(8px, 2.5vw, 22px);
+  height: 100%;
+  background: linear-gradient(to top, var(--sapin), var(--or), var(--houx));
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: egaliser 0.5s ease-in-out infinite alternate;
+}
+
+.fete-titre {
+  position: absolute;
+  top: 18vh;
+  left: 50%;
+  margin: 0;
+  font-family: Bungee, system-ui, sans-serif;
+  font-size: clamp(1.4rem, 5vw, 3rem);
+  color: var(--or);
+  white-space: nowrap;
+  text-shadow: 3px 3px 0 var(--houx), 6px 6px 0 var(--encre);
+  animation: pulser 0.4s ease-in-out infinite alternate;
+}
+
+.couper-musique {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 46;
+}
+
+/* Décor du jeu « Livraison express » */
+.jeu-ciel {
+  background: linear-gradient(#0d1b3d, #24407a 70%, #f3e3c3 70%);
+}
+
+.traineau-jeu {
+  position: absolute;
+  top: 4%;
+  font-size: 2.4rem;
+  transform: translateX(-50%);
+  animation: danser 0.6s ease-in-out infinite alternate;
+}
+
+.cadeau-jeu {
+  position: absolute;
+  font-size: 1.6rem;
+  transform: translate(-50%, -50%);
+}
+
+.cheminee-jeu {
+  position: absolute;
+  bottom: 30%;
+  width: 12%;
+  height: 22%;
+  background: repeating-linear-gradient(#a33 0 10px, #822 10px 12px);
+  border: 3px solid var(--encre);
+  border-top-width: 6px;
+  transform: translateX(-50%);
+}
+
+.resultat-jeu {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  font-family: Bungee, system-ui, sans-serif;
+  font-size: 1.6rem;
+  color: var(--or);
+  text-shadow: 2px 2px 0 var(--encre);
+  transform: translateX(-50%);
+  animation: envol 0.8s ease-out forwards;
+}
+
+.jeu-scene {
+  background: radial-gradient(circle at 50% 30%, #1f4d7a, #0b1a33);
 }
 
 .mode-disco .ampoule {
@@ -414,6 +557,48 @@
   }
   to {
     transform: rotate(15deg) translateY(-12px);
+  }
+}
+
+@keyframes dandiner {
+  from {
+    transform: rotate(-2deg) scale(0.98);
+  }
+  to {
+    transform: rotate(2deg) scale(1.02);
+  }
+}
+
+@keyframes rebondir {
+  to {
+    transform: translateY(-6px) rotate(0.6deg);
+  }
+}
+
+@keyframes balayer {
+  from {
+    transform: rotate(-25deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
+}
+
+@keyframes egaliser {
+  from {
+    transform: scaleY(0.15);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pulser {
+  from {
+    transform: translateX(-50%) scale(1) rotate(-3deg);
+  }
+  to {
+    transform: translateX(-50%) scale(1.12) rotate(3deg);
   }
 }
 
@@ -490,8 +675,17 @@
   .traineau,
   .lutin-danseur,
   .mode-disco,
+  .mode-disco-fou main > * > *,
+  .mode-fete main > * > *,
+  .projecteur,
+  .egaliseur span,
+  .fete-titre,
   .mode-panne .ampoule {
     animation: none;
+  }
+
+  .traineau {
+    left: 40%;
   }
 
   .ampoule,

@@ -1,6 +1,6 @@
 /**
  * Secrets cachés du site (pas d'« œuf » : le sujet demande des surprises sans le nom d'une autre fête).
- * Chaque secret trouvé est retenu sur l'appareil, pour afficher « 3/9 ».
+ * Chaque secret trouvé est retenu sur l'appareil, pour afficher « 3/12 ».
  */
 export const SECRETS = {
   papillote: 'La papillote du père Noël',
@@ -12,6 +12,9 @@ export const SECRETS = {
   lutin: 'Le lutin danseur',
   ampoules: 'L’ampoule capricieuse',
   onglet: 'Les lutins qui s’ennuient',
+  musique: 'Le galop des lutins',
+  livraison: 'La livraison express',
+  tour: 'La tour de cadeaux',
 } as const;
 
 export type Secret = keyof typeof SECRETS;
@@ -23,6 +26,7 @@ export const MOTS_SECRETS: Record<string, Secret> = {
   cadeau: 'cadeaux',
   disco: 'disco',
   lutin: 'lutin',
+  musique: 'musique',
 };
 
 const LONGUEUR_MAX = Math.max(...Object.keys(MOTS_SECRETS).map((m) => m.length));

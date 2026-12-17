@@ -15,7 +15,7 @@ describe('secrets', () => {
     expect(trouve).toBe('traineau');
     expect(tampon).toBe('');
     expect(taper('neig', 'e').secret).toBe('tempete');
-    expect(taper('abcdefghi', 'z').tampon).toBe('efghiz');
+    expect(taper('abcdefghi', 'z').tampon).toBe('defghiz');
   });
 
   it('retient chaque secret une seule fois', () => {
