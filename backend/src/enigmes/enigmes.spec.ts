@@ -13,7 +13,7 @@ import {
 } from './enigmes';
 
 const alea = (max: number) => (max > 1 ? 1 : 0);
-const base: SaisieEnigme = { type: 'devinette', scenario: ' Le traîneau ', question: 'Qui ?', solution: 'Rudolph' };
+const base: SaisieEnigme = { type: 'devinette', question: 'Qui ?', solution: 'Rudolph' };
 
 describe('énigmes', () => {
   it('normalise accents, casse, ponctuation et espaces', () => {
@@ -37,7 +37,7 @@ describe('énigmes', () => {
     const ana = preparerEnigme({ ...base, type: 'anagramme', solution: 'Sapin' }, alea, 's');
     expect(ana.lettres).toHaveLength(5);
     expect(ana.lettres).not.toBe('SAPIN');
-    expect(versPublique(ana)).toEqual({ type: 'anagramme', scenario: 'Le traîneau', question: 'Qui ?', choix: null, lettres: ana.lettres, code: null });
+    expect(versPublique(ana)).toEqual({ type: 'anagramme', question: 'Qui ?', choix: null, lettres: ana.lettres, code: null });
     const { code: _code, ...ancienne } = ana;
     expect(versPublique(ancienne as typeof ana).code).toBeNull();
     expect(preparerEnigme(base, alea).sel).toHaveLength(32);

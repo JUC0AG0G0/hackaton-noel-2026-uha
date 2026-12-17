@@ -30,7 +30,7 @@ describe('<Deballage />', () => {
   afterEach(cleanup);
 
   it('fait résoudre l’énigme du père Noël avant de laisser déballer', async () => {
-    const enigme = { type: 'devinette' as const, scenario: 'Il fait froid', question: 'Qui vit au pôle ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false };
+    const enigme = { type: 'devinette' as const, question: 'Qui vit au pôle ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false };
     m.cadeaux.mockResolvedValueOnce({ ...pret, recu: { ...pret.recu, enigmeResolue: false } }).mockResolvedValue(pret);
     m.moi.mockResolvedValueOnce({ enigmeAResoudre: enigme } as never);
     m.repondre.mockResolvedValue({ correct: true, tentatives: 0, indice: null });

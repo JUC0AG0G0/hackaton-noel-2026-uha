@@ -39,7 +39,6 @@ export default function ResoudreEnigme({ enigme, onResolue }: Props) {
       ) : (
         <>
           <p className="m-0 font-bold">C’est l’heure ! Résous l’énigme de ton père Noël pour ouvrir ton cadeau.</p>
-          <p className="m-0 italic">{enigme.scenario}</p>
           <p className={`m-0 font-bold ${enigme.type === 'rebus' ? 'text-4xl' : 'text-lg'}`}>{enigme.question}</p>
 
           {enigme.code && <CodeADecoder type={enigme.type} code={enigme.code} />}

@@ -4,7 +4,6 @@ export type TypeEnigme = 'devinette' | 'qcm' | 'anagramme' | 'cadenas' | 'cesar'
 
 export type EnigmePublique = {
   type: TypeEnigme;
-  scenario: string;
   question: string;
   choix: string[] | null;
   lettres: string | null;
@@ -50,7 +49,6 @@ export type EtatFamille = {
 
 export type SaisieEnigme = {
   type: TypeEnigme;
-  scenario: string;
   question: string;
   solution: string;
   choix?: string[];

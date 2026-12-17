@@ -6,7 +6,7 @@ import Message, { texteErreur, type Retour } from './Message';
 
 type Props = Readonly<{ enigme: EnigmePublique | null; onEnregistre: () => void }>;
 
-const VIDE: SaisieEnigme = { type: 'devinette', scenario: '', question: '', solution: '', choix: ['', ''], indice: '', decalage: 3 };
+const VIDE: SaisieEnigme = { type: 'devinette', question: '', solution: '', choix: ['', ''], indice: '', decalage: 3 };
 
 /** Libellé du champ réponse selon la forme d'énigme. */
 export const LIBELLES_SOLUTION: Record<TypeEnigme, string> = {
@@ -22,7 +22,7 @@ export const LIBELLES_SOLUTION: Record<TypeEnigme, string> = {
 function depuisExistante(enigme: EnigmePublique | null): SaisieEnigme {
   if (!enigme) return VIDE;
   // La solution n'est jamais renvoyée par le serveur : il faut la ressaisir pour modifier.
-  return { ...VIDE, type: enigme.type, scenario: enigme.scenario, question: enigme.question, choix: enigme.choix ?? ['', ''], indice: enigme.indice ?? '' };
+  return { ...VIDE, type: enigme.type, question: enigme.question, choix: enigme.choix ?? ['', ''], indice: enigme.indice ?? '' };
 }
 
 /** Le père Noël rédige l'énigme que son destinataire devra résoudre. */
@@ -85,7 +85,7 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
       <p className="m-0">
         {enigme
           ? 'Pour la modifier, ressaisis la solution.'
-          : 'Ton destinataire devra la résoudre pour ouvrir le cadeau que tu lui offriras. Choisis une forme, puis pioche un modèle ou écris la tienne.'}
+          : 'Ton destinataire devra la résoudre pour ouvrir le cadeau que tu lui offriras. Choisis une forme, puis pioche une idée toute prête ou écris la tienne.'}
       </p>
 
       <fieldset className="m-0 border-0 p-0">
@@ -107,13 +107,8 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
       </fieldset>
 
       <button type="button" className="bouton bouton-or self-start" onClick={proposerModele}>
-        ✨ {rangModele === 0 ? 'Proposer un modèle' : 'Un autre modèle'} « {MODELES[saisie.type].nom} » ({(rangModele % exemples.length) + 1}/{exemples.length})
+        🎲 {rangModele === 0 ? 'Piocher une idée toute prête' : 'Piocher une autre idée'}
       </button>
-
-      <label className="flex flex-col gap-1 font-bold">
-        Le scénario
-        <textarea required maxLength={1000} rows={3} className="champ font-normal" value={saisie.scenario} onChange={(e) => maj({ scenario: e.target.value })} />
-      </label>
       <label className="flex flex-col gap-1 font-bold">
         {saisie.type === 'rebus' ? 'Le rébus (une suite d’emojis)' : 'La question'}
         <input

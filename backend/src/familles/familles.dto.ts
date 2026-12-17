@@ -69,11 +69,6 @@ export class EnigmeDto {
   @IsIn(TYPES_ENIGME)
   type: TypeEnigme;
 
-  @ApiProperty({ description: 'Mise en scène de l’énigme' })
-  @IsString()
-  @Length(1, 1000)
-  scenario: string;
-
   @ApiProperty()
   @IsString()
   @Length(1, 300)

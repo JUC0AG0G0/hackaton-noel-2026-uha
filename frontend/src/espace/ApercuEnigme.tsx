@@ -16,11 +16,10 @@ export default function ApercuEnigme({ saisie }: Readonly<{ saisie: SaisieEnigme
   return (
     <aside className="flex flex-col gap-3 rounded-xl border-4 border-dashed border-[var(--sapin)] bg-white/80 p-4" aria-label="Aperçu de l’énigme">
       <p className="etiquette m-0 self-start text-sm">👀 Ce que verra ton destinataire</p>
-      {!saisie.scenario && !saisie.question ? (
-        <p className="m-0 italic opacity-70">Écris un scénario et une question pour voir l’aperçu.</p>
+      {!saisie.question ? (
+        <p className="m-0 italic opacity-70">Écris ta question pour voir l’aperçu.</p>
       ) : (
         <>
-          {saisie.scenario && <p className="m-0 italic">{saisie.scenario}</p>}
           {saisie.question && <p className={`m-0 font-bold ${saisie.type === 'rebus' ? 'text-4xl' : 'text-lg'}`}>{saisie.question}</p>}
         </>
       )}

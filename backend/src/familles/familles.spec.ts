@@ -68,7 +68,7 @@ function fausseBase() {
   return { familles, membres, repoFamilles, repoMembres };
 }
 
-const enigme = (solution = 'sapin') => ({ type: 'devinette' as const, scenario: 'Dans la forêt…', question: 'Quel arbre ?', solution, indice: 'Il a des aiguilles' });
+const enigme = (solution = 'sapin') => ({ type: 'devinette' as const, question: 'Quel arbre ?', solution, indice: 'Il a des aiguilles' });
 
 describe('Super Secret Santa (service)', () => {
   let base: ReturnType<typeof fausseBase>;

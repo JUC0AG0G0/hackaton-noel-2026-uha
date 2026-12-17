@@ -5,7 +5,7 @@ import { legalInfo } from '../legal-info';
 const DONNEES = [
   ['Le groupe', 'son nom, l’événement et l’heure d’ouverture des cadeaux', 'organiser la fête et savoir quand tout effacer'],
   ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
-  ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
+  ['Son énigme', 'la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
   ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'ouvrir le cadeau au bon moment'],
   ['Son lien personnel', 'une empreinte du lien, et une copie chiffrée', 'le reconnaître sans mot de passe, et lui renvoyer son lien dans les e-mails et notifications'],
   ['Son e-mail (facultatif)', 'l’adresse qu’il a donnée dans son espace', 'le prévenir du tirage, de la résolution de son énigme et des relances'],

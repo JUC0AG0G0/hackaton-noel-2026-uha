@@ -32,7 +32,7 @@ describe('client API', () => {
     await api.creerFamille({ nom: 'n', evenement: 'e', dateEvenement: '2026-12-24', prenom: 'p' });
     await api.moi();
     await api.majPreferences({ refus: [], interets: [] });
-    await api.majEnigme({ type: 'devinette', scenario: 's', question: 'q', solution: 'r' });
+    await api.majEnigme({ type: 'devinette', question: 'q', solution: 'r' });
     await api.ajouterMembre('Bob');
     await api.retirerMembre('a/b');
     await api.etat();

@@ -12,7 +12,6 @@ export const SEUIL_INDICE = 3;
 /** Ce que le père Noël saisit. */
 export type SaisieEnigme = {
   type: TypeEnigme;
-  scenario: string;
   question: string;
   solution: string;
   choix?: string[];
@@ -24,7 +23,6 @@ export type SaisieEnigme = {
 /** Partie montrée au joueur : jamais la solution. */
 export type EnigmePublique = {
   type: TypeEnigme;
-  scenario: string;
   question: string;
   choix: string[] | null;
   lettres: string | null;
@@ -120,7 +118,6 @@ export function preparerEnigme(saisie: SaisieEnigme, alea: Alea, sel = randomByt
   const solution = saisie.type === 'qcm' ? String(Number(saisie.solution)) : saisie.solution;
   return {
     type: saisie.type,
-    scenario: saisie.scenario.trim(),
     question: saisie.question.trim(),
     choix: saisie.type === 'qcm' ? (saisie.choix ?? []).map((c) => c.trim()) : null,
     lettres: saisie.type === 'anagramme' ? brouiller(saisie.solution, alea) : null,
@@ -143,7 +140,7 @@ function codeDe(saisie: SaisieEnigme): string | null {
 }
 
 export function versPublique(enigme: EnigmeStockee): EnigmePublique {
-  const { type, scenario, question, choix, lettres } = enigme;
+  const { type, question, choix, lettres } = enigme;
   // `code` absent des énigmes enregistrées avant l'ajout des nouvelles formes
-  return { type, scenario, question, choix, lettres, code: enigme.code ?? null };
+  return { type, question, choix, lettres, code: enigme.code ?? null };
 }

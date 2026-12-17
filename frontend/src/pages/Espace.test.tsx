@@ -77,7 +77,7 @@ describe('<Espace />', () => {
       unMoi({
         membre: { ...unMoi().membre, estAdmin: false },
         famille: { ...unMoi().famille, statut: 'tiree', ouvertureLe: `${jour}T12:00:00` },
-        enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false },
+        enigmeAResoudre: { type: 'devinette', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false },
         destinataire: { prenom: 'Bob', interets: [] },
       }),
     );
@@ -111,11 +111,11 @@ describe('<Espace />', () => {
   it('dit quoi faire à chaque étape', () => {
     const base = unMoi();
     expect(prochaineEtape({ ...base, membre: { ...base.membre, enigme: null } })).toMatch(/Écris ton énigme/);
-    expect(prochaineEtape({ ...base, membre: { ...base.membre, enigme: { type: 'devinette', scenario: 's', question: 'q', choix: null, lettres: null, code: null, indice: null } } })).toMatch(/prête/);
+    expect(prochaineEtape({ ...base, membre: { ...base.membre, enigme: { type: 'devinette', question: 'q', choix: null, lettres: null, code: null, indice: null } } })).toMatch(/prête/);
     const tiree = { ...base, famille: { ...base.famille, statut: 'tiree' as const } };
     expect(prochaineEtape({ ...tiree, destinataire: null })).toMatch(/patience/);
     expect(prochaineEtape({ ...tiree, destinataire: { prenom: 'Bob', interets: [] } })).toMatch(/Tu offres à Bob/);
-    const enigme = { type: 'devinette' as const, scenario: 's', question: 'q', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: true };
+    const enigme = { type: 'devinette' as const, question: 'q', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: true };
     expect(prochaineEtape({ ...tiree, enigmeAResoudre: enigme })).toMatch(/va déballer/);
   });
 
