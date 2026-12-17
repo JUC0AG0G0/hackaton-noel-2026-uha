@@ -17,6 +17,7 @@ export function unMoi(modif: Partial<Moi> = {}): Moi {
 
 export function unEtat(modif: Partial<EtatFamille> = {}): EtatFamille {
   return {
+    codeInvitation: 'code-famille',
     membres: [
       { id: 'm1', prenom: 'Jules', estAdmin: true, pret: true, aDecouvert: false },
       { id: 'm2', prenom: 'Bob', estAdmin: false, pret: false, aDecouvert: false },

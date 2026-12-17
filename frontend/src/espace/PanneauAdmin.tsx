@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, lienInvitation, type EtatFamille } from '../api';
+import { api, lienFamille, lienInvitation, type EtatFamille } from '../api';
 import { INTERVALLE_SUIVI_MS } from '../notifications';
 import Message, { texteErreur, type Retour } from './Message';
 
@@ -67,10 +67,27 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
         </p>
       )}
 
+      {!tiree && etat && (
+        <div className="flex flex-col gap-2 rounded-xl bg-green-50 p-3">
+          <p className="m-0 font-bold">🔗 Lien commun de la famille : envoie-le à tout le monde, chacun donne son prénom</p>
+          <div className="flex flex-wrap gap-2">
+            <input readOnly aria-label="Lien commun de la famille" className="champ grow" value={lienFamille(etat.codeInvitation)} onFocus={(e) => e.target.select()} />
+            <button type="button" className="bouton bouton-or" onClick={() => void copier(lienFamille(etat.codeInvitation))}>Copier</button>
+          </div>
+          <button
+            type="button"
+            className="self-start border-0 bg-transparent p-0 text-sm underline"
+            onClick={() => void agir(api.changerLienFamille, 'Nouveau lien commun : l’ancien ne fonctionne plus')}
+          >
+            Changer le lien commun (s’il a trop circulé)
+          </button>
+        </div>
+      )}
+
       {!tiree && (
       <form className="flex flex-wrap items-end gap-2" onSubmit={inviter}>
         <label className="flex grow flex-col gap-1 font-bold">
-          Prénom du membre à inviter
+          Ou invite quelqu’un avec un lien personnel : son prénom
           <input required maxLength={40} className="champ font-normal" value={prenom} onChange={(e) => setPrenom(e.target.value)} />
         </label>
         <button type="submit" className="bouton">Inviter</button>

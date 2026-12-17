@@ -36,7 +36,7 @@ docker compose down -v          # arrêter et effacer la base
 ## Comment ça marche
 
 1. Sur l'accueil, crée une famille (nom, événement, date, ton prénom) : tu en es l'administrateur.
-2. Dans ton espace, invite chaque membre : un **lien personnel** (`/rejoindre/<jeton>`) est affiché une seule fois, envoie-le-lui.
+2. Dans ton espace, partage le **lien commun** de la famille (`/invitation/<code>`) : chacun l'ouvre, donne son prénom et reçoit son espace. Tu peux aussi inviter quelqu'un avec un **lien personnel** (`/rejoindre/<jeton>`), affiché une seule fois.
 3. Chacun choisit ses refus et ses envies, puis écrit son énigme : devinette, QCM, anagramme ou cadenas (modèles fournis).
 4. L'administrateur lance le tirage quand tout le monde est prêt. Les blocages (personne n'accepte d'offrir à quelqu'un) sont signalés avant.
 5. Chacun résout l'énigme de son père Noël (indice après 3 essais). Le père Noël découvre alors son destinataire et ses envies.
@@ -57,6 +57,8 @@ Réservé à l'organisation : liste de toutes les familles avec leur avancement,
 | Route | Rôle |
 | --- | --- |
 | `POST /api/familles` | Crée une famille et son administrateur, renvoie son jeton |
+| `GET /api/invitations/:code` · `POST /api/invitations/:code` | Lien commun : infos de la famille, inscription avec son prénom |
+| `POST /api/famille/invitation` | Change le lien commun (admin) |
 | `GET /api/moi` | Espace du membre (jamais de solution ni de destinataire caché) |
 | `PUT /api/moi/preferences` | Refus et intérêts |
 | `PUT /api/moi/enigme` | Énigme du père Noël (solution stockée en empreinte salée) |

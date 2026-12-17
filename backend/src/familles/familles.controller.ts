@@ -18,6 +18,21 @@ export class FamillesController {
     return this.service.creer(dto);
   }
 
+  @Get('invitations/:code')
+  infosInvitation(@Param('code') code: string) {
+    return this.service.infosInvitation(code);
+  }
+
+  @Post('invitations/:code')
+  rejoindre(@Param('code') code: string, @Body() dto: AjouterMembreDto) {
+    return this.service.rejoindre(code, dto.prenom);
+  }
+
+  @Post('famille/invitation')
+  async changerLienFamille(@Headers('authorization') auth?: string) {
+    return this.service.changerLienFamille(await this.service.authentifier(auth));
+  }
+
   @Get('moi')
   async moi(@Headers('authorization') auth?: string) {
     return this.service.moi(await this.service.authentifier(auth));

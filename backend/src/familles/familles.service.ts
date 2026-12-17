@@ -14,6 +14,7 @@ import { LessThan, Repository } from 'typeorm';
 import { aujourdhui } from '../common/dates';
 import {
   erreurSaisie,
+  normaliser,
   preparerEnigme,
   SEUIL_INDICE,
   verifierReponse,
@@ -26,6 +27,8 @@ import { Famille } from './famille.entity';
 import { INTERETS } from './interets';
 import { hacherJeton, jetonDepuisEntete, nouveauJeton } from './jetons';
 import { Membre } from './membre.entity';
+
+const normaliserPrenom = (prenom: string) => normaliser(prenom);
 
 /** Nombre minimal de membres pour un tirage qui garde le secret. */
 export const MEMBRES_MIN = 3;
@@ -53,7 +56,11 @@ export type VueMoi = {
   destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
 };
 
+export type InfosInvitation = Pick<Famille, 'nom' | 'evenement' | 'dateEvenement'> & { ouverte: boolean };
+
 export type EtatFamille = {
+  /** Code du lien commun à partager à toute la famille. */
+  codeInvitation: string;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
@@ -75,6 +82,7 @@ export class FamillesService {
       nom: dto.nom.trim(),
       evenement: dto.evenement.trim(),
       dateEvenement: dto.dateEvenement,
+      codeInvitation: nouveauJeton(),
       statut: 'inscriptions',
     });
     const jeton = await this.inscrire(famille as Famille, dto.prenom, true);
@@ -109,6 +117,29 @@ export class FamillesService {
     const aNettoyer = tous.filter((m) => m.refus.includes(id));
     for (const m of aNettoyer) m.refus = m.refus.filter((r) => r !== id);
     if (aNettoyer.length) await this.membres.save(aNettoyer);
+  }
+
+  /** Ce que voit une personne qui ouvre le lien commun, avant de donner son prénom. */
+  async infosInvitation(code: string): Promise<InfosInvitation> {
+    const famille = await this.familleParCode(code);
+    return { nom: famille.nom, evenement: famille.evenement, dateEvenement: famille.dateEvenement, ouverte: famille.statut === 'inscriptions' };
+  }
+
+  /** Inscription par le lien commun : la personne donne son prénom et reçoit son lien personnel. */
+  async rejoindre(code: string, prenom: string): Promise<{ jeton: string }> {
+    const famille = await this.familleParCode(code);
+    if (famille.statut !== 'inscriptions') throw new ConflictException('Le tirage a déjà eu lieu : les inscriptions sont fermées');
+    const deja = (await this.membresDe(famille.id)).some((m) => normaliserPrenom(m.prenom) === normaliserPrenom(prenom));
+    if (deja) throw new ConflictException(`Quelqu’un s’appelle déjà « ${prenom.trim()} » dans cette famille : ajoute une initiale`);
+    return { jeton: await this.inscrire(famille, prenom, false) };
+  }
+
+  /** Change le lien commun (l'ancien ne fonctionne plus), par exemple s'il a trop circulé. */
+  async changerLienFamille(admin: Membre): Promise<{ codeInvitation: string }> {
+    this.exigerAdmin(admin);
+    const codeInvitation = nouveauJeton();
+    await this.familles.update({ id: admin.famille.id }, { codeInvitation });
+    return { codeInvitation };
   }
 
   /** Nouveau lien pour un membre qui a perdu le sien (l'ancien ne fonctionne plus). Possible même après le tirage. */
@@ -186,7 +217,10 @@ export class FamillesService {
     const prenom = (id: string) => tous.find((m) => m.id === id)!.prenom;
     const analyse = analyser(tous.map((m) => m.id), this.refusDe(tous));
     const raison = this.raisonDeBlocage(admin, tous, analyse.sansPereNoel.length + analyse.sansDestinataire.length);
+    // Familles créées avant l'ajout du lien commun : il est créé à la première consultation
+    const codeInvitation = admin.famille.codeInvitation ?? (await this.changerLienFamille(admin)).codeInvitation;
     return {
+      codeInvitation,
       membres: tous.map((m) => ({ id: m.id, prenom: m.prenom, estAdmin: m.estAdmin, pret: m.enigme !== null, aDecouvert: m.enigmeResolue })),
       sansPereNoel: analyse.sansPereNoel.map(prenom),
       sansDestinataire: analyse.sansDestinataire.map(prenom),
@@ -227,6 +261,12 @@ export class FamillesService {
       tentatives: 0,
     });
     return jeton;
+  }
+
+  private async familleParCode(code: string): Promise<Famille> {
+    const famille = await this.familles.findOne({ where: { codeInvitation: code } });
+    if (!famille) throw new NotFoundException('Ce lien d’invitation n’existe pas ou a été changé');
+    return famille;
   }
 
   private membresDe(familleId: string): Promise<Membre[]> {

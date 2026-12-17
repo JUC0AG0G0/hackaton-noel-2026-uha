@@ -19,6 +19,10 @@ export class Famille {
   @Column({ type: 'date' })
   dateEvenement: string;
 
+  /** Code du lien commun « /invitation/<code> » : chacun s'y inscrit avec son prénom. */
+  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
+  codeInvitation: string | null;
+
   @Column({ type: 'varchar', length: 20, default: 'inscriptions' })
   statut: StatutFamille;
 

@@ -23,6 +23,7 @@ export type Moi = {
 };
 
 export type EtatFamille = {
+  codeInvitation: string;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
@@ -71,6 +72,11 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeto
 export const api = {
   creerFamille: (corps: { nom: string; evenement: string; dateEvenement: string; prenom: string }) =>
     appeler<{ jeton: string; familleId: string }>('POST', '/familles', corps),
+  infosInvitation: (code: string) =>
+    appeler<{ nom: string; evenement: string; dateEvenement: string; ouverte: boolean }>('GET', `/invitations/${encodeURIComponent(code)}`, undefined, null),
+  rejoindre: (code: string, prenom: string) =>
+    appeler<{ jeton: string }>('POST', `/invitations/${encodeURIComponent(code)}`, { prenom }, null),
+  changerLienFamille: () => appeler<{ codeInvitation: string }>('POST', '/famille/invitation'),
   moi: () => appeler<Moi>('GET', '/moi'),
   majPreferences: (corps: { refus: string[]; interets: string[] }) => appeler<void>('PUT', '/moi/preferences', corps),
   majEnigme: (corps: SaisieEnigme) => appeler<void>('PUT', '/moi/enigme', corps),
@@ -108,6 +114,11 @@ export const apiAdmin = {
 /** Lien d'invitation à envoyer à un membre. */
 export function lienInvitation(jeton: string, origine = window.location.origin): string {
   return `${origine}/rejoindre/${jeton}`;
+}
+
+/** Lien commun à partager à toute la famille. */
+export function lienFamille(code: string, origine = window.location.origin): string {
+  return `${origine}/invitation/${code}`;
 }
 
 /** Nombre de jours avant l'événement (0 le jour J). */
