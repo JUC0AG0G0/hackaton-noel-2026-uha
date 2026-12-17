@@ -45,5 +45,5 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Easter eggs | code secret ↑ ↑ ↓ ↓ ← → ← → B A (« papillote surprise ») ; le Gobe-Cadeaux qui tombe avec la neige ouvre le mini-jeu « Sauve les cadeaux ! » (idée de Leila) ; des pères Noël tombent avec la neige |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
 | Notifications | e-mails SMTP et notifications web (push) avec lien personnel, annonces Slack par webhook, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
-| Compte à rebours et cadeaux dématérialisés | compte à rebours jusqu'à l'ouverture (Noël ou date de l'organisateur), lien / image / vidéo stockés dans MinIO, page de déballage (`backend/src/cadeaux/`, `frontend/src/pages/Deballage.tsx`) |
+| Compte à rebours et cadeaux dématérialisés | compte à rebours jusqu'à l'ouverture (Noël ou date de l'organisateur), lien / image / vidéo stockés dans un stockage S3 (RustFS), page de déballage (`backend/src/cadeaux/`, `frontend/src/pages/Deballage.tsx`) |
 | Déploiement | `docker-compose.prod.yml` + job `deploy` de la CI sur le runner self-hosted |

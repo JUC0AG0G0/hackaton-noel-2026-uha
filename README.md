@@ -46,7 +46,7 @@ L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, ti
 
 ### Compte à rebours et cadeaux dématérialisés
 
-Après le tirage, l'espace affiche un **compte à rebours jusqu'à l'ouverture des cadeaux** (le 25 décembre à minuit, ou l'heure choisie par l'organisateur dans son panneau). Une fois son destinataire révélé, chaque père Noël peut lui déposer un **cadeau dématérialisé** : un lien, une image ou une vidéo (50 Mo max, stockés dans MinIO/S3) et un petit mot. Le destinataire est prévenu, puis reçoit à l'heure d'ouverture un lien personnel vers la **page de déballage** (`/deballage`). L'expéditeur n'est jamais révélé.
+Après le tirage, l'espace affiche un **compte à rebours jusqu'à l'ouverture des cadeaux** (le 25 décembre à minuit, ou l'heure choisie par l'organisateur dans son panneau). Une fois son destinataire révélé, chaque père Noël peut lui déposer un **cadeau dématérialisé** : un lien, une image ou une vidéo (50 Mo max, stockés dans un stockage S3 (RustFS en local)) et un petit mot. Le destinataire est prévenu, puis reçoit à l'heure d'ouverture un lien personnel vers la **page de déballage** (`/deballage`). L'expéditeur n'est jamais révélé.
 
 ### Prévenir les participants
 
@@ -54,7 +54,7 @@ Après le tirage, l'espace affiche un **compte à rebours jusqu'à l'ouverture d
 - **Slack** : l'organisateur branche le webhook du canal de son groupe ; arrivées, tirage et avancement y sont annoncés (sans lien personnel).
 - Bouton **Relancer** dans le panneau admin pour ceux qui font attendre le groupe.
 
-Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifications.md`](docs/notifications.md). En dev, Mailpit affiche les e-mails sur http://localhost:8025 et la console MinIO est sur http://localhost:9001.
+Mise en place (Slack, Brevo ou serveur mail du VPS, clés VAPID) : [`docs/notifications.md`](docs/notifications.md). En dev, Mailpit affiche les e-mails sur http://localhost:8025 et la console RustFS (stockage S3) est sur http://localhost:9001.
 
 ### Formes d'énigmes
 

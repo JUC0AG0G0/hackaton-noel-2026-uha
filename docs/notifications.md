@@ -81,18 +81,18 @@ Elles arrivent même site fermé, sur ordinateur (Chrome, Edge, Firefox, Safari)
 
 Ne change pas les clés ensuite : les appareils déjà abonnés ne recevraient plus rien (ils devraient se réabonner).
 
-## 4. Cadeaux dématérialisés : stockage MinIO (S3)
+## 4. Cadeaux dématérialisés : stockage S3 (RustFS local)
 
-Les images et vidéos offertes sont stockées dans un **MinIO** lancé à côté de l'application (`docker-compose.prod.yml`), jamais exposé sur Internet : le destinataire les récupère par l'API, avec son lien personnel, et seulement après l'heure d'ouverture. Les liens offerts n'ont pas besoin de stockage.
+Les images et vidéos offertes sont stockées dans un stockage compatible S3, **RustFS**, lancé à côté de l'application. MinIO ne publie plus d'images Docker depuis fin 2025 : RustFS le remplace sans rien changer au code. Le stockage est lancé par (`docker-compose.prod.yml`), jamais exposé sur Internet : le destinataire les récupère par l'API, avec son lien personnel, et seulement après l'heure d'ouverture. Les liens offerts n'ont pas besoin de stockage.
 
 1. Choisis deux identifiants : `openssl rand -hex 12` pour l'utilisateur, `openssl rand -base64 30` pour le mot de passe.
-2. Secrets GitHub : `S3_ACCESS_KEY` (utilisateur) et `S3_SECRET_KEY` (mot de passe). Le même couple sert à créer MinIO et à s'y connecter ; le compartiment `cadeaux` est créé au démarrage.
+2. Secrets GitHub : `S3_ACCESS_KEY` (utilisateur) et `S3_SECRET_KEY` (mot de passe). Le même couple sert à créer le stockage et à s'y connecter ; le compartiment `cadeaux` est créé au démarrage.
 3. Pour un S3 externe (AWS, Scaleway, OVH Object Storage…), ajoute aussi `S3_ENDPOINT` (et éventuellement `S3_REGION`, `S3_BUCKET`).
 4. **Taille des envois** : nginx du conteneur accepte 55 Mo. Si un reverse proxy est devant (celui de Let's Encrypt sur ton VPS), autorise aussi des corps assez gros, par exemple `client_max_body_size 55m;` dans son bloc `server`.
 
 Sauvegarde : le volume Docker `cadeaux` contient les fichiers ; ils sont inutiles après la fête et peuvent être effacés avec le groupe.
 
-En dev, `docker compose up` lance MinIO ; sa console est sur <http://localhost:9001> (utilisateur `santa`, mot de passe `santa-dev-only`).
+En dev, `docker compose up` lance RustFS ; sa console est sur <http://localhost:9001> (utilisateur `santa`, mot de passe `santa-dev-only`).
 
 ## Récapitulatif des secrets GitHub
 

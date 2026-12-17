@@ -118,9 +118,10 @@ describe('<Espace />', () => {
 
   it('affiche l’heure d’ouverture des cadeaux du groupe', async () => {
     enregistrerJeton('j');
-    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, dateEvenement: null } }));
+    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, ouvertureLe: '2999-12-25T12:00:00.000Z' } }));
     afficher();
     expect(await screen.findByText(/Famille Test/)).toBeTruthy();
+    // Midi UTC : le 25 décembre quel que soit le fuseau du poste (la CI est en UTC)
     expect(screen.getByText(/cadeaux ouverts le 25 décembre/)).toBeTruthy();
   });
 

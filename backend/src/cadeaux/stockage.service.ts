@@ -3,7 +3,7 @@ import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@
 import { ConfigService } from '@nestjs/config';
 import type { Readable } from 'stream';
 
-/** Stockage des images et vidéos offertes, sur un S3 ou un MinIO local (privé : tout passe par l'API). */
+/** Stockage des images et vidéos offertes, sur un S3 ou un stockage compatible local (RustFS) (privé : tout passe par l'API). */
 @Injectable()
 export class StockageService implements OnModuleInit {
   private readonly logger = new Logger('Stockage');
