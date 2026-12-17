@@ -1,9 +1,18 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/**
+ * Adresse publique du site (SITE_URL au build) dans les balises de partage :
+ * les aperçus (WhatsApp, Discord…) exigent une URL absolue pour l'image.
+ */
+function adresseDuSite(): Plugin {
+  const adresse = (process.env.SITE_URL ?? '').replace(/\/$/, '');
+  return { name: 'adresse-du-site', transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', adresse) };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), adresseDuSite()],
   // Date de la dernière mise en ligne (définie par la CI au déploiement, sinon date du lancement)
   define: {
     __BUILD_DATE__: JSON.stringify(process.env.BUILD_DATE || new Date().toISOString()),

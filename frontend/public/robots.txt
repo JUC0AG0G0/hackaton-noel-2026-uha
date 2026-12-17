@@ -1,0 +1,7 @@
+# Les espaces personnels, invitations et l'administration ne doivent pas être indexés.
+User-agent: *
+Allow: /
+Disallow: /espace
+Disallow: /rejoindre/
+Disallow: /invitation/
+Disallow: /admin

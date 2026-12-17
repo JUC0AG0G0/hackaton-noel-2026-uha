@@ -6,6 +6,9 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 ARG BUILD_DATE
 ENV BUILD_DATE=$BUILD_DATE
+# Adresse publique, pour les aperçus de partage (image Open Graph en URL absolue)
+ARG SITE_URL
+ENV SITE_URL=$SITE_URL
 RUN npm run build
 
 # Variante officielle de nginx qui tourne sans root (écoute sur 8080)

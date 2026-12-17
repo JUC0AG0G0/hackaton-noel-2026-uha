@@ -107,7 +107,7 @@ docker compose exec backend npm run test:ci    # couverture ≥ 80 %
 docker compose exec frontend npm run test:ci
 ```
 
-La CI (`.github/workflows/ci.yml`) lance typage, tests (≥ 80 %) et build sur chaque PR, puis déploie `main` sur le runner self-hosted (secrets à créer : `APP_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_SYNC`, et `ADMIN_TOKEN` pour l'espace d'administration).
+La CI (`.github/workflows/ci.yml`) lance typage, tests (≥ 80 %) et build sur chaque PR, puis déploie `main` sur le runner self-hosted (secrets à créer : `APP_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_SYNC`, `ADMIN_TOKEN` pour l'espace d'administration, et `SITE_URL` (adresse publique en `https://…`) pour les aperçus de partage).
 
 ## Git : une branche par personne, une PR par idée
 
