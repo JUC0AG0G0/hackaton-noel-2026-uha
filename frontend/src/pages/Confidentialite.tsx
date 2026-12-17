@@ -2,13 +2,22 @@ import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
+const DONNEES = [
+  ['La famille', 'son nom, l’événement et sa date', 'organiser la fête et savoir quand tout effacer'],
+  ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
+  ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
+  ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
+  ['Son lien personnel', 'une empreinte chiffrée du lien, jamais le lien lui-même', 'reconnaître le membre sans mot de passe'],
+] as const;
+
 export default function Confidentialite() {
   return (
     <PageInfo
       titre="Politique de confidentialité"
       chapo={
         <p className="m-0 text-lg">
-          En bref : pas de compte, pas de cookie publicitaire, pas de statistiques de visite, et tout est effacé après la fête.
+          En bref : un prénom suffit, pas de compte, pas d’e-mail, pas de publicité ni de statistiques de visite, et tout est effacé
+          le lendemain de la fête.
         </p>
       }
     >
@@ -21,14 +30,66 @@ export default function Confidentialite() {
       </Section>
 
       <Section titre="Données de ta famille">
+        <p className="m-0">Le serveur n’enregistre que ce qu’il faut pour organiser le Secret Santa :</p>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className="border-b-2 border-[var(--houx)] p-2">Quoi</th>
+                <th scope="col" className="border-b-2 border-[var(--houx)] p-2">Ce qui est gardé</th>
+                <th scope="col" className="border-b-2 border-[var(--houx)] p-2">Pourquoi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DONNEES.map(([quoi, garde, pourquoi]) => (
+                <tr key={quoi}>
+                  <th scope="row" className="border-b border-slate-200 p-2">{quoi}</th>
+                  <td className="border-b border-slate-200 p-2">{garde}</td>
+                  <td className="border-b border-slate-200 p-2">{pourquoi}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="m-0">
-          Pour organiser le tirage, le serveur enregistre le nom de la famille, l’événement et sa date, puis pour
-          chaque membre : son prénom, ses refus, ses centres d’intérêt et son énigme. La solution de l’énigme n’est
-          gardée que sous forme d’empreinte chiffrée. Ton lien personnel est mémorisé dans ton navigateur (
-          <code>localStorage</code>) pour te reconnaître.
+          Base légale : l’exécution du service que tu demandes en rejoignant la famille. Évite d’écrire dans ton énigme ou ton
+          prénom des informations sensibles sur toi ou sur d’autres.
         </p>
+      </Section>
+
+      <Section titre="Qui voit quoi">
+        <ul className="m-0 flex flex-col gap-2 pl-5">
+          <li>Les membres de ta famille voient ton prénom.</li>
+          <li>L’administrateur de la famille voit qui a préparé son énigme et qui a découvert son destinataire, mais pas qui offre à qui.</li>
+          <li>Ton destinataire voit ton énigme, jamais ton nom. Tu ne vois son prénom et ses envies qu’après qu’il a résolu ton énigme.</li>
+          <li>L’équipe d’administration du site voit la liste des familles et de leurs membres, sans les énigmes ni le tirage.</li>
+        </ul>
+      </Section>
+
+      <Section titre="Combien de temps">
         <p className="m-0">
-          Tout est <strong>supprimé automatiquement le lendemain de l’événement</strong>.
+          Tout est <strong>supprimé automatiquement le lendemain de l’événement</strong>. L’administration peut aussi supprimer une
+          famille à tout moment, sur demande. Si l’organisateur reconduit la fête l’année suivante, une nouvelle famille est créée
+          avec les mêmes prénoms, envies et refus, et les énigmes repartent de zéro.
+        </p>
+      </Section>
+
+      <Section titre="Ce qui reste dans ton navigateur">
+        <ul className="m-0 flex flex-col gap-2 pl-5">
+          <li>
+            Ton lien personnel, dans le stockage local (<code>localStorage</code>), pour te reconnaître à ta prochaine visite. Le
+            bouton « Quitter mon espace » l’efface.
+          </li>
+          <li>Le jeton de l’équipe d’administration, le temps de la session, pour elle seule.</li>
+          <li>Aucun cookie : ces stockages sont strictement nécessaires au service et ne demandent pas de consentement.</li>
+        </ul>
+      </Section>
+
+      <Section titre="Notifications">
+        <p className="m-0">
+          Si tu les autorises, ton navigateur affiche une notification quand le tirage a lieu ou quand ton énigme est résolue.
+          Elles sont créées par la page elle-même pendant qu’elle est ouverte : aucun service de notification tiers n’est utilisé.
+          Tu peux retirer l’autorisation à tout moment dans les réglages de ton navigateur.
         </p>
       </Section>
 
@@ -40,17 +101,11 @@ export default function Confidentialite() {
         </p>
       </Section>
 
-      <Section titre="Journaux du serveur">
+      <Section titre="Journaux et hébergement">
         <p className="m-0">
-          Comme tout serveur web, l’hébergement enregistre des journaux techniques (adresse IP, date et heure, page
-          demandée), nécessaires au fonctionnement et à la sécurité du service. Ils ne servent à rien d’autre et
-          sont conservés pour une durée limitée.
-        </p>
-      </Section>
-
-      <Section titre="Hébergement">
-        <p className="m-0">
-          Les données sont hébergées par {legalInfo.hostName} ({legalInfo.hostAddress}).
+          Comme tout serveur web, l’hébergement enregistre des journaux techniques (adresse IP, date et heure, page demandée),
+          nécessaires au fonctionnement et à la sécurité du service, conservés pour une durée limitée. Les données sont hébergées
+          par {legalInfo.hostName} ({legalInfo.hostAddress}), sans transfert hors de l’Union européenne.
         </p>
       </Section>
 

@@ -1,6 +1,17 @@
 import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
 import SiteInfo from '../components/SiteInfo';
+import { legalInfo } from '../legal-info';
+import { MODELES, TYPES } from '../modeles-enigmes';
+
+const ETAPES = [
+  ['🎄', 'Une famille, une date', 'L’organisateur crée la famille pour un événement précis et partage un lien commun : chacun s’inscrit avec son prénom.'],
+  ['🙅', 'Des refus respectés', 'Chacun peut dire à qui il ne veut pas offrir. Le tirage les respecte toujours, et prévient si quelqu’un risque d’être oublié.'],
+  ['🧩', 'Une énigme par père Noël', 'Chaque membre écrit l’énigme que devra résoudre la personne à qui il offrira son cadeau.'],
+  ['🎲', 'Le tirage', 'Chacun devient le père Noël d’une seule personne. Personne ne sait encore qui il gâte.'],
+  ['🔓', 'La révélation', 'Quand ton destinataire résout ton énigme, tu découvres enfin son prénom et ses envies.'],
+  ['🧹', 'Le grand ménage', 'Le lendemain de la fête, la famille et toutes ses données disparaissent.'],
+] as const;
 
 export default function APropos() {
   return (
@@ -8,22 +19,58 @@ export default function APropos() {
       titre="À propos"
       chapo={
         <p className="m-0 text-lg">
-          Projet réalisé pendant le <strong>hackathon de Noël 2026</strong> de l'Université de Haute-Alsace (UHA).
+          <strong>Super Secret Santa</strong>, c’est le Secret Santa des familles trop nombreuses… et fans d’escape game : ton père
+          Noël ne saura à qui il offre qu’une fois <strong>son énigme résolue par toi</strong>.
         </p>
       }
     >
       <Section titre="Le projet">
+        <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {ETAPES.map(([icone, titre, texte]) => (
+            <li key={titre} className="flex gap-3">
+              <span className="text-2xl" aria-hidden="true">{icone}</span>
+              <span>
+                <strong className="block">{titre}</strong>
+                {texte}
+              </span>
+            </li>
+          ))}
+        </ol>
         <p className="m-0">
-          <strong>Super Secret Santa</strong> organise un Secret Santa où chaque père Noël écrit une énigme : il ne
-          découvre à qui il offre que lorsque son destinataire l’a résolue. Crée ta famille depuis l’
-          <Link to="/" className="underline">accueil</Link>.
+          Envie d’essayer ? Crée ta famille depuis l’<Link to="/" className="underline">accueil</Link>.
+        </p>
+      </Section>
+
+      <Section titre="Huit façons de faire chauffer les méninges">
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+          {TYPES.map((type) => (
+            <li key={type}>
+              <strong>{MODELES[type].nom}</strong> : {MODELES[type].description}
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 text-sm">Chaque forme a son modèle original, à personnaliser. Un indice apparaît après trois essais ratés.</p>
+      </Section>
+
+      <Section titre="Pas de triche possible">
+        <ul className="m-0 flex flex-col gap-2 pl-5">
+          <li>La solution de ton énigme n’est jamais envoyée à ton navigateur : le serveur n’en garde qu’une empreinte chiffrée et vérifie lui-même les réponses.</li>
+          <li>Ton destinataire ne t’est révélé qu’après la bonne réponse, et le nom de ton père Noël ne t’est jamais montré.</li>
+          <li>Même l’équipe d’administration ne voit ni les énigmes, ni qui offre à qui.</li>
+        </ul>
+      </Section>
+
+      <Section titre="Qui sommes-nous ?">
+        <p className="m-0">
+          Super Secret Santa a été imaginé et développé en une journée pendant le {legalInfo.contexte}, sur un sujet proposé par
+          la fictive « Escape Santa corp ». C’est un projet étudiant, sans but commercial.
         </p>
       </Section>
 
       <Section titre="Comment c’est fabriqué">
         <p className="m-0">
-          Le site est construit avec React, une API NestJS et une base PostgreSQL. Le code est ouvert : tu peux le
-          lire, et voir qui y a participé, juste en dessous.
+          Une interface React et Tailwind, une API NestJS et une base PostgreSQL, le tout dans des conteneurs Docker et déployé
+          automatiquement à chaque mise à jour. Le code est ouvert : tu peux le lire, et voir qui y a participé, juste en dessous.
         </p>
         <SiteInfo />
       </Section>

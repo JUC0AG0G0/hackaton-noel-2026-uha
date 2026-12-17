@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
 import PageInfo, { Section } from '../components/PageInfo';
-import { legalInfo } from '../legal-info';
+import { adresseDuSite, legalInfo } from '../legal-info';
 
 export default function MentionsLegales() {
   return (
     <PageInfo titre="Mentions légales">
       <Section titre="Éditeur du site">
         <p className="m-0">
-          Le site {legalInfo.siteName} ({legalInfo.siteUrl}) est édité par {legalInfo.publisherName}, à titre non
-          professionnel, dans le cadre du hackathon de Noël 2026.
+          Le site {legalInfo.siteName} ({adresseDuSite()}) est édité par {legalInfo.publisherName}, à titre non professionnel,
+          dans le cadre du {legalInfo.contexte}.
         </p>
         <p className="m-0">
-          Contact : <a href={`mailto:${legalInfo.publisherEmail}`} className="underline">{legalInfo.publisherEmail}</a>
+          Directeur de la publication : {legalInfo.publisherName}. Contact :{' '}
+          <a href={`mailto:${legalInfo.publisherEmail}`} className="underline">{legalInfo.publisherEmail}</a>
         </p>
         <p className="m-0">
           Pour en savoir plus sur le projet et l’équipe : <Link to="/a-propos" className="underline">À propos</Link>.
@@ -26,19 +27,20 @@ export default function MentionsLegales() {
 
       <Section titre="Propriété intellectuelle">
         <p className="m-0">
-          Les textes, images et logos du site appartiennent à leurs auteurs. Tu ne peux pas les reproduire sans
-          leur accord, sauf mention contraire. Le code source est publié sur{' '}
+          Les textes, modèles d’énigmes et éléments graphiques du site ont été créés par l’équipe pour ce projet. Les énigmes
+          rédigées par les membres restent les leurs et sont effacées avec leur famille. Le code source est publié sur{' '}
           <a href={`https://github.com/${legalInfo.repo}`} target="_blank" rel="noreferrer" className="underline">
             GitHub
           </a>
-          .
+          . « Escape Santa corp » et « Super Secret Santa » sont des noms fictifs, issus du sujet du hackathon.
         </p>
       </Section>
 
       <Section titre="Responsabilité">
         <p className="m-0">
-          Ce site a été réalisé pendant un événement : il peut contenir des erreurs ou être indisponible à tout
-          moment. L’éditeur ne peut être tenu responsable de l’usage des informations qu’il contient.
+          Ce site a été réalisé en une journée pendant un hackathon : il peut contenir des erreurs ou être indisponible à tout
+          moment. L’éditeur ne peut être tenu responsable du contenu des énigmes écrites par les membres, ni des cadeaux offerts
+          (ou oubliés) grâce au tirage.
         </p>
       </Section>
 
