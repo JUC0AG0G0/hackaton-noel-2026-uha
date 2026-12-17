@@ -20,7 +20,7 @@ export function aujourdhuiLocal(maintenant = new Date()): string {
 /** Page « / » : présentation et création d'un groupe. */
 export default function Accueil() {
   const navigate = useNavigate();
-  const [champs, setChamps] = useState({ nom: '', evenement: 'Réveillon de Noël', dateEvenement: '', prenom: '' });
+  const [champs, setChamps] = useState({ nom: '', evenement: 'Réveillon de Noël', prenom: '' });
   const [retour, setRetour] = useState<Retour>(null);
   const [envoi, setEnvoi] = useState(false);
   const dejaMembre = lireJeton() !== null;
@@ -30,7 +30,7 @@ export default function Accueil() {
     e.preventDefault();
     setEnvoi(true);
     try {
-      const { jeton } = await api.creerFamille({ ...champs, dateEvenement: champs.dateEvenement || undefined });
+      const { jeton } = await api.creerFamille(champs);
       enregistrerJeton(jeton);
       navigate('/espace');
     } catch (erreur) {
@@ -43,7 +43,7 @@ export default function Accueil() {
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pt-10 pb-10 text-white">
       <header className="flex flex-col items-center gap-3 text-center">
         <p className="m-0 text-6xl" aria-hidden="true">🦌🎁🔐</p>
-        <h1 className="titre-pull m-0 text-5xl leading-tight md:text-7xl">Super Secret Santa</h1>
+        <h1 className="titre-pull m-0 text-5xl leading-tight md:text-7xl">Lutin Codé</h1>
         <p className="m-0 flex flex-wrap justify-center gap-3" aria-hidden="true">
           <span className="etiquette">100 % laine synthétique</span>
           <span className="etiquette">Garanti moche</span>
@@ -79,16 +79,12 @@ export default function Accueil() {
           <input required maxLength={80} className="champ font-normal" value={champs.evenement} onChange={maj('evenement')} />
         </label>
         <label className="flex flex-col gap-1 font-bold">
-          Date de la fête (facultative)
-          <input type="date" min={aujourdhuiLocal()} className="champ font-normal" value={champs.dateEvenement} onChange={maj('dateEvenement')} />
-        </label>
-        <label className="flex flex-col gap-1 font-bold">
           Ton prénom (tu organises, et tu participes aussi)
           <input required maxLength={40} className="champ font-normal" value={champs.prenom} onChange={maj('prenom')} />
         </label>
         <button type="submit" className="bouton" disabled={envoi}>Créer le groupe 🎄</button>
         <Message retour={retour} />
-        <p className="m-0 text-xs">Le groupe et toutes ses données sont supprimés automatiquement le lendemain de la fête (ou 60 jours après sa création, sans date).</p>
+        <p className="m-0 text-xs">Les cadeaux s’ouvrent le 25 décembre (l’organisateur peut changer l’heure), et tout est effacé une semaine plus tard.</p>
       </form>
     </div>
   );

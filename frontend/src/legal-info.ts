@@ -1,6 +1,6 @@
 // Infos affichées dans les pages légales et sur la page « À propos ».
 export const legalInfo = {
-  siteName: 'Super Secret Santa',
+  siteName: 'Lutin Codé',
   /** Événement et formation dans le cadre desquels le site a été créé. */
   contexte: 'hackathon de Noël 2026 de la formation UHA 4.0 (Université de Haute-Alsace, Mulhouse)',
 

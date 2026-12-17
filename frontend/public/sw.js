@@ -1,6 +1,6 @@
-/* Service worker de Super Secret Santa : affiche les notifications web, même site fermé. */
+/* Service worker de Lutin Codé : affiche les notifications web, même site fermé. */
 self.addEventListener('push', (evenement) => {
-  let contenu = { titre: 'Super Secret Santa', texte: 'Du nouveau dans ton Secret Santa !', lien: '/espace' };
+  let contenu = { titre: 'Lutin Codé', texte: 'Du nouveau dans ton Secret Santa !', lien: '/espace' };
   try {
     contenu = { ...contenu, ...evenement.data.json() };
   } catch {
@@ -11,7 +11,7 @@ self.addEventListener('push', (evenement) => {
       body: contenu.texte,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: 'super-secret-santa',
+      tag: 'lutin-code',
       data: { lien: contenu.lien },
     }),
   );

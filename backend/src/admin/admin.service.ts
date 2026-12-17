@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash, timingSafeEqual } from 'crypto';
 import { Repository } from 'typeorm';
+import { dateOuverture } from '../cadeaux/ouverture';
 import { aujourdhui } from '../common/dates';
 import { Famille } from '../familles/famille.entity';
 import { jetonDepuisEntete, nouveauJeton } from '../familles/jetons';
@@ -20,6 +21,8 @@ export type FamilleAdmin = {
   nom: string;
   evenement: string;
   dateEvenement: string | null;
+  /** Ouverture des cadeaux (ISO) : Noël, ou l'heure choisie par l'organisateur. */
+  ouvertureLe: string;
   statut: Famille['statut'];
   creeLe: Date;
   /** Jamais de destinataire ni d'énigme : même l'administration ne peut pas tricher. */
@@ -54,6 +57,7 @@ export class AdminService {
       nom: f.nom,
       evenement: f.evenement,
       dateEvenement: f.dateEvenement,
+      ouvertureLe: dateOuverture(f).toISOString(),
       statut: f.statut,
       creeLe: f.creeLe,
       membres: [...f.membres]
@@ -68,8 +72,8 @@ export class AdminService {
   }
 
   /**
-   * Prépare l'édition suivante : même famille, mêmes membres, intérêts et refus,
-   * nouvelle date ; énigmes et tirage repartent de zéro, avec de nouveaux liens.
+   * Prépare l'édition suivante : même groupe, mêmes membres, intérêts et refus, ouverture le Noël
+   * suivant (ou au jour donné) ; énigmes et tirage repartent de zéro, avec de nouveaux liens.
    */
   async reconduire(id: string, dateEvenement?: string): Promise<{ familleId: string; liens: { prenom: string; estAdmin: boolean; jeton: string }[] }> {
     if (dateEvenement && dateEvenement < aujourdhui()) throw new BadRequestException('La nouvelle date est déjà passée');
@@ -79,7 +83,8 @@ export class AdminService {
     const famille = await this.familles.save({
       nom: source.nom,
       evenement: source.evenement,
-      dateEvenement: dateEvenement ?? null,
+      dateEvenement: null,
+      ouvertureLe: dateEvenement ? new Date(`${dateEvenement}T00:00:00+01:00`) : null,
       statut: 'inscriptions',
     });
     const liens: { prenom: string; estAdmin: boolean; jeton: string }[] = [];

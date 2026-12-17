@@ -13,7 +13,7 @@ export class CourrielService {
     const hote = config.get<string>('SMTP_HOST');
     const port = Number(config.get('SMTP_PORT', 587));
     const utilisateur = config.get<string>('SMTP_USER');
-    this.expediteur = config.get<string>('MAIL_FROM', 'Super Secret Santa <no-reply@localhost>');
+    this.expediteur = config.get<string>('MAIL_FROM', 'Lutin Codé <no-reply@localhost>');
     this.transport = hote
       ? createTransport({
           host: hote,

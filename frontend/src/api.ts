@@ -28,6 +28,8 @@ export type Moi = {
     nom: string;
     evenement: string;
     dateEvenement: string | null;
+    /** Ouverture des cadeaux : Noël, ou l'heure choisie par l'organisateur. */
+    ouvertureLe: string;
     statut: 'inscriptions' | 'tiree';
   };
   autres: { id: string; prenom: string }[];
@@ -143,6 +145,7 @@ export type FamilleAdmin = {
   nom: string;
   evenement: string;
   dateEvenement: string | null;
+  ouvertureLe: string;
   statut: 'inscriptions' | 'tiree';
   creeLe: string;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];

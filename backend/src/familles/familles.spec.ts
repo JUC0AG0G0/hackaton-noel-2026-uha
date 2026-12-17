@@ -29,9 +29,14 @@ function fausseBase() {
     update: async ({ id }: { id: string }, modif: Partial<Famille>) => Object.assign(familles.get(id)!, modif),
     findOne: async ({ where }: { where: { codeInvitation: string } }) =>
       [...familles.values()].find((f) => f.codeInvitation === where.codeInvitation) ?? null,
-    delete: async ({ dateEvenement, creeLe }: { dateEvenement: FindOperator<string>; creeLe?: FindOperator<Date> }) => {
-      const doitPartir = (f: Famille) =>
-        creeLe ? f.dateEvenement === null && f.creeLe < (creeLe.value as Date) : f.dateEvenement !== null && f.dateEvenement < (dateEvenement.value as string);
+    find: async ({ where }: { where: { creeLe: FindOperator<Date> } }) =>
+      [...familles.values()].filter((f) => !f.ouvertureLe && f.creeLe < (where.creeLe.value as Date)),
+    delete: async (critere: { dateEvenement?: FindOperator<string>; ouvertureLe?: FindOperator<Date>; id?: FindOperator<string[]> }) => {
+      const doitPartir = (f: Famille) => {
+        if (critere.id) return (critere.id.value as unknown as string[]).includes(f.id);
+        if (critere.ouvertureLe) return !!f.ouvertureLe && f.ouvertureLe < (critere.ouvertureLe.value as Date);
+        return f.dateEvenement !== null && f.dateEvenement < (critere.dateEvenement!.value as string);
+      };
       let affected = 0;
       for (const f of [...familles.values()]) {
         if (doitPartir(f)) {
@@ -251,6 +256,7 @@ describe('Super Secret Santa (service)', () => {
     const { jeton } = await service.creer({ nom: 'Les collègues', evenement: 'Pot', prenom: 'Zoé' });
     const vue = await service.moi(await connecter(jeton));
     expect(vue.famille).toMatchObject({ nom: 'Les collègues', dateEvenement: null });
+    expect(vue.famille.ouvertureLe).toMatch(/-12-24T23:00:00.000Z$/);
   });
 
   it('garde le lien personnel chiffré pour pouvoir le renvoyer', async () => {
@@ -302,14 +308,25 @@ describe('Super Secret Santa (service)', () => {
     expect(admin).toBeDefined();
   });
 
-  it('supprime les familles dont l’événement est passé', async () => {
+  it('supprime une ancienne famille dont la date de fête est passée', async () => {
     await familleDeTrois();
+    expect(await service.purger(new Date('2026-12-02T00:00:00Z'))).toBe(0);
+    base.familles.forEach((f) => (f.dateEvenement = '2026-12-01'));
+    expect(await service.purger(new Date('2026-12-02T00:00:00Z'))).toBe(1);
+  });
+
+  it('supprime les groupes une semaine après l’ouverture des cadeaux', async () => {
+    await familleDeTrois();
+    // Groupe sans date, créé le 1er décembre 2026 : supprimé une semaine après Noël 2026
     await service.creer({ nom: 'Collègues', evenement: 'Pot de fin d’année', prenom: 'Zoé' });
-    expect(await service.purger(new Date('2999-12-24T10:00:00Z'))).toBe(1);
-    expect(base.membres.size).toBe(3);
-    expect(await service.purger(new Date('2999-12-25T10:00:00Z'))).toBe(1);
+    // Groupe dont l'organisateur a avancé l'ouverture
+    const { jeton } = await service.creer({ nom: 'Pressés', evenement: 'Repas', prenom: 'Léo' });
+    base.familles.get((await connecter(jeton)).famille.id)!.ouvertureLe = new Date('2026-12-10T00:00:00Z');
+    expect(await service.purger(new Date('2026-12-16T00:00:00Z'))).toBe(0);
+    expect(await service.purger(new Date('2026-12-18T00:00:00Z'))).toBe(1);
+    // Une semaine après Noël : les groupes ouverts à Noël partent à leur tour
+    expect(await service.purger(new Date('2027-01-02T00:00:00Z'))).toBe(2);
     expect(base.membres.size).toBe(0);
-    expect(await service.purger()).toBe(0);
   });
 });
 

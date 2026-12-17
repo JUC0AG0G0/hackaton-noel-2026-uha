@@ -32,7 +32,7 @@ export default function MentionsLegales() {
           <a href={`https://github.com/${legalInfo.repo}`} target="_blank" rel="noreferrer" className="underline">
             GitHub
           </a>
-          . « Escape Santa corp » et « Super Secret Santa » sont des noms fictifs, issus du sujet du hackathon.
+          . « Escape Santa corp » est l’entreprise fictive du sujet du hackathon ; « Lutin Codé » est le nom de notre projet.
         </p>
       </Section>
 

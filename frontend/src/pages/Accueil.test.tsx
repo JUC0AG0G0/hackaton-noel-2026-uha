@@ -21,7 +21,6 @@ function afficher(chemin = '/') {
 
 function remplir() {
   fireEvent.change(screen.getByLabelText('Nom du groupe'), { target: { value: 'Famille Test' } });
-  fireEvent.change(screen.getByLabelText(/Date de la fête/), { target: { value: '2999-12-24' } });
   fireEvent.change(screen.getByLabelText(/Ton prénom/), { target: { value: 'Jules' } });
   fireEvent.click(screen.getByRole('button', { name: /Créer le groupe/ }));
 }
@@ -37,7 +36,7 @@ describe('<Accueil />', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201, json: () => Promise.resolve({ jeton: 'jt', familleId: 'f' }) });
     vi.stubGlobal('fetch', fetchMock);
     const memoire = afficher();
-    expect(screen.getByRole('heading', { level: 1, name: 'Super Secret Santa' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Lutin Codé' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Retourner dans mon espace' })).toBeNull();
     remplir();
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/espace'));
@@ -45,7 +44,6 @@ describe('<Accueil />', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
       nom: 'Famille Test',
       evenement: 'Réveillon de Noël',
-      dateEvenement: '2999-12-24',
       prenom: 'Jules',
     });
   });

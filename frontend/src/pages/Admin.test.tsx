@@ -14,7 +14,8 @@ const famille = (modif: Partial<FamilleAdmin> = {}): FamilleAdmin => ({
   id: 'f1',
   nom: 'Famille Test',
   evenement: 'Réveillon',
-  dateEvenement: '2999-12-24',
+  dateEvenement: null,
+  ouvertureLe: '2999-12-24T23:00:00.000Z',
   statut: 'inscriptions',
   creeLe: '2026-12-17T08:00:00Z',
   membres: [
@@ -48,12 +49,12 @@ describe('<Admin />', () => {
   });
 
   it('propose la même date l’an prochain', () => {
-    expect(anSuivant('2026-12-24')).toBe('2027-12-24');
-    expect(anSuivant(null)).toBe('');
+    expect(anSuivant('2026-12-20T17:00:00.000Z')).toBe('2027-12-20');
+    expect(anSuivant('2026-12-24T23:00:00.000Z')).toBe('');
   });
 
   it('se connecte, affiche les familles et les statistiques, puis se déconnecte', async () => {
-    m.familles.mockResolvedValue([famille(), famille({ id: 'f2', nom: 'Les Cousins', statut: 'tiree', dateEvenement: '2000-01-01' }), famille({ id: 'f3', nom: 'Bureau', dateEvenement: null })]);
+    m.familles.mockResolvedValue([famille(), famille({ id: 'f2', nom: 'Les Cousins', statut: 'tiree', ouvertureLe: '2000-01-01T00:00:00.000Z' })]);
     afficher();
     seConnecter();
     expect(await screen.findByRole('heading', { name: 'Famille Test' })).toBeTruthy();
@@ -61,7 +62,7 @@ describe('<Admin />', () => {
     expect(screen.getByText('Tirages effectués').nextSibling?.textContent).toBe('1');
     expect(screen.getByText(/1 destinataire découvert/)).toBeTruthy();
     expect(screen.getByText(/passé/)).toBeTruthy();
-    expect(screen.getByText(/sans date/)).toBeTruthy();
+    expect(screen.getAllByText(/ouverture le/).length).toBe(2);
     fireEvent.click(screen.getByRole('button', { name: 'Actualiser' }));
     fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
     expect(screen.getByLabelText('Jeton d’administration')).toBeTruthy();
@@ -73,13 +74,13 @@ describe('<Admin />', () => {
     sessionStorage.setItem('super-secret-santa:admin', 'secret');
     afficher();
     const carte = (await screen.findByRole('heading', { name: 'Famille Test' })).closest('li')!;
-    fireEvent.change(within(carte).getByLabelText(/Nouvelle date/), { target: { value: '3000-12-24' } });
+    fireEvent.change(within(carte).getByLabelText(/Ouverture l’an prochain/), { target: { value: '3000-12-24' } });
     fireEvent.click(within(carte).getByRole('button', { name: /Reconduire/ }));
     const lien = (await screen.findByLabelText('Nouveau lien de Ana')) as HTMLInputElement;
     expect(lien.value).toBe(`${window.location.origin}/rejoindre/ja`);
     fireEvent.focus(lien);
     expect(m.reconduire).toHaveBeenCalledWith('secret', 'f1', '3000-12-24');
-    fireEvent.change(within(carte).getByLabelText(/Nouvelle date/), { target: { value: '' } });
+    fireEvent.change(within(carte).getByLabelText(/Ouverture l’an prochain/), { target: { value: '' } });
     fireEvent.click(within(carte).getByRole('button', { name: /Reconduire/ }));
     await vi.waitFor(() => expect(m.reconduire).toHaveBeenLastCalledWith('secret', 'f1', undefined));
     expect(screen.getByRole('status').textContent).toMatch(/reconduite/);

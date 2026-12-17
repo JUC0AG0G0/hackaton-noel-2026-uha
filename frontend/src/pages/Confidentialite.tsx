@@ -3,7 +3,7 @@ import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
 const DONNEES = [
-  ['Le groupe', 'son nom, son type, l’événement et sa date si elle est donnée', 'organiser la fête et savoir quand tout effacer'],
+  ['Le groupe', 'son nom, l’événement et l’heure d’ouverture des cadeaux', 'organiser la fête et savoir quand tout effacer'],
   ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
   ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
   ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
@@ -71,8 +71,8 @@ export default function Confidentialite() {
 
       <Section titre="Combien de temps">
         <p className="m-0">
-          Tout est <strong>supprimé automatiquement le lendemain de la fête</strong>, ou 60 jours après la création du groupe si
-          aucune date n’a été donnée. L’administration peut aussi supprimer un groupe à tout moment, sur demande. Si la fête est
+          Tout est <strong>supprimé automatiquement une semaine après l’ouverture des cadeaux</strong> (le 25 décembre, ou
+          l’heure choisie par l’organisateur), cadeaux dématérialisés compris. L’administration peut aussi supprimer un groupe à tout moment, sur demande. Si la fête est
           reconduite l’année suivante, un nouveau groupe est créé
           avec les mêmes prénoms, envies et refus, et les énigmes repartent de zéro.
         </p>

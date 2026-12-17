@@ -1,5 +1,7 @@
 # Sujet : Super Secret Santa (hackathon de Noël 2026, UHA)
 
+Notre projet s'appelle **Lutin Codé**.
+
 Un Secret Santa pour les grandes familles fans d'escape game : chaque futur père Noël rédige une énigme et ne découvre à qui il offre un cadeau qu'une fois son énigme résolue par cette personne.
 
 ## Fonctionnement demandé
@@ -37,10 +39,10 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Cousin que personne ne veut gâter | `analyser()` + alertes du panneau admin avant le tirage |
 | 8 formes d'énigmes | devinette, QCM, anagramme, cadenas, message codé (César), morse, rébus emoji, mot mystère (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
 | Anti-triche | solution gardée en empreinte SHA-256 salée, vérifiée côté serveur ; le destinataire n'est renvoyé qu'après résolution ; le nom du père Noël n'est jamais renvoyé |
-| Destruction automatique | `PurgeService` : chaque heure, suppression des groupes dont la fête est passée ; la date est facultative, un groupe sans date est supprimé 60 jours après sa création |
+| Destruction automatique | `PurgeService` : chaque heure, suppression des groupes une semaine après l'ouverture des cadeaux (Noël par défaut, heure modifiable par l'organisateur) |
 | Pas seulement en famille | vocabulaire général (« groupe ») : famille, amis, collègues ou classe |
 | Charte de Noël, responsive | thème « pull de Noël moche » (`frontend/src/noel.css`) : mailles de tricot, frise pixel (rennes, sapins, flocons), guirlande qui clignote, étiquettes cousues, polices auto-hébergées Bungee et Pixelify Sans |
-| Easter eggs | code secret ↑ ↑ ↓ ↓ ← → ← → B A (« papillote surprise ») ; le Gobe-Cadeaux qui traverse l'écran ouvre le mini-jeu « Sauve les cadeaux ! » (idée de Leila) ; des pères Noël tombent avec la neige |
+| Easter eggs | code secret ↑ ↑ ↓ ↓ ← → ← → B A (« papillote surprise ») ; le Gobe-Cadeaux qui tombe avec la neige ouvre le mini-jeu « Sauve les cadeaux ! » (idée de Leila) ; des pères Noël tombent avec la neige |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
 | Notifications | e-mails SMTP et notifications web (push) avec lien personnel, annonces Slack par webhook, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
 | Compte à rebours et cadeaux dématérialisés | compte à rebours jusqu'à l'ouverture (Noël ou date de l'organisateur), lien / image / vidéo stockés dans MinIO, page de déballage (`backend/src/cadeaux/`, `frontend/src/pages/Deballage.tsx`) |

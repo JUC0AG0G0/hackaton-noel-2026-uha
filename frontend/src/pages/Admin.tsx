@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiAdmin, ErreurApi, joursAvant, lienInvitation, type FamilleAdmin } from '../api';
 import Message, { texteErreur, type Retour } from '../espace/Message';
-import { texteDate } from '../dates';
 import { aujourdhuiLocal } from './Accueil';
 
 const CLE = 'super-secret-santa:admin';
@@ -24,10 +23,10 @@ function memoriserJetonAdmin(jeton: string | null): void {
   }
 }
 
-/** Date un an plus tard (AAAA-MM-JJ), proposée pour la reconduction ; vide si le groupe n'avait pas de date. */
-export function anSuivant(date: string | null): string {
-  if (!date) return '';
-  const [a, m, j] = date.split('-');
+/** Date un an plus tard (AAAA-MM-JJ), proposée pour la reconduction ; vide (Noël suivant) si l'ouverture était à Noël. */
+export function anSuivant(ouvertureLe: string): string {
+  const [a, m, j] = new Date(ouvertureLe).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }).split('-');
+  if (m === '12' && j === '25') return '';
   return `${Number(a) + 1}-${m}-${j}`;
 }
 
@@ -38,10 +37,10 @@ function CarteFamille({
   onSupprimer,
   onReconduire,
 }: Readonly<{ famille: FamilleAdmin; onSupprimer: () => void; onReconduire: (date?: string) => void }>) {
-  const [date, setDate] = useState(anSuivant(famille.dateEvenement));
+  const [date, setDate] = useState(anSuivant(famille.ouvertureLe));
   const prets = famille.membres.filter((m) => m.pret).length;
   const decouverts = famille.membres.filter((m) => m.aDecouvert).length;
-  const jours = famille.dateEvenement ? joursAvant(famille.dateEvenement) : null;
+  const jours = joursAvant(famille.ouvertureLe.slice(0, 10));
 
   return (
     <li className="carte flex flex-col gap-3">
@@ -49,9 +48,9 @@ function CarteFamille({
         <div>
           <h2 className="m-0 text-xl text-[var(--houx)]">{famille.nom}</h2>
           <p className="m-0 text-sm">
-            {famille.evenement}
-            {texteDate(famille.dateEvenement)}
-            {jours === null ? ' · sans date' : jours >= 0 ? ` · J-${jours}` : ' · passé'}
+            {famille.evenement} · ouverture le{' '}
+            {new Date(famille.ouvertureLe).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}
+            {jours >= 0 ? ` · J-${jours}` : ' · passé'}
           </p>
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-bold ${famille.statut === 'tiree' ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'}`}>
@@ -74,7 +73,7 @@ function CarteFamille({
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-bold">
-          Nouvelle date (facultative)
+          Ouverture l’an prochain (vide : Noël)
           <input type="date" min={aujourdhuiLocal()} className="champ font-normal" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <button type="button" className="bouton bouton-or" onClick={() => onReconduire(date || undefined)}>
@@ -156,7 +155,7 @@ export default function Admin() {
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 pt-8 pb-10">
       <header className="flex flex-wrap items-center justify-between gap-3 text-white">
         <div>
-          <Link to="/" className="font-bold text-[var(--or)]">🎅 Super Secret Santa</Link>
+          <Link to="/" className="font-bold text-[var(--or)]">🧝 Lutin Codé</Link>
           <h1 className="m-0 text-3xl md:text-4xl">Administration</h1>
         </div>
         <div className="flex gap-2">

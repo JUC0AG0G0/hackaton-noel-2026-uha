@@ -4,7 +4,7 @@ export type Message = { sujet: string; texte: string; bouton: string };
 export const messages = {
   bienvenue: (prenom: string, groupe: string): Message => ({
     sujet: `🎅 Ton lien personnel pour « ${groupe} »`,
-    texte: `Bonjour ${prenom} ! Tu recevras ici les nouvelles de ton Super Secret Santa. Garde ce mail : le bouton ouvre directement ton espace, depuis n'importe quel appareil.`,
+    texte: `Bonjour ${prenom} ! Tu recevras ici les nouvelles de ton Secret Santa sur Lutin Codé. Garde ce mail : le bouton ouvre directement ton espace, depuis n'importe quel appareil.`,
     bouton: 'Ouvrir mon espace',
   }),
   tirage: (prenom: string, groupe: string): Message => ({
@@ -41,7 +41,7 @@ export const messages = {
 
 /** Messages publics pour le canal Slack : jamais de lien personnel ni de qui offre à qui. */
 export const annonces = {
-  connexion: (groupe: string) => `🎄 Super Secret Santa est branché sur ce canal pour « ${groupe} ». Ho ho ho !`,
+  connexion: (groupe: string) => `🎄 Lutin Codé est branché sur ce canal pour « ${groupe} ». Ho ho ho !`,
   arrivee: (prenom: string, groupe: string, total: number) => `🎉 *${prenom}* a rejoint « ${groupe} » (${total} participants).`,
   tirage: (groupe: string, total: number) =>
     `🎲 Le tirage de « ${groupe} » a eu lieu ! ${total} pères Noël ont chacun une énigme à faire résoudre. Allez voir votre espace.`,
@@ -69,7 +69,7 @@ export function courrielHtml(message: Message, lien: string): string {
 <h1 style="margin:0 0 12px;font-size:22px;color:#c8102e">${echapper(message.sujet)}</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">${echapper(message.texte)}</p>
 <p style="margin:0 0 20px;text-align:center"><a href="${echapper(lien)}" style="display:inline-block;background:#c8102e;color:#fff6e5;text-decoration:none;font-weight:bold;padding:12px 20px;border:3px solid #2a1208;border-radius:8px">${echapper(message.bouton)}</a></p>
-<p style="margin:0;font-size:12px;color:#6b4a2b">Ce lien est personnel : ne le transfère pas, il ouvre ton espace Super Secret Santa.</p>
+<p style="margin:0;font-size:12px;color:#6b4a2b">Ce lien est personnel : ne le transfère pas, il ouvre ton espace Lutin Codé.</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 

@@ -28,7 +28,7 @@ export function notificationsDisponibles(): boolean {
 export function notifierNavigateur(messages: string[]): void {
   if (!notificationsDisponibles() || Notification.permission !== 'granted' || messages.length === 0) return;
   try {
-    new Notification('Super Secret Santa', { body: messages.join('\n'), tag: 'super-secret-santa' });
+    new Notification('Lutin Codé', { body: messages.join('\n'), tag: 'lutin-code' });
   } catch {
     // certains navigateurs mobiles exigent un service worker : la notification dans la page suffit
   }

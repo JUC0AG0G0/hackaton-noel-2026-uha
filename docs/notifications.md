@@ -24,11 +24,11 @@ Mets le résultat dans le secret GitHub `APP_SECRET`. Ne la change plus ensuite 
 
 Chaque organisateur branche **son** canal depuis son espace (Espace administrateur → « Webhook Slack du canal »).
 
-1. Va sur <https://api.slack.com/apps> → **Create New App** → **From scratch**. Nom : « Super Secret Santa », choisis ton espace de travail.
+1. Va sur <https://api.slack.com/apps> → **Create New App** → **From scratch**. Nom : « Lutin Codé », choisis ton espace de travail.
 2. Menu **Incoming Webhooks** → active **Activate Incoming Webhooks**.
 3. **Add New Webhook to Workspace** → choisis le canal (ex. `#secret-santa`) → **Autoriser**.
 4. Copie l'URL `https://hooks.slack.com/services/…` et colle-la dans le panneau admin du groupe → **Brancher Slack**.
-5. Un message de test « Super Secret Santa est branché sur ce canal » apparaît dans le canal.
+5. Un message de test « Lutin Codé est branché sur ce canal » apparaît dans le canal.
 
 Une URL de webhook = un canal. Pour un autre canal, refais l'étape 3. Le serveur n'accepte que les adresses `https://hooks.slack.com/services/…` et ne renvoie jamais l'URL au navigateur.
 
@@ -42,7 +42,7 @@ Le backend envoie par n'importe quel serveur SMTP. Secrets GitHub :
 | `SMTP_PORT` | `587` (STARTTLS) ou `465` (TLS direct) |
 | `SMTP_USER` | identifiant SMTP |
 | `SMTP_PASS` | mot de passe / clé SMTP |
-| `MAIL_FROM` | `Super Secret Santa <santa@julescorneille.fr>` |
+| `MAIL_FROM` | `Lutin Codé <santa@julescorneille.fr>` |
 
 ### Option A (recommandée) : Brevo, gratuit jusqu'à 300 e-mails par jour
 

@@ -209,23 +209,16 @@
     filter: drop-shadow(0 3px 0 rgb(0 0 0 / 30%));
   }
 
-  /* Le Gobe-Cadeaux traverse le bas de l'écran en sautillant */
+  /* Le Gobe-Cadeaux tombe avec la neige en se balançant ; lui, on peut l'attraper */
   .chapardeur {
     position: fixed;
-    bottom: 1rem;
-    left: -120px;
+    top: -110px;
     z-index: 30;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
-    animation: traverser 9s linear forwards, sautiller 0.5s ease-in-out infinite alternate;
-  }
-
-  .chapardeur-retour {
-    left: auto;
-    right: -120px;
-    animation-name: traverser-retour, sautiller;
+    animation: chute-chapardeur 14s linear forwards, balancer 1.2s ease-in-out infinite alternate;
   }
 
   .chapardeur:focus-visible {
@@ -290,21 +283,19 @@
   }
 }
 
-@keyframes traverser {
+@keyframes chute-chapardeur {
   to {
-    left: calc(100vw + 20px);
+    top: 110vh;
   }
 }
 
-@keyframes traverser-retour {
-  to {
-    right: calc(100vw + 20px);
+@keyframes balancer {
+  from {
+    transform: rotate(-14deg) translateX(-12px);
   }
-}
 
-@keyframes sautiller {
   to {
-    margin-bottom: 14px;
+    transform: rotate(14deg) translateX(12px);
   }
 }
 
@@ -353,9 +344,10 @@
   }
 
   /* Sans animation, il reste caché dans un coin, à moitié visible */
-  .chapardeur,
-  .chapardeur-retour {
-    left: auto;
+  .chapardeur {
+    top: auto;
+    bottom: 1rem;
+    left: auto !important;
     right: -24px;
     animation: none;
   }

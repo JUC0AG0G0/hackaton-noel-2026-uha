@@ -11,7 +11,6 @@ import Prevenir from '../espace/Prevenir';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
 import { changements, INTERVALLE_SUIVI_MS, notifierNavigateur } from '../notifications';
-import { texteDate } from '../dates';
 import { lireJeton, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
@@ -19,6 +18,11 @@ type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } |
 function texteCompteARebours(jours: number): string {
   if (jours <= 0) return "C'est aujourd'hui ! 🎉";
   return jours === 1 ? 'Plus que 1 jour !' : `Plus que ${jours} jours !`;
+}
+
+/** « 25 décembre à 00:00 » dans le fuseau du visiteur. */
+function texteOuverture(iso: string): string {
+  return new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
 /** Espace personnel d'un membre : préparation avant le tirage, énigme et révélation après. */
@@ -92,14 +96,13 @@ export default function Espace() {
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 pt-8 pb-10">
       <header className="flex flex-col gap-2 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/" className="font-bold text-[var(--or)]">🎅 Super Secret Santa</Link>
+          <Link to="/" className="font-bold text-[var(--or)]">🧝 Lutin Codé</Link>
           <button type="button" className="bouton bouton-discret" onClick={quitter}>Quitter mon espace</button>
         </div>
         <h1 className="titre-pull m-0 text-3xl md:text-5xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">
-          <strong>{moi.famille.nom}</strong> · {moi.famille.evenement}
-          {texteDate(moi.famille.dateEvenement)}
-          {moi.famille.dateEvenement && ` · ${texteCompteARebours(joursAvant(moi.famille.dateEvenement))}`}
+          <strong>{moi.famille.nom}</strong> · {moi.famille.evenement} · cadeaux ouverts le {texteOuverture(moi.famille.ouvertureLe)} ·{' '}
+          {texteCompteARebours(joursAvant(moi.famille.ouvertureLe.slice(0, 10)))}
         </p>
         <p className="m-0 text-sm opacity-90">
           {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'} La page se met à jour
@@ -107,8 +110,8 @@ export default function Espace() {
         </p>
       </header>
 
-      {tiree && cadeaux && <CompteARebours cible={cadeaux.ouvertureLe} />}
-      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={cadeaux?.ouvertureLe ?? null} onChangement={recharger} />}
+      {tiree && <CompteARebours cible={moi.famille.ouvertureLe} />}
+      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={moi.famille.ouvertureLe} onChangement={recharger} />}
       {tiree ? (
         <>
           {moi.enigmeAResoudre && <ResoudreEnigme enigme={moi.enigmeAResoudre} onResolue={recharger} />}

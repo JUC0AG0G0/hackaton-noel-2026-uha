@@ -10,7 +10,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomInt } from 'crypto';
-import { IsNull, LessThan, Repository } from 'typeorm';
+import { In, IsNull, LessThan, Repository } from 'typeorm';
+import { dateOuverture, noelSuivant } from '../cadeaux/ouverture';
 import { aujourdhui } from '../common/dates';
 import {
   erreurSaisie,
@@ -32,8 +33,8 @@ import { Membre } from './membre.entity';
 
 const normaliserPrenom = (prenom: string) => normaliser(prenom);
 
-/** Sans date de fête, le groupe est supprimé ce nombre de jours après sa création. */
-export const JOURS_SANS_DATE = 60;
+/** Le groupe est supprimé ce nombre de jours après l'ouverture des cadeaux (le temps de les revoir). */
+export const JOURS_APRES_OUVERTURE = 7;
 
 /** Nombre minimal de membres pour un tirage qui garde le secret. */
 export const MEMBRES_MIN = 3;
@@ -53,7 +54,7 @@ export type VueMoi = {
     enigme: (EnigmePublique & { indice: string | null }) | null;
     email: string | null;
   };
-  famille: Pick<Famille, 'id' | 'nom' | 'evenement' | 'dateEvenement' | 'statut'>;
+  famille: Pick<Famille, 'id' | 'nom' | 'evenement' | 'dateEvenement' | 'statut'> & { ouvertureLe: string };
   autres: { id: string; prenom: string }[];
   interetsPossibles: readonly string[];
   /** L'énigme de son père Noël (après le tirage), sans le nom de ce dernier. */
@@ -181,7 +182,7 @@ export class FamillesService {
         enigme: membre.enigme ? { ...versPublique(membre.enigme), indice: membre.enigme.indice } : null,
         email: membre.email,
       },
-      famille: { id, nom, evenement, dateEvenement, statut },
+      famille: { id, nom, evenement, dateEvenement, statut, ouvertureLe: dateOuverture(membre.famille).toISOString() },
       autres: tous.filter((m) => m.id !== membre.id).map((m) => ({ id: m.id, prenom: m.prenom })),
       interetsPossibles: INTERETS,
       enigmeAResoudre: pereNoel?.enigme
@@ -297,14 +298,19 @@ export class FamillesService {
   }
 
   /**
-   * Supprime les groupes dont la fête est passée, et ceux sans date créés il y a plus de
-   * JOURS_SANS_DATE jours (les membres partent en cascade).
+   * Supprime les groupes une semaine après l'ouverture des cadeaux (Noël, ou l'heure choisie par
+   * l'organisateur), et ceux des anciennes versions qui avaient une date de fête passée.
+   * Les membres et leurs cadeaux partent en cascade.
    */
   async purger(maintenant = new Date()): Promise<number> {
-    const passes = await this.familles.delete({ dateEvenement: LessThan(aujourdhui(maintenant)) });
-    const limite = new Date(maintenant.getTime() - JOURS_SANS_DATE * 86_400_000);
-    const sansDate = await this.familles.delete({ dateEvenement: IsNull(), creeLe: LessThan(limite) });
-    return (passes.affected ?? 0) + (sansDate.affected ?? 0);
+    const limite = new Date(maintenant.getTime() - JOURS_APRES_OUVERTURE * 86_400_000);
+    const anciennes = await this.familles.delete({ dateEvenement: LessThan(aujourdhui(maintenant)) });
+    const avancees = await this.familles.delete({ ouvertureLe: LessThan(limite) });
+    const aNoel = (await this.familles.find({ where: { ouvertureLe: IsNull(), creeLe: LessThan(limite) } }))
+      .filter((f) => noelSuivant(f.creeLe) < limite)
+      .map((f) => f.id);
+    const noel = aNoel.length ? await this.familles.delete({ id: In(aNoel) }) : { affected: 0 };
+    return (anciennes.affected ?? 0) + (avancees.affected ?? 0) + (noel.affected ?? 0);
   }
 
   private async inscrire(famille: Famille, prenom: string, estAdmin: boolean): Promise<string> {

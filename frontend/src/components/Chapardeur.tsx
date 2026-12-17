@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import GobeCadeaux from './GobeCadeaux';
 import SauveCadeaux from './SauveCadeaux';
 
-/** Première apparition, puis intervalle entre deux passages, et durée d'un passage. */
-export const PREMIERE_APPARITION_MS = 15_000;
-export const INTERVALLE_APPARITION_MS = 45_000;
-export const DUREE_PASSAGE_MS = 9_000;
+/** Première apparition, puis intervalle entre deux chutes, et durée d'une chute. */
+export const PREMIERE_APPARITION_MS = 10_000;
+export const INTERVALLE_APPARITION_MS = 30_000;
+export const DUREE_PASSAGE_MS = 14_000;
 
-/** De temps en temps, le Gobe-Cadeaux traverse le bas de l'écran ; un clic dessus ouvre le mini-jeu caché. */
+/** De temps en temps, le Gobe-Cadeaux tombe avec la neige ; un clic dessus ouvre le mini-jeu caché. */
 export default function Chapardeur() {
   const [visible, setVisible] = useState(false);
   const [passage, setPassage] = useState(0);
@@ -36,7 +36,8 @@ export default function Chapardeur() {
         <button
           key={passage}
           type="button"
-          className={`chapardeur ${passage % 2 ? '' : 'chapardeur-retour'}`}
+          className="chapardeur"
+          style={{ left: `${10 + ((passage * 37) % 75)}%` }}
           aria-label="Une drôle de créature verte vole des cadeaux… Attrape-la !"
           onClick={() => {
             setVisible(false);

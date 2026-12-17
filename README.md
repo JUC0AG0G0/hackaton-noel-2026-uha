@@ -1,6 +1,6 @@
-# Super Secret Santa · Hackathon de Noël 2026 - UHA
+# Lutin Codé · Hackathon de Noël 2026 - UHA
 
-Un Secret Santa où chaque père Noël écrit une énigme : il ne découvre à qui il offre que lorsque son destinataire l'a résolue. Sujet et correspondance avec le code : [`docs/sujet.md`](docs/sujet.md).
+**Lutin Codé** répond au sujet « Super Secret Santa » : un Secret Santa où chaque père Noël écrit une énigme : il ne découvre à qui il offre que lorsque son destinataire l'a résolue. Sujet et correspondance avec le code : [`docs/sujet.md`](docs/sujet.md).
 
 Front React, API NestJS, base PostgreSQL. Tout se lance avec une seule commande.
 Dépôt : <https://github.com/JUC0AG0G0/hackaton-noel-2026-uha>
@@ -35,12 +35,12 @@ docker compose down -v          # arrêter et effacer la base
 
 ## Comment ça marche
 
-1. Sur l'accueil, crée un groupe (famille, amis, collègues, classe…), donne-lui un nom, un événement, une date facultative et ton prénom : tu en es l'organisateur.
+1. Sur l'accueil, crée un groupe (famille, amis, collègues, classe…) : un nom, un événement et ton prénom. Tu en es l'organisateur ; les cadeaux s'ouvrent le 25 décembre, et toi seul peux changer cette heure dans ton panneau.
 2. Dans ton espace, partage le **lien commun** de la famille (`/invitation/<code>`) : chacun l'ouvre, donne son prénom et reçoit son espace. Tu peux aussi inviter quelqu'un avec un **lien personnel** (`/rejoindre/<jeton>`), affiché une seule fois.
 3. Chacun choisit ses refus et ses envies, puis écrit son énigme : devinette, QCM, anagramme ou cadenas (modèles fournis).
 4. L'administrateur lance le tirage quand tout le monde est prêt. Les blocages (personne n'accepte d'offrir à quelqu'un) sont signalés avant.
 5. Chacun résout l'énigme de son père Noël (indice après 3 essais). Le père Noël découvre alors son destinataire et ses envies.
-6. Le lendemain de la fête, le groupe est supprimé automatiquement (60 jours après sa création s'il n'a pas de date).
+6. Une semaine après l'ouverture des cadeaux, le groupe est supprimé automatiquement.
 
 L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, tirage, énigme résolue. Chaque changement s'affiche en notification dans la page et, si le membre l'a autorisé, en notification du navigateur.
 
@@ -139,7 +139,7 @@ Puis PR vers `main`, checks verts, merge commit. Détails dans [`AGENTS.md`](AGE
 ## Easter egg
 
 - Sur n'importe quelle page, tape ↑ ↑ ↓ ↓ ← → ← → B A.
-- De temps en temps, le **Gobe-Cadeaux** (une boule de poils verte qui chaparde les cadeaux) traverse le bas de l'écran : clique dessus pour ouvrir le mini-jeu « Sauve les cadeaux ! ». Idée originale de Leila.
+- Le **Gobe-Cadeaux** (une boule de poils verte qui chaparde les cadeaux) tombe de temps en temps avec la neige (au milieu des pères Noël et des cadeaux) : clique dessus pour ouvrir le mini-jeu « Sauve les cadeaux ! ». Idée originale de Leila.
 
 ## À compléter
 

@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { texteDate } from '../dates';
 import Message, { texteErreur, type Retour } from '../espace/Message';
 import { enregistrerJeton } from '../session';
 
@@ -40,8 +39,7 @@ export default function Invitation() {
         <h1 className="m-0 text-center text-3xl text-[var(--houx)]">Tu es invité !</h1>
         {infos && (
           <p className="m-0 text-center">
-            <strong>{infos.nom}</strong> organise son Super Secret Santa pour « {infos.evenement} »
-            {texteDate(infos.dateEvenement)}.
+            <strong>{infos.nom}</strong> organise son Secret Santa à énigmes pour « {infos.evenement} ».
           </p>
         )}
         {infos?.ouverte && (
@@ -56,7 +54,7 @@ export default function Invitation() {
         )}
         {infos && !infos.ouverte && <p role="alert" className="m-0 text-center">Le tirage a déjà eu lieu : les inscriptions sont fermées.</p>}
         <Message retour={retour} />
-        <Link to="/" className="text-center text-sm underline">Découvrir Super Secret Santa</Link>
+        <Link to="/" className="text-center text-sm underline">Découvrir Lutin Codé</Link>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ describe('notifications', () => {
     notifierNavigateur([]);
     expect(Notif).not.toHaveBeenCalled();
     notifierNavigateur(['a', 'b']);
-    expect(Notif).toHaveBeenCalledWith('Super Secret Santa', { body: 'a\nb', tag: 'super-secret-santa' });
+    expect(Notif).toHaveBeenCalledWith('Lutin Codé', { body: 'a\nb', tag: 'lutin-code' });
     Notif.mockImplementation(() => {
       throw new Error('service worker requis');
     });

@@ -58,6 +58,7 @@ describe('AdminService', () => {
 
   it('liste les familles sans énigme ni tirage', async () => {
     const [famille] = await service('s').svc.lister();
+    expect(famille.ouvertureLe).toMatch(/-12-24T23:00:00.000Z$/);
     expect(famille.membres).toEqual([
       { id: 'a', prenom: 'Ana', estAdmin: true, pret: false, aDecouvert: false },
       { id: 'b', prenom: 'Bob', estAdmin: false, pret: true, aDecouvert: true },
@@ -74,7 +75,7 @@ describe('AdminService', () => {
   it('reconduit une famille avec de nouveaux liens, les intérêts et les refus', async () => {
     const { svc, membres, familles } = service('s');
     const resultat = await svc.reconduire('f1', '3000-12-24');
-    expect(familles.save).toHaveBeenCalledWith(expect.objectContaining({ dateEvenement: '3000-12-24', statut: 'inscriptions' }));
+    expect(familles.save).toHaveBeenCalledWith(expect.objectContaining({ ouvertureLe: new Date('3000-12-23T23:00:00Z'), statut: 'inscriptions' }));
     expect(resultat.familleId).toBe('f2');
     expect(resultat.liens.map((l) => l.prenom)).toEqual(['Ana', 'Bob']);
     const sauves = membres.save.mock.calls.map(([m]) => m);
@@ -86,7 +87,7 @@ describe('AdminService', () => {
     expect(membres.update).toHaveBeenCalledWith({ id: 'n1' }, { refus: ['n2'] });
     expect(membres.update).toHaveBeenCalledTimes(1);
     await svc.reconduire('f1');
-    expect(familles.save).toHaveBeenLastCalledWith(expect.objectContaining({ dateEvenement: null }));
+    expect(familles.save).toHaveBeenLastCalledWith(expect.objectContaining({ ouvertureLe: null }));
     await expect(svc.reconduire('f1', '2000-01-01')).rejects.toThrow(BadRequestException);
     await expect(svc.reconduire('autre', '3000-01-01')).rejects.toThrow(NotFoundException);
   });

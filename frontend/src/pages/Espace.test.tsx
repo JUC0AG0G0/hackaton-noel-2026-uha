@@ -76,7 +76,7 @@ describe('<Espace />', () => {
     m.moi.mockResolvedValue(
       unMoi({
         membre: { ...unMoi().membre, estAdmin: false },
-        famille: { ...unMoi().famille, statut: 'tiree', dateEvenement: jour },
+        famille: { ...unMoi().famille, statut: 'tiree', ouvertureLe: `${jour}T12:00:00` },
         enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false },
         destinataire: { verrouille: true },
       }),
@@ -116,19 +116,19 @@ describe('<Espace />', () => {
     expect((screen.getByLabelText(/Mon e-mail/) as HTMLInputElement).value).toBe('jules@x.fr');
   });
 
-  it('affiche un groupe sans date, sans compte à rebours', async () => {
+  it('affiche l’heure d’ouverture des cadeaux du groupe', async () => {
     enregistrerJeton('j');
     m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, dateEvenement: null } }));
     afficher();
     expect(await screen.findByText(/Famille Test/)).toBeTruthy();
-    expect(screen.queryByText(/Plus que/)).toBeNull();
+    expect(screen.getByText(/cadeaux ouverts le 25 décembre/)).toBeTruthy();
   });
 
   it('accorde « jour » au singulier', async () => {
     enregistrerJeton('j');
     const demain = new Date(Date.now() + 86_400_000);
     const jour = `${demain.getFullYear()}-${String(demain.getMonth() + 1).padStart(2, '0')}-${String(demain.getDate()).padStart(2, '0')}`;
-    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, dateEvenement: jour } }));
+    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, ouvertureLe: `${jour}T12:00:00` } }));
     afficher();
     expect(await screen.findByText(/Plus que 1 jour !/)).toBeTruthy();
   });

@@ -15,7 +15,7 @@ import {
 import { FamillesService } from './familles.service';
 
 /**
- * API du Super Secret Santa. Chaque membre s'identifie avec le jeton de son lien
+ * API de Lutin Codé (le Secret Santa à énigmes). Chaque membre s'identifie avec le jeton de son lien
  * personnel (Authorization: Bearer …). Ni les solutions ni les tirages cachés ne sortent d'ici.
  */
 @ApiTags('secret-santa')

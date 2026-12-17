@@ -6,7 +6,7 @@ Langue : réponds, commente et écris les messages de commit **en français**.
 
 ## Le projet
 
-Hackathon de Noël 2026 de l'UHA : **Super Secret Santa** (sujet complet dans `docs/sujet.md`). Rendu présenté à 16h.
+Hackathon de Noël 2026 de l'UHA : **Lutin Codé**, notre réponse au sujet « Super Secret Santa » (sujet complet dans `docs/sujet.md`). Rendu présenté à 16h.
 
 Règle métier critique : **aucune donnée sensible ne part au front**. La solution d'une énigme n'existe qu'en empreinte salée (`enigmes/enigmes.ts`), la vérification se fait côté API, `destinataireId` n'est jamais sérialisé, et le nom du père Noël n'est jamais renvoyé à son destinataire. Toute nouvelle route doit respecter ça (les tests de `familles.spec.ts` le vérifient).
 

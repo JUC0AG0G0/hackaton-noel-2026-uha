@@ -186,7 +186,7 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChan
           )}
         </>
       )}
-      {tiree && (
+      {(
         <form
           className="flex flex-wrap items-end gap-2 rounded-xl bg-white/70 p-3"
           onSubmit={(e) => {
@@ -195,7 +195,7 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChan
           }}
         >
           <label className="flex grow flex-col gap-1 text-sm font-bold">
-            Ouverture des cadeaux (par défaut : le 25 décembre à minuit)
+            Ouverture des cadeaux du groupe (par défaut : le 25 décembre à minuit)
             <input required type="datetime-local" className="champ font-normal" value={ouverture} onChange={(e) => setOuverture(e.target.value)} />
           </label>
           <button type="submit" className="bouton">Changer l’heure</button>

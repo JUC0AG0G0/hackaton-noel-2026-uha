@@ -10,7 +10,7 @@ const ETAPES = [
   ['🧩', 'Une énigme par père Noël', 'Chaque membre écrit l’énigme que devra résoudre la personne à qui il offrira son cadeau.'],
   ['🎲', 'Le tirage', 'Chacun devient le père Noël d’une seule personne. Personne ne sait encore qui il gâte.'],
   ['🔓', 'La révélation', 'Quand ton destinataire résout ton énigme, tu découvres enfin son prénom et ses envies.'],
-  ['🧹', 'Le grand ménage', 'Le lendemain de la fête (ou 60 jours après, sans date), le groupe et toutes ses données disparaissent.'],
+  ['🧹', 'Le grand ménage', 'Une semaine après l’ouverture des cadeaux, le groupe et toutes ses données disparaissent.'],
 ] as const;
 
 export default function APropos() {
@@ -19,7 +19,7 @@ export default function APropos() {
       titre="À propos"
       chapo={
         <p className="m-0 text-lg">
-          <strong>Super Secret Santa</strong>, c’est le Secret Santa des familles, bandes d’amis, équipes et classes trop nombreuses… et fans d’escape game : ton père
+          <strong>Lutin Codé</strong>, c’est le Secret Santa des familles, bandes d’amis, équipes et classes trop nombreuses… et fans d’escape game : ton père
           Noël ne saura à qui il offre qu’une fois <strong>son énigme résolue par toi</strong>.
         </p>
       }
@@ -62,7 +62,7 @@ export default function APropos() {
 
       <Section titre="Qui sommes-nous ?">
         <p className="m-0">
-          Super Secret Santa a été imaginé et développé en une journée pendant le {legalInfo.contexte}, sur un sujet proposé par
+          Lutin Codé a été imaginé et développé en une journée pendant le {legalInfo.contexte}, sur le sujet « Super Secret Santa » proposé par
           la fictive « Escape Santa corp ». C’est un projet étudiant, sans but commercial.
         </p>
       </Section>

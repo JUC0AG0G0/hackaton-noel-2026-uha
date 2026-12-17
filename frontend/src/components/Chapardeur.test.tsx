@@ -15,11 +15,11 @@ describe('Gobe-Cadeaux et mini-jeu', () => {
     vi.useRealTimers();
   });
 
-  it('fait tomber quelques pères Noël parmi les flocons', () => {
+  it('fait tomber quelques pères Noël et cadeaux parmi les flocons', () => {
     render(<Neige />);
-    const peresNoel = screen.getByTestId('neige').querySelectorAll('.flocon-pere-noel');
-    expect(peresNoel.length).toBeGreaterThan(0);
-    expect(peresNoel[0].textContent).toBe('🎅');
+    const motifs = [...screen.getByTestId('neige').querySelectorAll('.flocon-pere-noel')].map((e) => e.textContent);
+    expect(motifs).toContain('🎅');
+    expect(motifs).toContain('🎁');
     expect(PERE_NOEL_TOUS_LES).toBe(7);
   });
 
@@ -27,11 +27,12 @@ describe('Gobe-Cadeaux et mini-jeu', () => {
     render(<Chapardeur />);
     expect(creature()).toBeNull();
     avancer(PREMIERE_APPARITION_MS);
-    expect(creature()?.className).not.toContain('chapardeur-retour');
+    const premiere = creature()!.style.left;
     avancer(DUREE_PASSAGE_MS);
     expect(creature()).toBeNull();
     avancer(INTERVALLE_APPARITION_MS - PREMIERE_APPARITION_MS - DUREE_PASSAGE_MS);
-    expect(creature()?.className).toContain('chapardeur-retour');
+    // Il ne tombe pas deux fois au même endroit
+    expect(creature()!.style.left).not.toBe(premiere);
     fireEvent.click(creature()!);
     expect(screen.getByRole('dialog', { name: 'Sauve les cadeaux !' })).toBeTruthy();
     expect(screen.getByText(/Idée originale : Leila/)).toBeTruthy();
