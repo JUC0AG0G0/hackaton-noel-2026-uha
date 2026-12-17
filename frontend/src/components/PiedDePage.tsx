@@ -9,7 +9,7 @@ const LIENS = [
 /** Liens vers les pages d'information, en bas de chaque page. */
 export default function PiedDePage() {
   return (
-    <footer className="fixed bottom-2 left-1/2 z-20 flex -translate-x-1/2 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs whitespace-nowrap shadow">
+    <footer className="relative mx-auto mb-4 flex w-fit rounded-full border border-slate-300 bg-white px-3 py-1 text-xs whitespace-nowrap shadow">
       <nav aria-label="Informations sur le site">
         <ul className="m-0 flex list-none gap-3 p-0">
           {LIENS.map((lien) => (

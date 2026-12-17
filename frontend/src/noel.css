@@ -1,0 +1,109 @@
+/* Charte de Noël : rangée dans les couches pour laisser la priorité aux utilitaires Tailwind. */
+@layer base {
+  :root {
+    --sapin: #0f3b2c;
+    --houx: #b3121f;
+    --or: #e9b949;
+    --neige: #fffaf0;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+    background: var(--sapin);
+    color: #1f2937;
+  }
+}
+
+@layer components {
+  .carte {
+    background: var(--neige);
+    border: 3px solid var(--houx);
+    border-radius: 1.25rem;
+    box-shadow: 0 6px 0 rgb(0 0 0 / 25%);
+    padding: 1.5rem;
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.6rem 1.2rem;
+    font: inherit;
+    font-weight: 700;
+    color: white;
+    background: var(--houx);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .bouton:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .bouton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .bouton-or {
+    color: var(--sapin);
+    background: var(--or);
+  }
+
+  .bouton-discret {
+    color: var(--houx);
+    background: transparent;
+    border: 2px solid var(--houx);
+  }
+
+  .champ {
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid #d6c7a1;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    background: white;
+  }
+
+  .champ:focus-visible,
+  .bouton:focus-visible {
+    outline: 3px solid var(--or);
+    outline-offset: 2px;
+  }
+
+  .flocon {
+    position: fixed;
+    top: -2rem;
+    color: white;
+    opacity: 0.8;
+    pointer-events: none;
+    animation: tomber linear infinite;
+  }
+
+  .tempete .flocon {
+    animation-duration: 3s !important;
+  }
+}
+
+@keyframes tomber {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flocon {
+    animation: none;
+    display: none;
+  }
+
+  .bouton {
+    transition: none;
+  }
+}

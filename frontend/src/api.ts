@@ -1,0 +1,91 @@
+import { lireJeton } from './session';
+
+export type TypeEnigme = 'devinette' | 'qcm' | 'anagramme' | 'cadenas';
+
+export type EnigmePublique = {
+  type: TypeEnigme;
+  scenario: string;
+  question: string;
+  choix: string[] | null;
+  lettres: string | null;
+  indice: string | null;
+};
+
+export type Moi = {
+  membre: { id: string; prenom: string; estAdmin: boolean; interets: string[]; refus: string[]; enigme: EnigmePublique | null };
+  famille: { id: string; nom: string; evenement: string; dateEvenement: string; statut: 'inscriptions' | 'tiree' };
+  autres: { id: string; prenom: string }[];
+  interetsPossibles: string[];
+  enigmeAResoudre: (EnigmePublique & { tentatives: number; resolue: boolean }) | null;
+  destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
+};
+
+export type EtatFamille = {
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean }[];
+  sansPereNoel: string[];
+  sansDestinataire: string[];
+  peutTirer: boolean;
+  raison: string | null;
+};
+
+export type SaisieEnigme = {
+  type: TypeEnigme;
+  scenario: string;
+  question: string;
+  solution: string;
+  choix?: string[];
+  indice?: string;
+};
+
+export type ResultatReponse = { correct: boolean; tentatives: number; indice: string | null };
+
+export class ErreurApi extends Error {
+  constructor(
+    message: string,
+    readonly statut: number,
+  ) {
+    super(message);
+  }
+}
+
+async function appeler<T>(methode: string, chemin: string, corps?: unknown): Promise<T> {
+  const jeton = lireJeton();
+  const reponse = await fetch(`/api${chemin}`, {
+    method: methode,
+    headers: {
+      ...(corps === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+    },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+  if (!reponse.ok) {
+    const erreur = (await reponse.json().catch(() => null)) as { message?: string; details?: string[] } | null;
+    const message = erreur?.details?.length ? erreur.details.join(' · ') : erreur?.message;
+    throw new ErreurApi(message ?? 'Le serveur ne répond pas', reponse.status);
+  }
+  return (reponse.status === 204 ? undefined : await reponse.json()) as T;
+}
+
+export const api = {
+  creerFamille: (corps: { nom: string; evenement: string; dateEvenement: string; prenom: string }) =>
+    appeler<{ jeton: string; familleId: string }>('POST', '/familles', corps),
+  moi: () => appeler<Moi>('GET', '/moi'),
+  majPreferences: (corps: { refus: string[]; interets: string[] }) => appeler<void>('PUT', '/moi/preferences', corps),
+  majEnigme: (corps: SaisieEnigme) => appeler<void>('PUT', '/moi/enigme', corps),
+  repondre: (reponse: string) => appeler<ResultatReponse>('POST', '/moi/reponse', { reponse }),
+  ajouterMembre: (prenom: string) => appeler<{ id: string; prenom: string; jeton: string }>('POST', '/famille/membres', { prenom }),
+  retirerMembre: (id: string) => appeler<void>('DELETE', `/famille/membres/${encodeURIComponent(id)}`),
+  etat: () => appeler<EtatFamille>('GET', '/famille/etat'),
+  tirage: () => appeler<void>('POST', '/famille/tirage'),
+};
+
+/** Lien d'invitation à envoyer à un membre. */
+export function lienInvitation(jeton: string, origine = window.location.origin): string {
+  return `${origine}/rejoindre/${jeton}`;
+}
+
+/** Nombre de jours avant l'événement (0 le jour J). */
+export function joursAvant(date: string, maintenant = new Date()): number {
+  const jour = Date.UTC(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - jour) / 86_400_000);
+}

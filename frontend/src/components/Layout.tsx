@@ -1,10 +1,12 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+import Neige from './Neige';
 import PiedDePage from './PiedDePage';
 
 export default function Layout() {
   return (
     <>
-      <main>
+      <Neige />
+      <main className="relative">
         <Outlet />
       </main>
       <PiedDePage />
