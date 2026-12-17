@@ -44,11 +44,6 @@ export default function Accueil() {
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pt-10 pb-10 text-white">
       <header className="flex flex-col items-center gap-3 text-center">
         <h1 className="titre-pull m-0 text-5xl leading-tight md:text-7xl">Lutin Codé</h1>
-        <p className="m-0 flex flex-wrap justify-center gap-3" aria-hidden="true">
-          <span className="etiquette">100 % laine synthétique</span>
-          <span className="etiquette">Garanti moche</span>
-          <span className="etiquette">Lavable à 30°</span>
-        </p>
         <p className="m-0 max-w-2xl rounded-lg bg-black/30 p-3 text-lg">
           Le Secret Santa des familles, amis et collègues… fans d’escape game. Ton cadeau restera ficelé
           tant que tu n’auras pas <strong>résolu l’énigme de ton père Noël</strong>.
