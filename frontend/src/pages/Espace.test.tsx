@@ -1,0 +1,98 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api, ErreurApi } from '../api';
+import { enregistrerJeton, lireJeton } from '../session';
+import { unEtat, unMoi } from '../test/donnees';
+import Espace from './Espace';
+
+vi.mock('../api', async (original) => {
+  const reel = await original<typeof import('../api')>();
+  return { ...reel, api: { moi: vi.fn(), etat: vi.fn() } };
+});
+const m = vi.mocked(api);
+
+function afficher() {
+  render(
+    <MemoryRouter>
+      <Espace />
+    </MemoryRouter>,
+  );
+}
+
+describe('<Espace />', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+    m.etat.mockResolvedValue(unEtat());
+  });
+  afterEach(cleanup);
+
+  it('demande le lien personnel quand aucun jeton n’est connu', () => {
+    afficher();
+    expect(screen.getByRole('alert').textContent).toMatch(/lien personnel/);
+    expect(m.moi).not.toHaveBeenCalled();
+  });
+
+  it('oublie un lien expiré', async () => {
+    enregistrerJeton('vieux');
+    m.moi.mockRejectedValue(new ErreurApi('Lien invalide', 401));
+    afficher();
+    expect(screen.getByRole('status').textContent).toMatch(/lutins/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/plus valide/);
+    expect(lireJeton()).toBeNull();
+  });
+
+  it('affiche une panne du serveur', async () => {
+    enregistrerJeton('j');
+    m.moi.mockRejectedValueOnce(new Error('Le serveur ne répond pas'));
+    afficher();
+    expect((await screen.findByRole('alert')).textContent).toBe('Le serveur ne répond pas');
+    cleanup();
+    m.moi.mockRejectedValueOnce('bizarre');
+    afficher();
+    expect((await screen.findByRole('alert')).textContent).toBe('Erreur inconnue');
+  });
+
+  it('montre la préparation et le panneau admin avant le tirage, puis permet de quitter', async () => {
+    enregistrerJeton('j');
+    m.moi.mockResolvedValue(unMoi());
+    afficher();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Jules !' })).toBeTruthy();
+    expect(screen.getByText(/Plus que \d+ jours/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Espace administrateur/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Mon énigme de père Noël' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Mes préférences' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter mon espace' }));
+    expect(screen.getByRole('alert').textContent).toMatch(/quitté/);
+    expect(lireJeton()).toBeNull();
+  });
+
+  it('montre l’énigme à résoudre et le destinataire après le tirage', async () => {
+    enregistrerJeton('j');
+    const aujourdhui = new Date();
+    const jour = `${aujourdhui.getFullYear()}-${String(aujourdhui.getMonth() + 1).padStart(2, '0')}-${String(aujourdhui.getDate()).padStart(2, '0')}`;
+    m.moi.mockResolvedValue(
+      unMoi({
+        membre: { ...unMoi().membre, estAdmin: false },
+        famille: { ...unMoi().famille, statut: 'tiree', dateEvenement: jour },
+        enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, indice: null, tentatives: 0, resolue: false },
+        destinataire: { verrouille: true },
+      }),
+    );
+    afficher();
+    expect(await screen.findByRole('heading', { name: /L’énigme de ton père Noël/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
+    expect(screen.getByText(/C'est aujourd'hui/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Espace administrateur/ })).toBeNull();
+  });
+
+  it('accorde « jour » au singulier', async () => {
+    enregistrerJeton('j');
+    const demain = new Date(Date.now() + 86_400_000);
+    const jour = `${demain.getFullYear()}-${String(demain.getMonth() + 1).padStart(2, '0')}-${String(demain.getDate()).padStart(2, '0')}`;
+    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, dateEvenement: jour } }));
+    afficher();
+    expect(await screen.findByText(/Plus que 1 jour !/)).toBeTruthy();
+  });
+});

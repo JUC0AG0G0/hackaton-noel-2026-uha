@@ -1,0 +1,111 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { api, lienInvitation, type EtatFamille } from '../api';
+import Message, { texteErreur, type Retour } from './Message';
+
+type Props = Readonly<{ onChangement: () => void }>;
+
+/** Outils de l'administrateur : inviter, suivre les inscriptions, lancer le tirage. */
+export default function PanneauAdmin({ onChangement }: Props) {
+  const [etat, setEtat] = useState<EtatFamille | null>(null);
+  const [prenom, setPrenom] = useState('');
+  const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
+  const [retour, setRetour] = useState<Retour>(null);
+
+  const recharger = useCallback(() => {
+    api.etat().then(setEtat, (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }));
+  }, []);
+  useEffect(recharger, [recharger]);
+
+  const agir = async (action: () => Promise<unknown>, succes?: string) => {
+    try {
+      await action();
+      setRetour(succes ? { type: 'ok', texte: succes } : null);
+      recharger();
+      onChangement();
+    } catch (erreur) {
+      setRetour({ type: 'erreur', texte: texteErreur(erreur) });
+    }
+  };
+
+  const inviter = (e: FormEvent) => {
+    e.preventDefault();
+    void agir(async () => {
+      const membre = await api.ajouterMembre(prenom);
+      setInvitation({ prenom: membre.prenom, lien: lienInvitation(membre.jeton) });
+      setPrenom('');
+    });
+  };
+
+  const copier = async (lien: string) => {
+    try {
+      await navigator.clipboard.writeText(lien);
+      setRetour({ type: 'ok', texte: 'Lien copié 📋' });
+    } catch {
+      setRetour({ type: 'erreur', texte: 'Copie impossible : sélectionne le lien à la main.' });
+    }
+  };
+
+  return (
+    <section className="carte flex flex-col gap-4 border-[var(--or)]" aria-labelledby="titre-admin">
+      <h2 id="titre-admin" className="m-0 text-2xl text-[var(--houx)]">🎩 Espace administrateur</h2>
+
+      <form className="flex flex-wrap items-end gap-2" onSubmit={inviter}>
+        <label className="flex grow flex-col gap-1 font-bold">
+          Prénom du membre à inviter
+          <input required maxLength={40} className="champ font-normal" value={prenom} onChange={(e) => setPrenom(e.target.value)} />
+        </label>
+        <button type="submit" className="bouton">Inviter</button>
+      </form>
+
+      {invitation && (
+        <div className="rounded-xl bg-amber-50 p-3">
+          <p className="m-0 font-bold">Envoie ce lien personnel à {invitation.prenom} (il ne sera plus affiché) :</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <input readOnly aria-label={`Lien d’invitation de ${invitation.prenom}`} className="champ grow" value={invitation.lien} onFocus={(e) => e.target.select()} />
+            <button type="button" className="bouton bouton-or" onClick={() => void copier(invitation.lien)}>Copier</button>
+          </div>
+        </div>
+      )}
+
+      {etat && (
+        <>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Membres de la famille">
+            {etat.membres.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 rounded-xl bg-white p-2">
+                <span>
+                  {m.pret ? '✅' : '⏳'} <strong>{m.prenom}</strong>
+                  {m.estAdmin && ' (admin)'}
+                  <span className="sr-only">{m.pret ? ' : énigme prête' : ' : énigme en attente'}</span>
+                </span>
+                {!m.estAdmin && (
+                  <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => void agir(() => api.retirerMembre(m.id), `${m.prenom} a quitté la famille`)}>
+                    Retirer <span className="sr-only">{m.prenom}</span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {etat.sansPereNoel.length > 0 && (
+            <p role="alert" className="m-0 rounded-xl bg-red-50 p-3">
+              🥶 Personne n’accepte d’offrir à <strong>{etat.sansPereNoel.join(', ')}</strong>. Demande à quelqu’un de retirer son refus, sinon pas de tirage !
+            </p>
+          )}
+          {etat.sansDestinataire.length > 0 && (
+            <p role="alert" className="m-0 rounded-xl bg-red-50 p-3">
+              🙅 <strong>{etat.sansDestinataire.join(', ')}</strong> refuse d’offrir à tout le monde.
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="bouton bouton-or" disabled={!etat.peutTirer} onClick={() => void agir(api.tirage, 'Tirage effectué ! Que les énigmes commencent 🎁')}>
+              🎲 Lancer le tirage des pères Noël
+            </button>
+            {etat.raison && <span className="text-sm">{etat.raison}</span>}
+          </div>
+        </>
+      )}
+      <Message retour={retour} />
+    </section>
+  );
+}

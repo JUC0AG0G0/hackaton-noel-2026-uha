@@ -8,7 +8,7 @@ export default function Confidentialite() {
       titre="Politique de confidentialité"
       chapo={
         <p className="m-0 text-lg">
-          En bref : pas de compte, pas de cookie publicitaire, pas de statistiques de visite.
+          En bref : pas de compte, pas de cookie publicitaire, pas de statistiques de visite, et tout est effacé après la fête.
         </p>
       }
     >
@@ -17,6 +17,18 @@ export default function Confidentialite() {
           {legalInfo.publisherName}, éditeur du site {legalInfo.siteName}. Contact :{' '}
           <a href={`mailto:${legalInfo.publisherEmail}`} className="underline">{legalInfo.publisherEmail}</a>. Voir
           aussi les <Link to="/mentions-legales" className="underline">mentions légales</Link>.
+        </p>
+      </Section>
+
+      <Section titre="Données de ta famille">
+        <p className="m-0">
+          Pour organiser le tirage, le serveur enregistre le nom de la famille, l’événement et sa date, puis pour
+          chaque membre : son prénom, ses refus, ses centres d’intérêt et son énigme. La solution de l’énigme n’est
+          gardée que sous forme d’empreinte chiffrée. Ton lien personnel est mémorisé dans ton navigateur (
+          <code>localStorage</code>) pour te reconnaître.
+        </p>
+        <p className="m-0">
+          Tout est <strong>supprimé automatiquement le lendemain de l’événement</strong>.
         </p>
       </Section>
 

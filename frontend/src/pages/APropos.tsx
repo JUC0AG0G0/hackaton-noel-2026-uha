@@ -14,8 +14,9 @@ export default function APropos() {
     >
       <Section titre="Le projet">
         <p className="m-0">
-          Décris ici le sujet, l'idée et ce que le site permet de faire. Retourne à l'<Link to="/" className="underline">accueil</Link>{' '}
-          pour voir le site.
+          <strong>Super Secret Santa</strong> organise un Secret Santa où chaque père Noël écrit une énigme : il ne
+          découvre à qui il offre que lorsque son destinataire l’a résolue. Crée ta famille depuis l’
+          <Link to="/" className="underline">accueil</Link>.
         </p>
       </Section>
 

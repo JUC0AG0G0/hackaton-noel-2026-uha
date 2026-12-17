@@ -23,7 +23,8 @@ describe('routes du site', () => {
   });
 
   it.each([
-    ['/', /hackathon de noël 2026/i],
+    ['/', /super secret santa/i],
+    ['/espace', /mon espace/i],
     ['/a-propos', /à propos/i],
     ['/mentions-legales', /mentions légales/i],
     ['/confidentialite', /politique de confidentialité/i],

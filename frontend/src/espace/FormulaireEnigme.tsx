@@ -1,0 +1,139 @@
+import { useState, type FormEvent } from 'react';
+import { api, type EnigmePublique, type SaisieEnigme, type TypeEnigme } from '../api';
+import { MODELES, TYPES } from '../modeles-enigmes';
+import Message, { texteErreur, type Retour } from './Message';
+
+type Props = Readonly<{ enigme: EnigmePublique | null; onEnregistre: () => void }>;
+
+const VIDE: SaisieEnigme = { type: 'devinette', scenario: '', question: '', solution: '', choix: ['', ''], indice: '' };
+
+function depuisExistante(enigme: EnigmePublique | null): SaisieEnigme {
+  if (!enigme) return VIDE;
+  // La solution n'est jamais renvoyée par le serveur : il faut la ressaisir pour modifier.
+  return { ...VIDE, type: enigme.type, scenario: enigme.scenario, question: enigme.question, choix: enigme.choix ?? ['', ''], indice: enigme.indice ?? '' };
+}
+
+/** Le père Noël rédige l'énigme que son destinataire devra résoudre. */
+export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
+  const [saisie, setSaisie] = useState<SaisieEnigme>(() => depuisExistante(enigme));
+  const [retour, setRetour] = useState<Retour>(null);
+  const choix = saisie.choix ?? [];
+  const maj = (modif: Partial<SaisieEnigme>) => setSaisie((s) => ({ ...s, ...modif }));
+
+  const changerType = (type: TypeEnigme) => maj({ type, solution: '', choix: choix.length >= 2 ? choix : ['', ''] });
+  const majChoix = (rang: number, texte: string) => maj({ choix: choix.map((c, i) => (i === rang ? texte : c)) });
+
+  const enregistrer = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await api.majEnigme({ ...saisie, choix: saisie.type === 'qcm' ? choix : undefined, indice: saisie.indice || undefined });
+      setRetour({ type: 'ok', texte: 'Énigme enregistrée : elle restera secrète jusqu’au tirage 🔐' });
+      onEnregistre();
+    } catch (erreur) {
+      setRetour({ type: 'erreur', texte: texteErreur(erreur) });
+    }
+  };
+
+  return (
+    <form className="carte flex flex-col gap-4" onSubmit={enregistrer} aria-labelledby="titre-enigme">
+      <h2 id="titre-enigme" className="m-0 text-2xl text-[var(--houx)]">Mon énigme de père Noël</h2>
+      <p className="m-0">
+        {enigme
+          ? '✅ Ton énigme est enregistrée. Pour la modifier, ressaisis la solution.'
+          : 'Ton destinataire devra la résoudre pour que tu découvres à qui tu offres un cadeau.'}
+      </p>
+
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="mb-2 font-bold">Forme de l’énigme</legend>
+        <div className="grid gap-2 sm:grid-cols-4">
+          {TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={saisie.type === type}
+              onClick={() => changerType(type)}
+              className={`rounded-xl border-2 border-[var(--sapin)] p-2 text-left text-sm ${saisie.type === type ? 'bg-[var(--sapin)] text-white' : 'bg-white'}`}
+            >
+              <strong className="block">{MODELES[type].nom}</strong>
+              {MODELES[type].description}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <button type="button" className="bouton bouton-or self-start" onClick={() => setSaisie({ ...VIDE, ...MODELES[saisie.type].exemple })}>
+        ✨ Partir du modèle « {MODELES[saisie.type].nom} »
+      </button>
+
+      <label className="flex flex-col gap-1 font-bold">
+        Le scénario
+        <textarea required maxLength={1000} rows={3} className="champ font-normal" value={saisie.scenario} onChange={(e) => maj({ scenario: e.target.value })} />
+      </label>
+      <label className="flex flex-col gap-1 font-bold">
+        La question
+        <input required maxLength={300} className="champ font-normal" value={saisie.question} onChange={(e) => maj({ question: e.target.value })} />
+      </label>
+
+      {saisie.type === 'qcm' ? (
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-2 font-bold">Les propositions (coche la bonne)</legend>
+          {choix.map((texte, rang) => (
+            <div key={rang} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="bonne-reponse"
+                aria-label={`Bonne réponse : proposition ${rang + 1}`}
+                checked={saisie.solution === String(rang)}
+                onChange={() => maj({ solution: String(rang) })}
+              />
+              <input
+                required
+                maxLength={100}
+                aria-label={`Proposition ${rang + 1}`}
+                className="champ"
+                value={texte}
+                onChange={(e) => majChoix(rang, e.target.value)}
+              />
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <button type="button" className="bouton bouton-discret" disabled={choix.length >= 6} onClick={() => maj({ choix: [...choix, ''] })}>
+              + Proposition
+            </button>
+            <button
+              type="button"
+              className="bouton bouton-discret"
+              disabled={choix.length <= 2}
+              onClick={() => maj({ choix: choix.slice(0, -1), solution: saisie.solution === String(choix.length - 1) ? '' : saisie.solution })}
+            >
+              − Proposition
+            </button>
+          </div>
+        </fieldset>
+      ) : (
+        <label className="flex flex-col gap-1 font-bold">
+          {saisie.type === 'cadenas' ? 'Le code (3 à 6 chiffres)' : saisie.type === 'anagramme' ? 'Le mot à retrouver' : 'La réponse'}
+          <input
+            required
+            maxLength={100}
+            inputMode={saisie.type === 'cadenas' ? 'numeric' : undefined}
+            className="champ font-normal"
+            value={saisie.solution}
+            onChange={(e) => maj({ solution: e.target.value })}
+          />
+          <span className="text-sm font-normal">Les majuscules, accents et la ponctuation ne comptent pas.</span>
+        </label>
+      )}
+
+      <label className="flex flex-col gap-1 font-bold">
+        Un indice (affiché après 3 essais ratés, facultatif)
+        <input maxLength={200} className="champ font-normal" value={saisie.indice ?? ''} onChange={(e) => maj({ indice: e.target.value })} />
+      </label>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className="bouton">Enregistrer mon énigme</button>
+        <Message retour={retour} />
+      </div>
+    </form>
+  );
+}

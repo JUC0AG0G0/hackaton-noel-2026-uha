@@ -3,7 +3,9 @@ import Layout from './components/Layout';
 import APropos from './pages/APropos';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import Confidentialite from './pages/Confidentialite';
+import Espace from './pages/Espace';
 import MentionsLegales from './pages/MentionsLegales';
+import Rejoindre from './pages/Rejoindre';
 
 // Une ligne par page : ajoute ta route ici.
 export const router = createBrowserRouter([
@@ -12,6 +14,8 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Accueil /> },
+      { path: 'espace', element: <Espace /> },
+      { path: 'rejoindre/:jeton', element: <Rejoindre /> },
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
