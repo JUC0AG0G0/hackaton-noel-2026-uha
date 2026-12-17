@@ -74,7 +74,11 @@ describe('CourrielService', () => {
     await service.envoyer('a@b.fr', 's', 't', 'h');
     await service.envoyer('a@b.fr', 's', 't', 'h');
     expect(erreur).toHaveBeenCalledTimes(2);
-    expect(new CourrielService(new ConfigService({ SMTP_HOST: 'mailpit', SMTP_PORT: '1025' })).actif).toBe(true);
+    expect(erreur).toHaveBeenCalledWith('Envoi impossible à a@b.fr depuis « Santa <s@t.fr> »', 'refusé');
+    const parDefaut = new CourrielService(new ConfigService({ SMTP_HOST: 'mailpit', SMTP_PORT: '1025', MAIL_FROM: '' }));
+    expect(parDefaut.actif).toBe(true);
+    await parDefaut.envoyer('a@b.fr', 's', 't', 'h');
+    expect(envoyerMail).toHaveBeenLastCalledWith(expect.objectContaining({ from: 'Lutin Codé <no-reply@localhost>' }));
   });
 });
 
