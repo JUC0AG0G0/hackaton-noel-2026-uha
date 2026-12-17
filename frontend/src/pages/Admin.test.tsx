@@ -91,17 +91,20 @@ describe('<Admin />', () => {
   it('supprime après confirmation et affiche les erreurs', async () => {
     m.familles.mockResolvedValue([famille({ membres: [famille().membres[0]] })]);
     m.supprimer.mockRejectedValueOnce(new Error('Famille introuvable')).mockResolvedValueOnce(undefined);
-    const confirmer = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
     sessionStorage.setItem('super-secret-santa:admin', 'secret');
     afficher();
     await screen.findByRole('heading', { name: 'Famille Test' });
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    expect(screen.getByRole('alertdialog', { name: 'Supprimer Famille Test' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(m.supprimer).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, supprimer' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Famille introuvable');
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, supprimer' }));
     expect((await screen.findByRole('status')).textContent).toMatch(/supprimée/);
-    expect(confirmer).toHaveBeenCalledTimes(3);
   });
 
   it('oublie un jeton refusé et signale l’absence de familles', async () => {

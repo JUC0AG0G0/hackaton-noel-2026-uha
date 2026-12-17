@@ -15,7 +15,7 @@ const CADEAUX_QUI_TOMBENT = ['🎁', '🎁', '🎀', '🧸', '🍬', '🍪', '�
 /** Clics rapides sur la guirlande pour la faire disjoncter. */
 export const CLICS_AMPOULES = 5;
 export const TITRE_ABSENT = '🎅 Reviens, les lutins s’ennuient !';
-/** Chaque fois qu'on retape « neige », « cadeau » ou « disco », ça empire (jusqu'à ce niveau). */
+/** Chaque fois qu'on retape « neige » ou « cadeau », ça empire (jusqu'à ce niveau). Le disco, lui, est tout de suite à fond. */
 export const NIVEAU_MAX = 5;
 
 /** Fichier joué par le mot « musique » (à déposer dans frontend/public/musiques/). */
@@ -53,7 +53,8 @@ export default function Secrets() {
       if (PERMANENTS.includes(secret)) {
         // Infini, et ça empire à chaque fois
         const cle = secret as Permanent;
-        setNiveaux((n) => ({ ...n, [cle]: Math.min(NIVEAU_MAX, n[cle] + 1) }));
+        const max = cle === 'disco' ? 1 : NIVEAU_MAX;
+        setNiveaux((n) => ({ ...n, [cle]: Math.min(max, n[cle] + 1) }));
       } else if (secret === 'musique') {
         if (!musiqueRef.current) {
           const audio = new Audio(FICHIER_MUSIQUE);
@@ -129,8 +130,7 @@ export default function Secrets() {
   useEffect(() => {
     const corps = document.body;
     corps.classList.toggle('mode-disco', niveaux.disco > 0);
-    corps.classList.toggle('mode-disco-fou', niveaux.disco >= 3);
-    corps.style.setProperty('--disco-duree', `${1.2 / Math.max(1, niveaux.disco)}s`);
+    corps.classList.toggle('mode-disco-fou', niveaux.disco > 0);
     corps.classList.toggle('mode-panne', passagers.includes('ampoules'));
     corps.classList.toggle('mode-fete', musique !== null);
   }, [niveaux, passagers, musique]);

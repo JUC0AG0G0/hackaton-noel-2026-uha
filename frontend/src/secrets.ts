@@ -26,7 +26,7 @@ export const DETAILS_SECRETS: Record<Secret, { comment: string; indice: string }
   traineau: { comment: 'Taper « hohoho ».', indice: 'Ce que dit le père Noël quand il rit.' },
   tempete: { comment: 'Taper « neige » (encore et encore, ça empire).', indice: 'Ce qui tombe du ciel en hiver.' },
   cadeaux: { comment: 'Taper « cadeau » (encore et encore, ça empire).', indice: 'Ce qu’on trouve sous le sapin.' },
-  disco: { comment: 'Taper « disco » (encore et encore, ça empire).', indice: 'Une boule à facettes, des paillettes…' },
+  disco: { comment: 'Taper « disco ».', indice: 'Une boule à facettes, des paillettes…' },
   lutin: { comment: 'Taper « lutin ».', indice: 'Le nom du site en contient un.' },
   ampoules: { comment: 'Cliquer cinq fois vite sur la guirlande.', indice: 'La guirlande n’aime pas qu’on la tripote.' },
   onglet: { comment: 'Partir sur un autre onglet, puis revenir.', indice: 'Les lutins n’aiment pas qu’on les quitte.' },

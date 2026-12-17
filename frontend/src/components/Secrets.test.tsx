@@ -33,7 +33,7 @@ describe('<Secrets />', () => {
     arreter.mockClear();
   });
 
-  it('rend neige, cadeaux et disco infinis, et de pire en pire', () => {
+  it('rend neige, cadeaux et disco infinis ; neige et cadeaux empirent, le disco est à fond d’un coup', () => {
     render(<Secrets />);
     taperMot('neige');
     expect(screen.getByRole('status').textContent).toMatch(/La tempête de neige \(1\/12\)/);
@@ -45,10 +45,9 @@ describe('<Secrets />', () => {
     expect(screen.getByTestId('pluie-cadeaux').children).toHaveLength(CADEAUX_PAR_NIVEAU * 2);
     taperMot('disco');
     expect(document.body.classList.contains('mode-disco')).toBe(true);
-    expect(document.body.classList.contains('mode-disco-fou')).toBe(false);
-    for (let i = 0; i < NIVEAU_MAX + 2; i++) taperMot('disco');
     expect(document.body.classList.contains('mode-disco-fou')).toBe(true);
-    expect(document.body.style.getPropertyValue('--disco-duree')).toBe(`${1.2 / NIVEAU_MAX}s`);
+    for (let i = 0; i < NIVEAU_MAX + 2; i++) taperMot('neige');
+    expect(screen.getByTestId('neige').children.length).toBe(flocons * NIVEAU_MAX);
     act(() => vi.advanceTimersByTime(DUREE_SURPRISE_MS * 10));
     // Toujours là : c'est infini
     expect(screen.getByTestId('neige')).toBeTruthy();

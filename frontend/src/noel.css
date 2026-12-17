@@ -487,12 +487,12 @@
 }
 
 .mode-disco {
-  animation: disco var(--disco-duree, 1.2s) linear infinite;
+  animation: disco 0.5s linear infinite;
 }
 
-/* Disco niveau 3 et plus : tout le site se dandine */
+/* Disco : tout le site se dandine */
 .mode-disco-fou main > * > * {
-  animation: dandiner calc(var(--disco-duree, 1.2s) * 2) ease-in-out infinite alternate;
+  animation: dandiner 0.6s ease-in-out infinite alternate;
 }
 
 /* Paysage fixé en bas de l'écran, derrière tout le reste */

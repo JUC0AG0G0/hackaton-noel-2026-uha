@@ -38,6 +38,7 @@ function CarteFamille({
   onReconduire,
 }: Readonly<{ famille: FamilleAdmin; onSupprimer: () => void; onReconduire: (date?: string) => void }>) {
   const [date, setDate] = useState(anSuivant(famille.ouvertureLe));
+  const [confirmation, setConfirmation] = useState(false);
   const prets = famille.membres.filter((m) => m.pret).length;
   const decouverts = famille.membres.filter((m) => m.aDecouvert).length;
   const jours = joursAvant(famille.ouvertureLe.slice(0, 10));
@@ -79,16 +80,36 @@ function CarteFamille({
         <button type="button" className="bouton bouton-or" onClick={() => onReconduire(date || undefined)}>
           🔁 Reconduire l’an prochain
         </button>
-        <button
-          type="button"
-          className="bouton bouton-discret"
-          onClick={() => {
-            if (window.confirm(`Supprimer définitivement « ${famille.nom} » et toutes ses données ?`)) onSupprimer();
-          }}
-        >
-          Supprimer
-        </button>
+        {!confirmation && (
+          <button type="button" className="bouton bouton-discret" onClick={() => setConfirmation(true)}>
+            Supprimer
+          </button>
+        )}
       </div>
+
+      {/* Confirmation dans la carte, à la place de la fenêtre du navigateur */}
+      {confirmation && (
+        <div role="alertdialog" aria-label={`Supprimer ${famille.nom}`} className="flex flex-col gap-2 rounded-xl border-4 border-dashed border-[var(--houx)] bg-white p-3">
+          <p className="m-0 font-bold">
+            🗑️ Supprimer définitivement « {famille.nom} » ? Ses membres, énigmes et cadeaux seront effacés, sans retour possible.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="bouton"
+              onClick={() => {
+                setConfirmation(false);
+                onSupprimer();
+              }}
+            >
+              Oui, supprimer
+            </button>
+            <button type="button" className="bouton bouton-discret" onClick={() => setConfirmation(false)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
     </li>
   );
 }
