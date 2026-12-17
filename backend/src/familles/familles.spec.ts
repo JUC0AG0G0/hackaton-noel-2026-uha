@@ -140,6 +140,8 @@ describe('Super Secret Santa (service)', () => {
     expect(JSON.stringify(vue)).not.toMatch(/sapin|empreinte|sel/);
     await expect(service.majPreferences(bob, { refus: [b.id], interets: [] })).rejects.toThrow(BadRequestException);
     await expect(service.majPreferences(bob, { refus: [randomUUID()], interets: [] })).rejects.toThrow(BadRequestException);
+    // Refuser tout le monde rendrait le tirage impossible
+    await expect(service.majPreferences(bob, { refus: [c.id, admin.id], interets: [] })).rejects.toThrow('au moins une personne');
     await expect(service.majEnigme(bob, { ...enigme(), type: 'cadenas', solution: 'abc' })).rejects.toThrow('cadenas');
     expect(admin).toBeDefined();
   });

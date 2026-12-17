@@ -86,7 +86,8 @@ describe('<Espace />', () => {
     expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
     expect(screen.getByText(/C'est aujourd'hui/)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Espace administrateur/ })).toBeNull();
-    expect(await screen.findByRole('heading', { name: /Ouverture des cadeaux dans/ })).toBeTruthy();
+    // Compte à rebours, ou déjà « C'est l'heure » selon l'heure à laquelle le test tourne
+    expect(await screen.findByText(/Ouverture des cadeaux dans|C’est l’heure de déballer/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Cadeau dématérialisé/ })).toBeTruthy();
   });
 

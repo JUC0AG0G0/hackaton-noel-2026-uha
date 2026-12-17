@@ -35,14 +35,44 @@ export default function Preferences({ moi, onEnregistre }: Props) {
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-2 font-bold">À qui je ne veux pas offrir de cadeau</legend>
         {moi.autres.length === 0 && <p className="m-0 text-sm italic">Personne d’autre n’a encore rejoint le groupe.</p>}
-        <div className="flex flex-wrap gap-3">
-          {moi.autres.map((autre) => (
-            <label key={autre.id} className="flex items-center gap-2">
-              <input type="checkbox" checked={refus.has(autre.id)} onChange={() => setRefus(basculer(refus, autre.id))} />
-              {autre.prenom}
-            </label>
-          ))}
+        {moi.autres.length > 0 && (
+          <p className="m-0 text-sm">
+            Touche un prénom pour le refuser. Tu dois pouvoir offrir à au moins une personne, et chaque refus rend le tirage
+            plus difficile : refuse seulement si c’est vraiment nécessaire.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {moi.autres.map((autre) => {
+            const refuse = refus.has(autre.id);
+            // Le dernier prénom autorisé ne peut pas être refusé
+            const bloque = !refuse && refus.size >= moi.autres.length - 1;
+            return (
+              <button
+                key={autre.id}
+                type="button"
+                aria-pressed={refuse}
+                disabled={bloque}
+                title={bloque ? 'Tu dois pouvoir offrir à au moins une personne' : undefined}
+                onClick={() => setRefus(basculer(refus, autre.id))}
+                className={`flex items-center gap-1 rounded-full border-[3px] px-3 py-1 font-bold transition-transform ${
+                  refuse
+                    ? 'rotate-[-2deg] border-[var(--houx)] bg-[var(--houx)] text-[var(--neige)] line-through'
+                    : 'border-[var(--sapin)] bg-white text-[var(--encre)] hover:-translate-y-0.5'
+                } disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                <span aria-hidden="true">{refuse ? '🚫' : '🎁'}</span>
+                {autre.prenom}
+              </button>
+            );
+          })}
         </div>
+        {moi.autres.length > 1 && (
+          <p className="m-0 text-xs" aria-live="polite">
+            {refus.size === 0
+              ? 'Tu acceptes d’offrir à tout le monde 🎄'
+              : `${refus.size} refus · tu peux encore offrir à ${moi.autres.length - refus.size} personne${moi.autres.length - refus.size > 1 ? 's' : ''}`}
+          </p>
+        )}
       </fieldset>
 
       <fieldset className="m-0 border-0 p-0">

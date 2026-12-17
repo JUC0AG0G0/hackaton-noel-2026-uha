@@ -111,7 +111,7 @@ export default function Espace() {
       </header>
 
       {tiree && <CompteARebours cible={moi.famille.ouvertureLe} />}
-      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={moi.famille.ouvertureLe} onChangement={recharger} />}
+      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={moi.famille.ouvertureLe} moiId={moi.membre.id} onChangement={recharger} />}
       {tiree ? (
         <>
           {moi.enigmeAResoudre && <ResoudreEnigme enigme={moi.enigmeAResoudre} onResolue={recharger} />}

@@ -48,8 +48,14 @@ describe('espace membre', () => {
     m.majPreferences.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('Refus invalide'));
     const onEnregistre = vi.fn();
     render(<Preferences moi={unMoi({ membre: { ...unMoi().membre, refus: ['m3'] } })} onEnregistre={onEnregistre} />);
-    fireEvent.click(screen.getByLabelText('Bob'));
-    fireEvent.click(screen.getByLabelText('Cléa'));
+    // Cléa est refusée : Bob, dernier prénom possible, ne peut pas l'être aussi
+    const bob = screen.getByRole('button', { name: /Bob/ }) as HTMLButtonElement;
+    expect(bob.disabled).toBe(true);
+    expect(screen.getByText(/tu peux encore offrir à 1 personne$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Cléa/ }));
+    expect(screen.getByText(/Tu acceptes d’offrir à tout le monde/)).toBeTruthy();
+    fireEvent.click(bob);
+    expect(bob.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Voyage' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lecture' }));
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer mes préférences' }));
@@ -155,13 +161,16 @@ describe('espace membre', () => {
     m.etat.mockResolvedValue(unEtat());
     m.changerLienFamille.mockResolvedValue({ codeInvitation: 'nouveau' });
     m.nouveauLien.mockResolvedValue({ prenom: 'Bob', jeton: 'jb' });
-    render(<PanneauAdmin onChangement={vi.fn()} />);
+    render(<PanneauAdmin moiId="m1" onChangement={vi.fn()} />);
     const commun = (await screen.findByLabelText('Lien commun du groupe')) as HTMLInputElement;
+    // L'organisateur se reconnaît et ne peut pas remplacer son propre lien
+    expect(screen.getByText('c’est toi')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Remplacer son lien pour Jules/ })).toBeNull();
     expect(commun.value).toBe(`${window.location.origin}/invitation/code-famille`);
     fireEvent.focus(commun);
     fireEvent.click(screen.getByRole('button', { name: /Changer le lien commun/ }));
     expect((await screen.findByRole('status')).textContent).toMatch(/Nouveau lien commun/);
-    fireEvent.click(screen.getByRole('button', { name: /Nouveau lien pour Bob/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Remplacer son lien pour Bob/ }));
     expect(((await screen.findByLabelText('Lien d’invitation de Bob')) as HTMLInputElement).value).toMatch(/\/rejoindre\/jb$/);
   });
 

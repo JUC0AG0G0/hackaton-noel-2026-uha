@@ -3,7 +3,7 @@ import { api, lienFamille, lienInvitation, type EtatFamille } from '../api';
 import { INTERVALLE_SUIVI_MS } from '../notifications';
 import Message, { texteErreur, type Retour } from './Message';
 
-type Props = Readonly<{ tiree?: boolean; ouvertureLe?: string | null; onChangement: () => void }>;
+type Props = Readonly<{ tiree?: boolean; ouvertureLe?: string | null; moiId?: string; onChangement: () => void }>;
 
 /** Outils de l'administrateur : inviter, suivre les inscriptions, lancer le tirage. */
 /** Valeur d'un champ datetime-local (heure locale) pour une date ISO. */
@@ -12,7 +12,7 @@ export function versChampDate(iso: string): string {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChangement }: Props) {
+export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId, onChangement }: Props) {
   const [etat, setEtat] = useState<EtatFamille | null>(null);
   const [prenom, setPrenom] = useState('');
   const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
@@ -60,7 +60,7 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChan
     void agir(async () => {
       const membre = await api.nouveauLien(id);
       setInvitation({ prenom: membre.prenom, lien: lienInvitation(membre.jeton) });
-    }, 'Nouveau lien créé : l’ancien ne fonctionne plus');
+    }, 'Lien remplacé : l’ancien ne fonctionne plus, envoie le nouveau');
 
   const brancherSlack = (e: FormEvent) => {
     e.preventDefault();
@@ -139,7 +139,11 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChan
               <li key={m.id} className="flex items-center justify-between gap-2 rounded-xl bg-white p-2">
                 <span>
                   {tiree ? (m.aDecouvert ? '🎁' : '🔒') : m.pret ? '✅' : '⏳'} <strong>{m.prenom}</strong>
-                  {m.estAdmin && ' (admin)'}
+                  {m.id === moiId ? (
+                    <span className="ml-1 rounded-full bg-[var(--or)] px-2 py-0.5 text-xs font-bold text-[var(--encre)]">c’est toi</span>
+                  ) : (
+                    m.estAdmin && ' (admin)'
+                  )}
                   {m.joignable && <span title="Prévenu par e-mail"> 📬</span>}
                   <span className="sr-only">
                     {tiree
@@ -152,9 +156,16 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, onChan
                   </span>
                 </span>
                 <span className="flex gap-1">
-                <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => regenerer(m.id)}>
-                  Nouveau lien <span className="sr-only">pour {m.prenom}</span>
-                </button>
+                {m.id !== moiId && (
+                  <button
+                    type="button"
+                    className="bouton bouton-discret px-3 py-1 text-sm"
+                    title="S’il a perdu son lien : un nouveau est créé, l’ancien ne marchera plus"
+                    onClick={() => regenerer(m.id)}
+                  >
+                    🔑 Remplacer son lien <span className="sr-only">pour {m.prenom}</span>
+                  </button>
+                )}
                 {!m.estAdmin && !tiree && (
                   <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => void agir(() => api.retirerMembre(m.id), `${m.prenom} a quitté le groupe`)}>
                     Retirer <span className="sr-only">{m.prenom}</span>

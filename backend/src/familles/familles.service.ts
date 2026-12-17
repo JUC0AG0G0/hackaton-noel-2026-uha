@@ -204,6 +204,9 @@ export class FamillesService {
     if (refus.some((r) => r === membre.id || !ids.has(r))) {
       throw new BadRequestException('Un refus ne vise pas un autre membre de la famille');
     }
+    if (refus.length > 0 && refus.length >= ids.size - 1) {
+      throw new BadRequestException('Tu dois pouvoir offrir à au moins une personne du groupe');
+    }
     await this.membres.update({ id: membre.id }, { refus, interets: [...new Set(dto.interets)] });
   }
 
