@@ -19,6 +19,22 @@ export const SECRETS = {
 
 export type Secret = keyof typeof SECRETS;
 
+/** Pour la page « Mes secrets » : comment on le déclenche (dévoilé une fois trouvé) et un indice sinon. */
+export const DETAILS_SECRETS: Record<Secret, { comment: string; indice: string }> = {
+  papillote: { comment: 'Le code ↑ ↑ ↓ ↓ ← → ← → B A au clavier.', indice: 'Un vieux code de jeu vidéo, avec les flèches…' },
+  'gobe-cadeaux': { comment: 'Cliquer sur le Gobe-Cadeaux qui tombe avec la neige.', indice: 'Une boule de poils verte passe parfois parmi les flocons.' },
+  traineau: { comment: 'Taper « hohoho ».', indice: 'Ce que dit le père Noël quand il rit.' },
+  tempete: { comment: 'Taper « neige » (encore et encore, ça empire).', indice: 'Ce qui tombe du ciel en hiver.' },
+  cadeaux: { comment: 'Taper « cadeau » (encore et encore, ça empire).', indice: 'Ce qu’on trouve sous le sapin.' },
+  disco: { comment: 'Taper « disco » (encore et encore, ça empire).', indice: 'Une boule à facettes, des paillettes…' },
+  lutin: { comment: 'Taper « lutin ».', indice: 'Le nom du site en contient un.' },
+  ampoules: { comment: 'Cliquer cinq fois vite sur la guirlande.', indice: 'La guirlande n’aime pas qu’on la tripote.' },
+  onglet: { comment: 'Partir sur un autre onglet, puis revenir.', indice: 'Les lutins n’aiment pas qu’on les quitte.' },
+  musique: { comment: 'Taper « musique ».', indice: 'Ce qui fait danser les sapins.' },
+  livraison: { comment: 'Attraper le père Noël du traîneau (après « hohoho »).', indice: 'Le père Noël qui passe en traîneau se laisse attraper.' },
+  tour: { comment: 'Attraper le lutin qui danse (après « lutin »).', indice: 'Le lutin danseur cache un jeu en 3D.' },
+};
+
 /** Mots à taper n'importe où sur le site (hors champs de saisie). */
 export const MOTS_SECRETS: Record<string, Secret> = {
   hohoho: 'traineau',

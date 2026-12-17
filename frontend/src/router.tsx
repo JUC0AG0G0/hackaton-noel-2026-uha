@@ -4,6 +4,7 @@ import Admin from './pages/Admin';
 import APropos from './pages/APropos';
 import Accueil, { VersAccueil } from './pages/Accueil';
 import Confidentialite from './pages/Confidentialite';
+import MesSecrets from './pages/Secrets';
 import Deballage from './pages/Deballage';
 import Espace from './pages/Espace';
 import Invitation from './pages/Invitation';
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: 'a-propos', element: <APropos /> },
       { path: 'mentions-legales', element: <MentionsLegales /> },
       { path: 'confidentialite', element: <Confidentialite /> },
+      { path: 'secrets', element: <MesSecrets /> },
       // Page inconnue : retour à l'accueil.
       { path: '*', element: <VersAccueil /> },
     ],

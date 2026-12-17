@@ -4,6 +4,7 @@ const LIENS = [
   { chemin: '/a-propos', texte: 'À propos' },
   { chemin: '/mentions-legales', texte: 'Mentions légales' },
   { chemin: '/confidentialite', texte: 'Confidentialité' },
+  { chemin: '/secrets', texte: '🔍 Mes secrets' },
   { chemin: '/admin', texte: 'Administration' },
 ] as const;
 

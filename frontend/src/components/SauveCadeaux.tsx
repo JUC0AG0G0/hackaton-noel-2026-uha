@@ -100,7 +100,17 @@ export default function SauveCadeaux({
                   <span>👜 Volés : {voles}</span>
                 </p>
                 <div className="relative h-64 overflow-hidden rounded-lg border-4 border-dashed border-[var(--sapin)] bg-white/60">
-                  <div className="absolute right-1 bottom-0 opacity-80">
+                  {/* Le Gobe-Cadeaux fonce sur chaque cadeau : s'il arrive avant ton clic, il l'emporte */}
+                  <div
+                    key={cadeau?.id ?? 'repos'}
+                    className={`gobe-chasseur ${cadeau ? 'gobe-fonce' : ''}`}
+                    style={
+                      cadeau
+                        ? { ['--cible-x' as string]: `${cadeau.x}%`, ['--cible-y' as string]: `${cadeau.y}%`, animationDuration: `${DUREE_CADEAU_MS}ms` }
+                        : undefined
+                    }
+                    data-testid="gobe-chasseur"
+                  >
                     <GobeCadeaux taille={56} />
                   </div>
                   {cadeau && (
@@ -109,7 +119,7 @@ export default function SauveCadeaux({
                           type="button"
                           aria-label="Attraper le cadeau"
                           onClick={attraper}
-                          className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent text-4xl"
+                          className="absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent text-4xl"
                           style={{ left: `${cadeau.x}%`, top: `${cadeau.y}%` }}
                       >
                         {cadeau.emoji}

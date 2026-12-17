@@ -15,6 +15,6 @@ describe('<PiedDePage />', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Informations sur le site' });
     const liens = Array.from(nav.querySelectorAll('a')).map((lien) => lien.getAttribute('href'));
-    expect(liens).toEqual(['/a-propos', '/mentions-legales', '/confidentialite', '/admin']);
+    expect(liens).toEqual(['/a-propos', '/mentions-legales', '/confidentialite', '/secrets', '/admin']);
   });
 });

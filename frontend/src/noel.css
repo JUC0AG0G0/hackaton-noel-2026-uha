@@ -26,6 +26,12 @@
     color-scheme: light;
   }
 
+  /* Les flocons qui dérivent et le traîneau qui traverse ne doivent pas créer de défilement horizontal */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     margin: 0;
     font-family: Chiffres, 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
@@ -396,6 +402,35 @@
 
   .tempete .flocon {
     animation-duration: 3s !important;
+  }
+}
+
+/* Mini-jeu : le Gobe-Cadeaux part de son coin et fonce sur le cadeau */
+.gobe-chasseur {
+  position: absolute;
+  left: 88%;
+  top: 78%;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.gobe-fonce {
+  animation: foncer linear forwards;
+}
+
+.gobe-fonce > svg {
+  animation: gigoter 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes foncer {
+  from {
+    left: 88%;
+    top: 78%;
+  }
+  to {
+    left: var(--cible-x);
+    top: var(--cible-y);
   }
 }
 
