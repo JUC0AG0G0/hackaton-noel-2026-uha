@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+import Guirlande from './Guirlande';
 import Neige from './Neige';
 import PiedDePage from './PiedDePage';
 import SurpriseDuPereNoel from './SurpriseDuPereNoel';
@@ -6,6 +7,7 @@ import SurpriseDuPereNoel from './SurpriseDuPereNoel';
 export default function Layout() {
   return (
     <>
+      <Guirlande />
       <Neige />
       <main className="relative">
         <Outlet />

@@ -13,9 +13,9 @@ export default function PageInfo({ titre, chapo, children }: Props) {
   return (
     <div className="min-h-dvh bg-[var(--sapin)] px-4 pt-10 pb-20 text-slate-900">
       <article className="mx-auto flex max-w-3xl flex-col gap-6">
-        <header className="flex flex-col gap-3 rounded-2xl bg-white p-6 shadow md:p-8">
+        <header className="carte flex flex-col gap-3">
           <RetourAccueil className="self-start" />
-          <h1 className="m-0 text-3xl font-bold md:text-4xl">{titre}</h1>
+          <h1 className="m-0 text-3xl text-[var(--houx)] md:text-4xl" style={{ textShadow: '3px 3px 0 var(--or)' }}>{titre}</h1>
           {chapo}
         </header>
         {children}
@@ -28,8 +28,8 @@ export default function PageInfo({ titre, chapo, children }: Props) {
 /** Un bloc de texte titré. */
 export function Section({ titre, children }: Readonly<{ titre: string; children: ReactNode }>) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl bg-white p-6 shadow">
-      <h2 className="m-0 text-2xl font-bold">{titre}</h2>
+    <section className="carte flex flex-col gap-3">
+      <h2 className="m-0 text-2xl">{titre}</h2>
       {children}
     </section>
   );

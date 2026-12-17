@@ -93,9 +93,9 @@ export default function Espace() {
       <header className="flex flex-col gap-2 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="font-bold text-[var(--or)]">🎅 Super Secret Santa</Link>
-          <button type="button" className="bouton bouton-discret border-white text-white" onClick={quitter}>Quitter mon espace</button>
+          <button type="button" className="bouton bouton-discret" onClick={quitter}>Quitter mon espace</button>
         </div>
-        <h1 className="m-0 text-3xl md:text-4xl">Bonjour {moi.membre.prenom} !</h1>
+        <h1 className="titre-pull m-0 text-3xl md:text-5xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">
           <strong>{moi.famille.nom}</strong> · {moi.famille.evenement}
           {texteDate(moi.famille.dateEvenement)}

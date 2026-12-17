@@ -163,7 +163,7 @@ export default function Admin() {
           <button type="button" className="bouton bouton-or" onClick={charger}>Actualiser</button>
           <button
             type="button"
-            className="bouton bouton-discret border-white text-white"
+            className="bouton bouton-discret"
             onClick={() => {
               memoriserJetonAdmin(null);
               setJeton('');

@@ -39,7 +39,7 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Anti-triche | solution gardée en empreinte SHA-256 salée, vérifiée côté serveur ; le destinataire n'est renvoyé qu'après résolution ; le nom du père Noël n'est jamais renvoyé |
 | Destruction automatique | `PurgeService` : chaque heure, suppression des groupes dont la fête est passée ; la date est facultative, un groupe sans date est supprimé 60 jours après sa création |
 | Pas seulement en famille | vocabulaire général (« groupe ») : famille, amis, collègues ou classe |
-| Charte de Noël, responsive | `frontend/src/noel.css`, neige, Tailwind |
+| Charte de Noël, responsive | thème « pull de Noël moche » (`frontend/src/noel.css`) : mailles de tricot, frise pixel (rennes, sapins, flocons), guirlande qui clignote, étiquettes cousues, polices auto-hébergées Bungee et Pixelify Sans |
 | Easter egg | code secret ↑ ↑ ↓ ↓ ← → ← → B A : « papillote surprise » |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
 | Notifications | `frontend/src/notifications.ts` : notifications dans la page et du navigateur, espace mis à jour automatiquement |
