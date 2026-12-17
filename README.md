@@ -35,7 +35,7 @@ docker compose down -v          # arrêter et effacer la base
 
 ## Comment ça marche
 
-1. Sur l'accueil, crée un groupe (famille, amis, travail, école…), donne-lui un nom, un événement, une date facultative et ton prénom : tu en es l'organisateur.
+1. Sur l'accueil, crée un groupe (famille, amis, collègues, classe…), donne-lui un nom, un événement, une date facultative et ton prénom : tu en es l'organisateur.
 2. Dans ton espace, partage le **lien commun** de la famille (`/invitation/<code>`) : chacun l'ouvre, donne son prénom et reçoit son espace. Tu peux aussi inviter quelqu'un avec un **lien personnel** (`/rejoindre/<jeton>`), affiché une seule fois.
 3. Chacun choisit ses refus et ses envies, puis écrit son énigme : devinette, QCM, anagramme ou cadenas (modèles fournis).
 4. L'administrateur lance le tirage quand tout le monde est prêt. Les blocages (personne n'accepte d'offrir à quelqu'un) sont signalés avant.

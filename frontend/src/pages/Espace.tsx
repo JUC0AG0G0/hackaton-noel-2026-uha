@@ -8,7 +8,7 @@ import PanneauAdmin from '../espace/PanneauAdmin';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
 import { changements, INTERVALLE_SUIVI_MS, notificationsDisponibles, notifierNavigateur } from '../notifications';
-import { emojiDe, texteDate } from '../categories';
+import { texteDate } from '../dates';
 import { lireJeton, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
@@ -97,7 +97,7 @@ export default function Espace() {
         </div>
         <h1 className="m-0 text-3xl md:text-4xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">
-          {emojiDe(moi.famille.categorie)} <strong>{moi.famille.nom}</strong> · {moi.famille.evenement}
+          <strong>{moi.famille.nom}</strong> · {moi.famille.evenement}
           {texteDate(moi.famille.dateEvenement)}
           {moi.famille.dateEvenement && ` · ${texteCompteARebours(joursAvant(moi.famille.dateEvenement))}`}
         </p>

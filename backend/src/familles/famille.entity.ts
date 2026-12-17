@@ -1,5 +1,4 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import type { Categorie } from './categories';
 import { Membre } from './membre.entity';
 
 export type StatutFamille = 'inscriptions' | 'tiree';
@@ -15,10 +14,6 @@ export class Famille {
   /** Nature de l'événement (réveillon, repas entre amis…). */
   @Column({ length: 80 })
   evenement: string;
-
-  /** Famille, amis, travail, école… */
-  @Column({ type: 'varchar', length: 20, default: 'famille' })
-  categorie: Categorie;
 
   /** Jour de la fête (AAAA-MM-JJ), facultatif : le groupe est supprimé le lendemain (sinon 60 jours après sa création). */
   @Column({ type: 'date', nullable: true })

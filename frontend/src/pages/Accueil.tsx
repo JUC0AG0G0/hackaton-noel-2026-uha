@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import Message, { texteErreur, type Retour } from '../espace/Message';
-import { CATEGORIES, type Categorie } from '../categories';
 import { enregistrerJeton, lireJeton } from '../session';
 
 const ETAPES = [
@@ -22,7 +21,6 @@ export function aujourdhuiLocal(maintenant = new Date()): string {
 export default function Accueil() {
   const navigate = useNavigate();
   const [champs, setChamps] = useState({ nom: '', evenement: 'Réveillon de Noël', dateEvenement: '', prenom: '' });
-  const [categorie, setCategorie] = useState<Categorie>('famille');
   const [retour, setRetour] = useState<Retour>(null);
   const [envoi, setEnvoi] = useState(false);
   const dejaMembre = lireJeton() !== null;
@@ -32,7 +30,7 @@ export default function Accueil() {
     e.preventDefault();
     setEnvoi(true);
     try {
-      const { jeton } = await api.creerFamille({ ...champs, categorie, dateEvenement: champs.dateEvenement || undefined });
+      const { jeton } = await api.creerFamille({ ...champs, dateEvenement: champs.dateEvenement || undefined });
       enregistrerJeton(jeton);
       navigate('/espace');
     } catch (erreur) {
@@ -67,23 +65,6 @@ export default function Accueil() {
 
       <form className="carte mx-auto flex w-full max-w-xl flex-col gap-3 text-slate-800" onSubmit={creer} aria-labelledby="titre-creer">
         <h2 id="titre-creer" className="m-0 text-2xl text-[var(--houx)]">Créer un groupe</h2>
-        <fieldset className="m-0 border-0 p-0">
-          <legend className="mb-2 font-bold">Pour qui ?</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.valeur}
-                type="button"
-                aria-pressed={categorie === c.valeur}
-                onClick={() => setCategorie(c.valeur)}
-                className={`rounded-xl border-2 border-[var(--sapin)] p-2 text-sm font-bold ${categorie === c.valeur ? 'bg-[var(--sapin)] text-white' : 'bg-white'}`}
-              >
-                <span aria-hidden="true">{c.emoji} </span>
-                {c.libelle}
-              </button>
-            ))}
-          </div>
-        </fieldset>
         <label className="flex flex-col gap-1 font-bold">
           Nom du groupe
           <input required maxLength={80} className="champ font-normal" placeholder="Famille Dupont, Les collègues du 3e…" value={champs.nom} onChange={maj('nom')} />

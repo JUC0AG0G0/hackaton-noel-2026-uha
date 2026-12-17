@@ -198,7 +198,7 @@ describe('Super Secret Santa (service)', () => {
   it('laisse chacun rejoindre la famille par le lien commun avec son prénom', async () => {
     const { admin, jAdmin } = await familleDeTrois();
     const { codeInvitation } = await service.etat(admin);
-    expect(await service.infosInvitation(codeInvitation)).toEqual({ nom: 'Famille', categorie: 'famille', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true });
+    expect(await service.infosInvitation(codeInvitation)).toEqual({ nom: 'Famille', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true });
     const { jeton } = await service.rejoindre(codeInvitation, ' Dan ');
     expect((await connecter(jeton)).prenom).toBe('Dan');
     await expect(service.rejoindre(codeInvitation, 'CLÉA')).rejects.toThrow('déjà');
@@ -230,15 +230,15 @@ describe('Super Secret Santa (service)', () => {
     await expect(service.nouveauLien(admin, randomUUID())).rejects.toThrow(NotFoundException);
   });
 
-  it('crée un groupe sans date, d’un autre type', async () => {
-    const { jeton } = await service.creer({ nom: 'Les collègues', categorie: 'travail', evenement: 'Pot', prenom: 'Zoé' });
+  it('crée un groupe sans date', async () => {
+    const { jeton } = await service.creer({ nom: 'Les collègues', evenement: 'Pot', prenom: 'Zoé' });
     const vue = await service.moi(await connecter(jeton));
-    expect(vue.famille).toMatchObject({ categorie: 'travail', dateEvenement: null });
+    expect(vue.famille).toMatchObject({ nom: 'Les collègues', dateEvenement: null });
   });
 
   it('supprime les familles dont l’événement est passé', async () => {
     await familleDeTrois();
-    await service.creer({ nom: 'Collègues', categorie: 'travail', evenement: 'Pot de fin d’année', prenom: 'Zoé' });
+    await service.creer({ nom: 'Collègues', evenement: 'Pot de fin d’année', prenom: 'Zoé' });
     expect(await service.purger(new Date('2999-12-24T10:00:00Z'))).toBe(1);
     expect(base.membres.size).toBe(3);
     expect(await service.purger(new Date('2999-12-25T10:00:00Z'))).toBe(1);

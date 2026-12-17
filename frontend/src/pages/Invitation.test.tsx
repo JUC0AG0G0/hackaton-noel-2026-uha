@@ -10,7 +10,7 @@ vi.mock('../api', async (original) => {
   return { ...reel, api: { infosInvitation: vi.fn(), rejoindre: vi.fn() } };
 });
 const m = vi.mocked(api);
-const infos = { nom: 'Famille Test', categorie: 'famille' as const, evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true };
+const infos = { nom: 'Famille Test', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true };
 
 function afficher() {
   const memoire = createMemoryRouter(

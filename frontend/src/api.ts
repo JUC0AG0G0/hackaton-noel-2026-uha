@@ -18,7 +18,6 @@ export type Moi = {
   famille: {
     id: string;
     nom: string;
-    categorie: 'famille' | 'amis' | 'travail' | 'ecole' | 'association' | 'autre';
     evenement: string;
     dateEvenement: string | null;
     statut: 'inscriptions' | 'tiree';
@@ -77,10 +76,10 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeto
 }
 
 export const api = {
-  creerFamille: (corps: { nom: string; categorie: Moi['famille']['categorie']; evenement: string; dateEvenement?: string; prenom: string }) =>
+  creerFamille: (corps: { nom: string; evenement: string; dateEvenement?: string; prenom: string }) =>
     appeler<{ jeton: string; familleId: string }>('POST', '/familles', corps),
   infosInvitation: (code: string) =>
-    appeler<Pick<Moi['famille'], 'nom' | 'categorie' | 'evenement' | 'dateEvenement'> & { ouverte: boolean }>('GET', `/invitations/${encodeURIComponent(code)}`, undefined, null),
+    appeler<Pick<Moi['famille'], 'nom' | 'evenement' | 'dateEvenement'> & { ouverte: boolean }>('GET', `/invitations/${encodeURIComponent(code)}`, undefined, null),
   rejoindre: (code: string, prenom: string) =>
     appeler<{ jeton: string }>('POST', `/invitations/${encodeURIComponent(code)}`, { prenom }, null),
   changerLienFamille: () => appeler<{ codeInvitation: string }>('POST', '/famille/invitation'),
@@ -98,7 +97,6 @@ export const api = {
 export type FamilleAdmin = {
   id: string;
   nom: string;
-  categorie: Moi['famille']['categorie'];
   evenement: string;
   dateEvenement: string | null;
   statut: 'inscriptions' | 'tiree';

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiAdmin, ErreurApi, joursAvant, lienInvitation, type FamilleAdmin } from '../api';
 import Message, { texteErreur, type Retour } from '../espace/Message';
-import { emojiDe, texteDate } from '../categories';
+import { texteDate } from '../dates';
 import { aujourdhuiLocal } from './Accueil';
 
 const CLE = 'super-secret-santa:admin';
@@ -47,10 +47,7 @@ function CarteFamille({
     <li className="carte flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="m-0 text-xl text-[var(--houx)]">
-            <span aria-hidden="true">{emojiDe(famille.categorie)} </span>
-            {famille.nom}
-          </h2>
+          <h2 className="m-0 text-xl text-[var(--houx)]">{famille.nom}</h2>
           <p className="m-0 text-sm">
             {famille.evenement}
             {texteDate(famille.dateEvenement)}

@@ -38,7 +38,7 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | 8 formes d'énigmes | devinette, QCM, anagramme, cadenas, message codé (César), morse, rébus emoji, mot mystère (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
 | Anti-triche | solution gardée en empreinte SHA-256 salée, vérifiée côté serveur ; le destinataire n'est renvoyé qu'après résolution ; le nom du père Noël n'est jamais renvoyé |
 | Destruction automatique | `PurgeService` : chaque heure, suppression des groupes dont la fête est passée ; la date est facultative, un groupe sans date est supprimé 60 jours après sa création |
-| Pas seulement en famille | type de groupe à la création : famille, amis, travail, école, association, autre |
+| Pas seulement en famille | vocabulaire général (« groupe ») : famille, amis, collègues ou classe |
 | Charte de Noël, responsive | `frontend/src/noel.css`, neige, Tailwind |
 | Easter egg | code secret ↑ ↑ ↓ ↓ ← → ← → B A : « papillote surprise » |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |

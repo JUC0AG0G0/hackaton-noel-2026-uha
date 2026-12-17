@@ -18,7 +18,6 @@ export type FamilleAdmin = {
   id: string;
   nom: string;
   evenement: string;
-  categorie: Famille['categorie'];
   dateEvenement: string | null;
   statut: Famille['statut'];
   creeLe: Date;
@@ -51,7 +50,6 @@ export class AdminService {
     return familles.map((f) => ({
       id: f.id,
       nom: f.nom,
-      categorie: f.categorie,
       evenement: f.evenement,
       dateEvenement: f.dateEvenement,
       statut: f.statut,
@@ -78,7 +76,6 @@ export class AdminService {
 
     const famille = await this.familles.save({
       nom: source.nom,
-      categorie: source.categorie,
       evenement: source.evenement,
       dateEvenement: dateEvenement ?? null,
       statut: 'inscriptions',

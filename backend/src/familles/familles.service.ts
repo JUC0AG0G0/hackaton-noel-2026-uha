@@ -24,12 +24,14 @@ import {
 import { analyser, tirer, type Alea } from '../tirage/tirage';
 import { AjouterMembreDto, CreerFamilleDto, EnigmeDto, PreferencesDto } from './familles.dto';
 import { Famille } from './famille.entity';
-import { JOURS_SANS_DATE } from './categories';
 import { INTERETS } from './interets';
 import { hacherJeton, jetonDepuisEntete, nouveauJeton } from './jetons';
 import { Membre } from './membre.entity';
 
 const normaliserPrenom = (prenom: string) => normaliser(prenom);
+
+/** Sans date de fête, le groupe est supprimé ce nombre de jours après sa création. */
+export const JOURS_SANS_DATE = 60;
 
 /** Nombre minimal de membres pour un tirage qui garde le secret. */
 export const MEMBRES_MIN = 3;
@@ -48,7 +50,7 @@ export type VueMoi = {
     refus: string[];
     enigme: (EnigmePublique & { indice: string | null }) | null;
   };
-  famille: Pick<Famille, 'id' | 'nom' | 'categorie' | 'evenement' | 'dateEvenement' | 'statut'>;
+  famille: Pick<Famille, 'id' | 'nom' | 'evenement' | 'dateEvenement' | 'statut'>;
   autres: { id: string; prenom: string }[];
   interetsPossibles: readonly string[];
   /** L'énigme de son père Noël (après le tirage), sans le nom de ce dernier. */
@@ -57,7 +59,7 @@ export type VueMoi = {
   destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
 };
 
-export type InfosInvitation = Pick<Famille, 'nom' | 'categorie' | 'evenement' | 'dateEvenement'> & { ouverte: boolean };
+export type InfosInvitation = Pick<Famille, 'nom' | 'evenement' | 'dateEvenement'> & { ouverte: boolean };
 
 export type EtatFamille = {
   /** Code du lien commun à partager à toute la famille. */
@@ -81,7 +83,6 @@ export class FamillesService {
     if (dto.dateEvenement && dto.dateEvenement < aujourdhui()) throw new BadRequestException('La date de la fête est déjà passée');
     const famille = await this.familles.save({
       nom: dto.nom.trim(),
-      categorie: dto.categorie ?? 'famille',
       evenement: dto.evenement.trim(),
       dateEvenement: dto.dateEvenement ?? null,
       codeInvitation: nouveauJeton(),
@@ -124,8 +125,8 @@ export class FamillesService {
   /** Ce que voit une personne qui ouvre le lien commun, avant de donner son prénom. */
   async infosInvitation(code: string): Promise<InfosInvitation> {
     const famille = await this.familleParCode(code);
-    const { nom, categorie, evenement, dateEvenement } = famille;
-    return { nom, categorie, evenement, dateEvenement, ouverte: famille.statut === 'inscriptions' };
+    const { nom, evenement, dateEvenement } = famille;
+    return { nom, evenement, dateEvenement, ouverte: famille.statut === 'inscriptions' };
   }
 
   /** Inscription par le lien commun : la personne donne son prénom et reçoit son lien personnel. */
@@ -159,7 +160,7 @@ export class FamillesService {
     const tous = await this.membresDe(membre.famille.id);
     const pereNoel = tous.find((m) => m.destinataireId === membre.id);
     const destinataire = tous.find((m) => m.id === membre.destinataireId);
-    const { id, nom, categorie, evenement, dateEvenement, statut } = membre.famille;
+    const { id, nom, evenement, dateEvenement, statut } = membre.famille;
     return {
       membre: {
         id: membre.id,
@@ -169,7 +170,7 @@ export class FamillesService {
         refus: membre.refus,
         enigme: membre.enigme ? { ...versPublique(membre.enigme), indice: membre.enigme.indice } : null,
       },
-      famille: { id, nom, categorie, evenement, dateEvenement, statut },
+      famille: { id, nom, evenement, dateEvenement, statut },
       autres: tous.filter((m) => m.id !== membre.id).map((m) => ({ id: m.id, prenom: m.prenom })),
       interetsPossibles: INTERETS,
       enigmeAResoudre: pereNoel?.enigme

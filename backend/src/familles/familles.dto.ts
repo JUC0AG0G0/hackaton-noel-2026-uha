@@ -14,7 +14,6 @@ import {
   Min,
 } from 'class-validator';
 import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
-import { CATEGORIES, type Categorie } from './categories';
 import { INTERETS } from './interets';
 
 export class CreerFamilleDto {
@@ -32,11 +31,6 @@ export class CreerFamilleDto {
   @IsOptional()
   @IsDateString({ strict: true })
   dateEvenement?: string;
-
-  @ApiPropertyOptional({ enum: CATEGORIES, default: 'famille' })
-  @IsOptional()
-  @IsIn(CATEGORIES)
-  categorie?: Categorie;
 
   @ApiProperty({ example: 'Jules', description: "Prénom de l'administrateur, qui participe aussi" })
   @IsString()

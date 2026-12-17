@@ -13,7 +13,6 @@ const m = vi.mocked(apiAdmin);
 const famille = (modif: Partial<FamilleAdmin> = {}): FamilleAdmin => ({
   id: 'f1',
   nom: 'Famille Test',
-  categorie: 'famille',
   evenement: 'Réveillon',
   dateEvenement: '2999-12-24',
   statut: 'inscriptions',
@@ -54,7 +53,7 @@ describe('<Admin />', () => {
   });
 
   it('se connecte, affiche les familles et les statistiques, puis se déconnecte', async () => {
-    m.familles.mockResolvedValue([famille(), famille({ id: 'f2', nom: 'Les Cousins', statut: 'tiree', dateEvenement: '2000-01-01' }), famille({ id: 'f3', nom: 'Bureau', categorie: 'travail', dateEvenement: null })]);
+    m.familles.mockResolvedValue([famille(), famille({ id: 'f2', nom: 'Les Cousins', statut: 'tiree', dateEvenement: '2000-01-01' }), famille({ id: 'f3', nom: 'Bureau', dateEvenement: null })]);
     afficher();
     seConnecter();
     expect(await screen.findByRole('heading', { name: 'Famille Test' })).toBeTruthy();

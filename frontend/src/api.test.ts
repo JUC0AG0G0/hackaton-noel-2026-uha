@@ -29,7 +29,7 @@ describe('client API', () => {
 
   it('appelle chaque route au bon endroit', async () => {
     const fetchMock = repondre(204);
-    await api.creerFamille({ nom: 'n', categorie: 'amis', evenement: 'e', dateEvenement: '2026-12-24', prenom: 'p' });
+    await api.creerFamille({ nom: 'n', evenement: 'e', dateEvenement: '2026-12-24', prenom: 'p' });
     await api.moi();
     await api.majPreferences({ refus: [], interets: [] });
     await api.majEnigme({ type: 'devinette', scenario: 's', question: 'q', solution: 'r' });

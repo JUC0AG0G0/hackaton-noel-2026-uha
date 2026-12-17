@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { emojiDe, texteDate } from '../categories';
+import { texteDate } from '../dates';
 import Message, { texteErreur, type Retour } from '../espace/Message';
 import { enregistrerJeton } from '../session';
 
@@ -40,7 +40,7 @@ export default function Invitation() {
         <h1 className="m-0 text-center text-3xl text-[var(--houx)]">Tu es invité !</h1>
         {infos && (
           <p className="m-0 text-center">
-            {emojiDe(infos.categorie)} <strong>{infos.nom}</strong> organise son Super Secret Santa pour « {infos.evenement} »
+            <strong>{infos.nom}</strong> organise son Super Secret Santa pour « {infos.evenement} »
             {texteDate(infos.dateEvenement)}.
           </p>
         )}

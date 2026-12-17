@@ -44,24 +44,22 @@ describe('<Accueil />', () => {
     expect(lireJeton()).toBe('jt');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
       nom: 'Famille Test',
-      categorie: 'famille',
       evenement: 'Réveillon de Noël',
       dateEvenement: '2999-12-24',
       prenom: 'Jules',
     });
   });
 
-  it('crée un groupe de collègues sans date', async () => {
+  it('crée un groupe sans date', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 201, json: () => Promise.resolve({ jeton: 'jt', familleId: 'f' }) });
     vi.stubGlobal('fetch', fetchMock);
     const memoire = afficher();
-    fireEvent.click(screen.getByRole('button', { name: /Travail/ }));
     fireEvent.change(screen.getByLabelText('Nom du groupe'), { target: { value: 'Les collègues' } });
     fireEvent.change(screen.getByLabelText(/Ton prénom/), { target: { value: 'Zoé' } });
     fireEvent.click(screen.getByRole('button', { name: /Créer le groupe/ }));
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/espace'));
     const corps = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(corps).toMatchObject({ categorie: 'travail', nom: 'Les collègues' });
+    expect(corps).toMatchObject({ nom: 'Les collègues' });
     expect(corps.dateEvenement).toBeUndefined();
   });
 
