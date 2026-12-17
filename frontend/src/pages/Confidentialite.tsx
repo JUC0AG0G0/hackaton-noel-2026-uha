@@ -81,8 +81,9 @@ export default function Confidentialite() {
       <Section titre="Ce qui reste dans ton navigateur">
         <ul className="m-0 flex flex-col gap-2 pl-5">
           <li>
-            Ton lien personnel, dans le stockage local (<code>localStorage</code>), pour te reconnaître à ta prochaine visite. Le
-            bouton « Quitter mon espace » l’efface.
+            Tes liens personnels (un par groupe rejoint), avec le nom du groupe et ton prénom, dans le stockage local
+            (<code>localStorage</code>), pour te reconnaître à ta prochaine visite et passer d’un groupe à l’autre. Le bouton
+            « Quitter mon espace » efface celui du groupe ouvert.
           </li>
           <li>Le jeton de l’équipe d’administration, le temps de la session, pour elle seule.</li>
           <li>Aucun cookie : ces stockages sont strictement nécessaires au service et ne demandent pas de consentement.</li>

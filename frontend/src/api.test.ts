@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ErreurApi, joursAvant, lienInvitation } from './api';
-import { enregistrerJeton, lireJeton, oublierJeton } from './session';
+import { choisirEspace, enregistrerJeton, listerEspaces, lireJeton, nommerEspace, oublierJeton } from './session';
 
 function repondre(status: number, corps?: unknown) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -113,6 +113,31 @@ describe('session', () => {
     expect(lireJeton()).toBe('j');
     oublierJeton();
     expect(lireJeton()).toBeNull();
+  });
+
+  it('retient plusieurs groupes et passe de l’un à l’autre', () => {
+    localStorage.clear();
+    // Ancien format : un seul jeton, sans liste
+    localStorage.setItem('super-secret-santa:jeton', 'ancien');
+    expect(listerEspaces()).toEqual([{ jeton: 'ancien' }]);
+    enregistrerJeton('a');
+    enregistrerJeton('b');
+    enregistrerJeton('a');
+    expect(listerEspaces().map((e) => e.jeton)).toEqual(['ancien', 'a', 'b']);
+    expect(lireJeton()).toBe('a');
+    nommerEspace('a', 'Les lutins', 'Jules');
+    nommerEspace('a', 'Les lutins', 'Jules');
+    nommerEspace('inconnu', 'X', 'Y');
+    expect(listerEspaces()[1]).toEqual({ jeton: 'a', groupe: 'Les lutins', prenom: 'Jules' });
+    choisirEspace('b');
+    expect(lireJeton()).toBe('b');
+    oublierJeton();
+    expect(lireJeton()).toBe('ancien');
+    expect(listerEspaces().map((e) => e.jeton)).toEqual(['ancien', 'a']);
+    localStorage.setItem('super-secret-santa:espaces', '{"pas":"une liste"}');
+    expect(listerEspaces()).toEqual([{ jeton: 'ancien' }]);
+    localStorage.setItem('super-secret-santa:espaces', 'illisible');
+    expect(listerEspaces()).toEqual([{ jeton: 'ancien' }]);
   });
 
   it('survit à un stockage indisponible', () => {

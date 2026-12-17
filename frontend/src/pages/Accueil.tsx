@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import Message, { texteErreur, type Retour } from '../espace/Message';
-import { enregistrerJeton, lireJeton } from '../session';
+import { libelleEspace } from '../components/MesEspaces';
+import { choisirEspace, enregistrerJeton, listerEspaces } from '../session';
 
 const ETAPES = [
   ['🎄', 'Crée ton groupe', 'Famille, amis, collègues ou classe : partage un seul lien, chacun s’inscrit avec son prénom.'],
@@ -23,7 +24,7 @@ export default function Accueil() {
   const [champs, setChamps] = useState({ nom: '', evenement: 'Réveillon de Noël', prenom: '' });
   const [retour, setRetour] = useState<Retour>(null);
   const [envoi, setEnvoi] = useState(false);
-  const dejaMembre = lireJeton() !== null;
+  const espaces = listerEspaces();
   const maj = (cle: keyof typeof champs) => (e: { target: { value: string } }) => setChamps((c) => ({ ...c, [cle]: e.target.value }));
 
   const creer = async (e: FormEvent) => {
@@ -53,8 +54,25 @@ export default function Accueil() {
           Le Secret Santa des familles, amis et collègues… fans d’escape game. Ton père Noël ne saura à qui il offre qu’une
           fois <strong>son énigme résolue par toi</strong>.
         </p>
-        {dejaMembre && (
-          <Link to="/espace" className="bouton bouton-or no-underline">Retourner dans mon espace</Link>
+        {espaces.length > 0 && (
+          <nav aria-label="Mes groupes" className="flex flex-col items-center gap-2">
+            <p className="m-0 font-bold">{espaces.length > 1 ? 'Retourner dans un de mes groupes :' : 'Retourner dans mon groupe :'}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {espaces.map((e) => (
+                <button
+                  key={e.jeton}
+                  type="button"
+                  className="bouton bouton-or"
+                  onClick={() => {
+                    choisirEspace(e.jeton);
+                    navigate('/espace');
+                  }}
+                >
+                  🧝 {libelleEspace(e)}
+                </button>
+              ))}
+            </div>
+          </nav>
         )}
       </header>
 

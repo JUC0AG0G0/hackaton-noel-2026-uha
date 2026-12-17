@@ -11,7 +11,8 @@ import Prevenir from '../espace/Prevenir';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
 import { changements, INTERVALLE_SUIVI_MS, notifierNavigateur } from '../notifications';
-import { lireJeton, oublierJeton } from '../session';
+import MesEspaces from '../components/MesEspaces';
+import { choisirEspace, listerEspaces, lireJeton, nommerEspace, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
 
@@ -33,6 +34,7 @@ export default function Espace() {
 
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [cadeaux, setCadeaux] = useState<VueCadeaux | null>(null);
+  const [espaces, setEspaces] = useState(listerEspaces);
   const precedent = useRef<Moi | null>(null);
   const prochainId = useRef(0);
 
@@ -45,6 +47,11 @@ export default function Espace() {
         // Compare avec la version précédente : notifie et met la page à jour toute seule
         const messages = precedent.current ? changements(precedent.current, moi) : [];
         precedent.current = moi;
+        const jeton = lireJeton();
+        if (jeton) {
+          nommerEspace(jeton, moi.famille.nom, moi.membre.prenom);
+          setEspaces(listerEspaces());
+        }
         if (messages.length) {
           setToasts((t) => [...t, ...messages.map((texte) => ({ id: prochainId.current++, texte }))]);
           notifierNavigateur(messages);
@@ -56,6 +63,7 @@ export default function Espace() {
         if (erreur instanceof ErreurApi && erreur.statut === 401) {
           oublierJeton();
           setChargement({ etat: 'absent', message: 'Ce lien n’est plus valide : le groupe a peut-être été supprimé après la fête.' });
+          setEspaces(listerEspaces());
         } else {
           setChargement({ etat: 'erreur', message: erreur instanceof Error ? erreur.message : 'Erreur inconnue' });
         }
@@ -70,10 +78,22 @@ export default function Espace() {
     return () => clearInterval(minuteur);
   }, [recharger]);
 
+  /** Passe à un autre groupe mémorisé sur cet appareil. */
+  const changerEspace = (jeton: string) => {
+    choisirEspace(jeton);
+    precedent.current = null;
+    setCadeaux(null);
+    setChargement({ etat: 'chargement' });
+    recharger();
+  };
+
   const quitter = () => {
     oublierJeton();
     precedent.current = null;
-    setChargement({ etat: 'absent', message: 'Tu as quitté ton espace. Ton lien personnel permet d’y revenir.' });
+    setEspaces(listerEspaces());
+    const suivant = lireJeton();
+    if (suivant) changerEspace(suivant);
+    else setChargement({ etat: 'absent', message: 'Tu as quitté ton espace. Ton lien personnel permet d’y revenir.' });
   };
 
   if (chargement.etat !== 'ok') {
@@ -97,7 +117,11 @@ export default function Espace() {
       <header className="flex flex-col gap-2 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="font-bold text-[var(--or)]">🧝 Lutin Codé</Link>
-          <button type="button" className="bouton bouton-discret" onClick={quitter}>Quitter mon espace</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <MesEspaces espaces={espaces} actif={lireJeton()} onChoisir={changerEspace} />
+            <Link to="/" className="bouton bouton-or px-3 py-1 text-sm no-underline">+ Autre groupe</Link>
+            <button type="button" className="bouton bouton-discret" onClick={quitter}>Quitter mon espace</button>
+          </div>
         </div>
         <h1 className="titre-pull m-0 text-3xl md:text-5xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">

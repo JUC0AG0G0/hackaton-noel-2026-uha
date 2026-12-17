@@ -126,6 +126,28 @@ describe('<Espace />', () => {
     expect(screen.getByText(/cadeaux ouverts le 25 décembre/)).toBeTruthy();
   });
 
+  it('passe d’un groupe à l’autre, puis en oublie un', async () => {
+    enregistrerJeton('j1');
+    enregistrerJeton('j2');
+    m.moi.mockImplementation(async () =>
+      lireJeton() === 'j1'
+        ? unMoi({ membre: { ...unMoi().membre, prenom: 'Jules', estAdmin: false }, famille: { ...unMoi().famille, nom: 'Famille' } })
+        : unMoi({ membre: { ...unMoi().membre, prenom: 'Zoé', estAdmin: false }, famille: { ...unMoi().famille, nom: 'Bureau' } }),
+    );
+    afficher();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Zoé !' })).toBeTruthy();
+    const selecteur = screen.getByLabelText(/Mes groupes/) as HTMLSelectElement;
+    expect([...selecteur.options].map((o) => o.text)).toEqual(['Groupe pas encore ouvert', 'Bureau · Zoé']);
+    fireEvent.change(selecteur, { target: { value: 'j1' } });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Jules !' })).toBeTruthy();
+    expect(lireJeton()).toBe('j1');
+    // Quitter ce groupe ramène au suivant
+    fireEvent.click(screen.getByRole('button', { name: 'Quitter mon espace' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bonjour Zoé !' })).toBeTruthy();
+    expect(screen.queryByLabelText(/Mes groupes/)).toBeNull();
+    m.moi.mockReset();
+  });
+
   it('accorde « jour » au singulier', async () => {
     enregistrerJeton('j');
     const demain = new Date(Date.now() + 86_400_000);

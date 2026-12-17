@@ -42,6 +42,8 @@ docker compose down -v          # arrêter et effacer la base
 5. Chacun résout l'énigme de son père Noël (indice après 3 essais). Le père Noël découvre alors son destinataire et ses envies.
 6. Une semaine après l'ouverture des cadeaux, le groupe est supprimé automatiquement.
 
+Sur un même appareil, on peut faire partie de **plusieurs groupes** : l'accueil liste « Mes groupes », et l'en-tête de l'espace permet de passer de l'un à l'autre (« + Autre groupe » pour en créer ou en rejoindre un nouveau).
+
 L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, tirage, énigme résolue. Chaque changement s'affiche en notification dans la page et, si le membre l'a autorisé, en notification du navigateur.
 
 ### Compte à rebours et cadeaux dématérialisés

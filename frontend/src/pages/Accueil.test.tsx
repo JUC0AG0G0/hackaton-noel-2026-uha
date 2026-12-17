@@ -37,7 +37,7 @@ describe('<Accueil />', () => {
     vi.stubGlobal('fetch', fetchMock);
     const memoire = afficher();
     expect(screen.getByRole('heading', { level: 1, name: 'Lutin Codé' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Retourner dans mon espace' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Mes groupes' })).toBeNull();
     remplir();
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/espace'));
     expect(lireJeton()).toBe('jt');
@@ -72,8 +72,9 @@ describe('<Accueil />', () => {
     const memoire = afficher('/rejoindre/invit');
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/espace'));
     cleanup();
-    afficher('/');
-    expect(screen.getByRole('link', { name: 'Retourner dans mon espace' }).getAttribute('href')).toBe('/espace');
+    const memoire2 = afficher('/');
+    fireEvent.click(screen.getByRole('button', { name: /Groupe pas encore ouvert/ }));
+    await waitFor(() => expect(memoire2.state.location.pathname).toBe('/espace'));
   });
 
   it('renvoie une page inconnue vers l’accueil et calcule la date du jour locale', async () => {
