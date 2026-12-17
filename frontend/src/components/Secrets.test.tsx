@@ -4,13 +4,19 @@ import { signalerSecret } from '../secrets';
 import Secrets, { DUREE_SURPRISE_MS, messageConsole, NIVEAU_MAX, TITRE_ABSENT } from './Secrets';
 
 const arreter = vi.fn();
-let finJingle: (() => void) | undefined;
-vi.mock('../jeux/jingle', () => ({
-  jouerJingle: (_c: unknown, onFin?: () => void) => {
-    finJingle = onFin;
-    return { arreter: () => (arreter(), onFin?.()), analyseur: {} };
-  },
-}));
+let finMorceau: (() => void) | undefined;
+let lecture: () => Promise<void> = () => Promise.resolve();
+class FauxAudio {
+  volume = 0;
+  currentTime = 12;
+  constructor(public src: string) {}
+  play = () => lecture();
+  pause = arreter;
+  addEventListener = (_: string, f: () => void) => {
+    finMorceau = f;
+  };
+}
+vi.stubGlobal('Audio', FauxAudio);
 vi.mock('../jeux/TourDeCadeaux', () => ({ default: ({ onFermer }: { onFermer: () => void }) => <button onClick={onFermer}>Tour 3D</button> }));
 
 function taperMot(mot: string, cible: Window | Element = window) {
@@ -65,7 +71,7 @@ describe('<Secrets />', () => {
     expect(screen.queryByRole('button', { name: 'Tour 3D' })).toBeNull();
   });
 
-  it('lance le galop des lutins et le mode fête avec « musique », puis coupe le son', () => {
+  it('lance le mode fête avec « musique », puis coupe le son', () => {
     render(<Secrets />);
     taperMot('musique');
     expect(screen.getByTestId('fete')).toBeTruthy();
@@ -75,9 +81,21 @@ describe('<Secrets />', () => {
     expect(arreter).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('fete')).toBeNull();
     expect(document.body.classList.contains('mode-fete')).toBe(false);
+    // Le morceau se termine tout seul
     taperMot('musique');
-    act(() => finJingle?.());
+    act(() => finMorceau?.());
     expect(screen.queryByTestId('fete')).toBeNull();
+  });
+
+  it('sort du mode fête si le fichier ne se lit pas', async () => {
+    lecture = () => Promise.reject(new Error('introuvable'));
+    render(<Secrets />);
+    taperMot('musique');
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId('fete')).toBeNull();
+    lecture = () => Promise.resolve();
   });
 
   it('ignore ce qu’on tape dans un champ', () => {

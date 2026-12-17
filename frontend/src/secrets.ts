@@ -12,7 +12,7 @@ export const SECRETS = {
   lutin: 'Le lutin danseur',
   ampoules: 'L’ampoule capricieuse',
   onglet: 'Les lutins qui s’ennuient',
-  musique: 'Le galop des lutins',
+  musique: 'Le mode fête',
   livraison: 'La livraison express',
   tour: 'La tour de cadeaux',
 } as const;

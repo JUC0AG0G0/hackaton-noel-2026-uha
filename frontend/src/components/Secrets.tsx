@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { EVENEMENT_SECRET, retenirSecret, SECRETS, secretsTrouves, taper, type Secret } from '../secrets';
-import { jouerJingle, type Jingle } from '../jeux/jingle';
 import LivraisonExpress from '../jeux/LivraisonExpress';
 import Neige from './Neige';
 
@@ -14,6 +13,12 @@ export const CLICS_AMPOULES = 5;
 export const TITRE_ABSENT = '🎅 Reviens, les lutins s’ennuient !';
 /** Chaque fois qu'on retape « neige », « cadeau » ou « disco », ça empire (jusqu'à ce niveau). */
 export const NIVEAU_MAX = 5;
+
+/** Fichier joué par le mot « musique » (à déposer dans frontend/public/musiques/). */
+export const FICHIER_MUSIQUE = '/musiques/fete.mp3';
+
+/** Ce qu'on garde de la musique en cours : de quoi l'arrêter. */
+type Musique = { arreter: () => void };
 
 type Permanent = 'tempete' | 'cadeaux' | 'disco';
 type Passager = 'traineau' | 'lutin' | 'ampoules';
@@ -29,9 +34,9 @@ export default function Secrets() {
   const [passagers, setPassagers] = useState<Passager[]>([]);
   const [annonce, setAnnonce] = useState<string | null>(null);
   const [jeu, setJeu] = useState<'livraison' | 'tour' | null>(null);
-  const [musique, setMusique] = useState<Jingle | null>(null);
+  const [musique, setMusique] = useState<Musique | null>(null);
   const clics = useRef<number[]>([]);
-  const musiqueRef = useRef<Jingle | null>(null);
+  const musiqueRef = useRef<Musique | null>(null);
 
   useEffect(() => {
     const minuteurs: ReturnType<typeof setTimeout>[] = [];
@@ -47,11 +52,19 @@ export default function Secrets() {
         setNiveaux((n) => ({ ...n, [cle]: Math.min(NIVEAU_MAX, n[cle] + 1) }));
       } else if (secret === 'musique') {
         if (!musiqueRef.current) {
-          musiqueRef.current = jouerJingle(undefined, () => {
+          const audio = new Audio(FICHIER_MUSIQUE);
+          audio.volume = 1;
+          const arreter = () => {
+            audio.pause();
+            audio.currentTime = 0;
             musiqueRef.current = null;
             setMusique(null);
-          });
+          };
+          audio.addEventListener('ended', arreter, { once: true });
+          musiqueRef.current = { arreter };
           setMusique(musiqueRef.current);
+          // Fichier absent ou lecture refusée : on sort du mode fête
+          audio.play().catch(arreter);
         }
       } else {
         const passager = secret as Passager;
@@ -161,7 +174,7 @@ export default function Secrets() {
               <span key={i} style={{ animationDelay: `${-(i * 0.13) % 0.9}s`, animationDuration: `${0.35 + (i % 5) * 0.08}s` }} />
             ))}
           </div>
-          <p className="fete-titre">🎶 Le galop des lutins 🎶</p>
+          <p className="fete-titre">🎶 Mode fête 🎶</p>
         </div>
       )}
       {musique && (
