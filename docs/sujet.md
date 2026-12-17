@@ -35,9 +35,11 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Refus, intérêts, énigme | `PUT /api/moi/preferences`, `PUT /api/moi/enigme` ; front `frontend/src/espace/` |
 | Un père Noël par personne, refus respectés | `backend/src/tirage/tirage.ts` (retour arrière, hasard cryptographique) |
 | Cousin que personne ne veut gâter | `analyser()` + alertes du panneau admin avant le tirage |
-| 4 formes d'énigmes | devinette, QCM, anagramme, cadenas (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
+| 8 formes d'énigmes | devinette, QCM, anagramme, cadenas, message codé (César), morse, rébus emoji, mot mystère (`backend/src/enigmes/`, modèles originaux dans `frontend/src/modeles-enigmes.ts`) |
 | Anti-triche | solution gardée en empreinte SHA-256 salée, vérifiée côté serveur ; le destinataire n'est renvoyé qu'après résolution ; le nom du père Noël n'est jamais renvoyé |
 | Destruction automatique | `PurgeService` : chaque heure, suppression des familles dont la date est passée |
 | Charte de Noël, responsive | `frontend/src/noel.css`, neige, Tailwind |
 | Easter egg | code secret ↑ ↑ ↓ ↓ ← → ← → B A : « papillote surprise » |
+| Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
+| Notifications | `frontend/src/notifications.ts` : notifications dans la page et du navigateur, espace mis à jour automatiquement |
 | Déploiement | `docker-compose.prod.yml` + job `deploy` de la CI sur le runner self-hosted |

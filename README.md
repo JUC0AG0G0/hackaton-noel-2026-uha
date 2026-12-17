@@ -42,6 +42,16 @@ docker compose down -v          # arrêter et effacer la base
 5. Chacun résout l'énigme de son père Noël (indice après 3 essais). Le père Noël découvre alors son destinataire et ses envies.
 6. Le lendemain de l'événement, la famille est supprimée automatiquement.
 
+L'espace se met à jour tout seul (toutes les 8 secondes) : nouveaux membres, tirage, énigme résolue. Chaque changement s'affiche en notification dans la page et, si le membre l'a autorisé, en notification du navigateur.
+
+### Formes d'énigmes
+
+Devinette, QCM, anagramme, cadenas, message codé (César, avec roue de décodage), morse (avec carnet de traduction), rébus emoji et mot mystère. Le texte à décoder est calculé par le serveur ; la solution n'en sort jamais.
+
+### Espace d'administration (`/admin`)
+
+Réservé à l'organisation : liste de toutes les familles avec leur avancement, suppression, et **reconduction l'année suivante** (mêmes membres, intérêts et refus, nouvelle date, énigmes remises à zéro, nouveaux liens). Le jeton est la variable `ADMIN_TOKEN` du backend (`dev` en local) ; sans elle, l'administration est désactivée.
+
 ### API
 
 | Route | Rôle |
@@ -53,6 +63,8 @@ docker compose down -v          # arrêter et effacer la base
 | `POST /api/moi/reponse` | Répond à l'énigme de son père Noël |
 | `POST /api/famille/membres` · `DELETE /api/famille/membres/:id` | Inviter, retirer (admin) |
 | `GET /api/famille/etat` · `POST /api/famille/tirage` | Suivi des inscriptions et tirage (admin) |
+| `POST /api/famille/membres/:id/lien` | Nouveau lien pour un membre qui a perdu le sien (admin) |
+| `GET /api/admin/familles` · `DELETE /api/admin/familles/:id` · `POST /api/admin/familles/:id/reconduire` | Administration globale (jeton `ADMIN_TOKEN`) |
 
 Authentification : `Authorization: Bearer <jeton du lien personnel>`.
 
@@ -93,7 +105,7 @@ docker compose exec backend npm run test:ci    # couverture ≥ 80 %
 docker compose exec frontend npm run test:ci
 ```
 
-La CI (`.github/workflows/ci.yml`) lance typage, tests (≥ 80 %) et build sur chaque PR, puis déploie `main` sur le runner self-hosted (secrets à créer : `APP_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_SYNC`).
+La CI (`.github/workflows/ci.yml`) lance typage, tests (≥ 80 %) et build sur chaque PR, puis déploie `main` sur le runner self-hosted (secrets à créer : `APP_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DB_SYNC`, et `ADMIN_TOKEN` pour l'espace d'administration).
 
 ## Git : une branche par personne, une PR par idée
 

@@ -19,4 +19,6 @@
 3. Chacun écrit une énigme d'une forme différente (partir des modèles).
 4. Lancer le tirage, résoudre une énigme (indice après 3 essais), montrer la révélation côté père Noël.
 5. Montrer dans l'onglet Réseau qu'aucune solution ni aucun destinataire caché ne circule.
-6. Bonus : le code secret de la papillote surprise.
+6. Montrer la mise à jour automatique : lancer le tirage dans une fenêtre, l'autre bascule seule avec une notification.
+7. Montrer `/admin` (jeton `dev` en local) et reconduire une famille pour l'an prochain.
+8. Bonus : le code secret de la papillote surprise.
