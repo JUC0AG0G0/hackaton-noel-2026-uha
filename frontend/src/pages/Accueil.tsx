@@ -43,7 +43,6 @@ export default function Accueil() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-4 pt-10 pb-10 text-white">
       <header className="flex flex-col items-center gap-3 text-center">
-        <p className="m-0 text-6xl" aria-hidden="true">🦌🎁🔐</p>
         <h1 className="titre-pull m-0 text-5xl leading-tight md:text-7xl">Lutin Codé</h1>
         <p className="m-0 flex flex-wrap justify-center gap-3" aria-hidden="true">
           <span className="etiquette">100 % laine synthétique</span>
