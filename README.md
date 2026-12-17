@@ -132,7 +132,8 @@ Puis PR vers `main`, checks verts, merge commit. Détails dans [`AGENTS.md`](AGE
 
 ## Easter egg
 
-Sur n'importe quelle page, tape ↑ ↑ ↓ ↓ ← → ← → B A.
+- Sur n'importe quelle page, tape ↑ ↑ ↓ ↓ ← → ← → B A.
+- De temps en temps, le **Gobe-Cadeaux** (une boule de poils verte qui chaparde les cadeaux) traverse le bas de l'écran : clique dessus pour ouvrir le mini-jeu « Sauve les cadeaux ! ». Idée originale de Leila.
 
 ## À compléter
 

@@ -40,7 +40,7 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Destruction automatique | `PurgeService` : chaque heure, suppression des groupes dont la fête est passée ; la date est facultative, un groupe sans date est supprimé 60 jours après sa création |
 | Pas seulement en famille | vocabulaire général (« groupe ») : famille, amis, collègues ou classe |
 | Charte de Noël, responsive | thème « pull de Noël moche » (`frontend/src/noel.css`) : mailles de tricot, frise pixel (rennes, sapins, flocons), guirlande qui clignote, étiquettes cousues, polices auto-hébergées Bungee et Pixelify Sans |
-| Easter egg | code secret ↑ ↑ ↓ ↓ ← → ← → B A : « papillote surprise » |
+| Easter eggs | code secret ↑ ↑ ↓ ↓ ← → ← → B A (« papillote surprise ») ; le Gobe-Cadeaux qui traverse l'écran ouvre le mini-jeu « Sauve les cadeaux ! » (idée de Leila) ; des pères Noël tombent avec la neige |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
 | Notifications | e-mails SMTP et notifications web (push) avec lien personnel, annonces Slack par webhook, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
 | Déploiement | `docker-compose.prod.yml` + job `deploy` de la CI sur le runner self-hosted |

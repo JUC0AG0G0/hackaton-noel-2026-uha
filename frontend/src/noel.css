@@ -204,6 +204,34 @@
     animation: tomber linear infinite;
   }
 
+  .flocon-pere-noel {
+    opacity: 1;
+    filter: drop-shadow(0 3px 0 rgb(0 0 0 / 30%));
+  }
+
+  /* Le Gobe-Cadeaux traverse le bas de l'écran en sautillant */
+  .chapardeur {
+    position: fixed;
+    bottom: 1rem;
+    left: -120px;
+    z-index: 30;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    animation: traverser 9s linear forwards, sautiller 0.5s ease-in-out infinite alternate;
+  }
+
+  .chapardeur-retour {
+    left: auto;
+    right: -120px;
+    animation-name: traverser-retour, sautiller;
+  }
+
+  .chapardeur:focus-visible {
+    outline: 4px solid var(--or);
+  }
+
   .tempete .flocon {
     animation-duration: 3s !important;
   }
@@ -212,6 +240,24 @@
 @keyframes tomber {
   to {
     transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+@keyframes traverser {
+  to {
+    left: calc(100vw + 20px);
+  }
+}
+
+@keyframes traverser-retour {
+  to {
+    right: calc(100vw + 20px);
+  }
+}
+
+@keyframes sautiller {
+  to {
+    margin-bottom: 14px;
   }
 }
 
@@ -228,6 +274,14 @@
   }
 
   .ampoule {
+    animation: none;
+  }
+
+  /* Sans animation, il reste caché dans un coin, à moitié visible */
+  .chapardeur,
+  .chapardeur-retour {
+    left: auto;
+    right: -24px;
     animation: none;
   }
 
