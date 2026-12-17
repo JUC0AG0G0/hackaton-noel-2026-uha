@@ -120,6 +120,15 @@ describe('<Espace />', () => {
     }
   });
 
+  it('affiche un groupe sans date, sans compte à rebours', async () => {
+    enregistrerJeton('j');
+    m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false }, famille: { ...unMoi().famille, categorie: 'travail', dateEvenement: null } }));
+    afficher();
+    expect(await screen.findByText(/Famille Test/)).toBeTruthy();
+    expect(screen.queryByText(/Plus que/)).toBeNull();
+    expect(screen.getByText(/💼/)).toBeTruthy();
+  });
+
   it('accorde « jour » au singulier', async () => {
     enregistrerJeton('j');
     const demain = new Date(Date.now() + 86_400_000);

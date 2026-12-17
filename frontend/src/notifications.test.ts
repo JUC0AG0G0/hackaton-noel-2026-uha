@@ -13,7 +13,7 @@ describe('notifications', () => {
       destinataire: { verrouille: false, prenom: 'Bob', interets: [] },
     });
     expect(changements(avant, apres)).toEqual([
-      '🎉 Dan a rejoint la famille',
+      '🎉 Dan a rejoint le groupe',
       '🎲 Le tirage a eu lieu ! L’énigme de ton père Noël t’attend.',
       '🎁 Ton énigme a été résolue : tu es le père Noël de Bob !',
     ]);

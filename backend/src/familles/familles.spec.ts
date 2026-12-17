@@ -17,18 +17,19 @@ function fausseBase() {
     );
   const repoFamilles = {
     save: async (f: Partial<Famille>) => {
-      const enregistre = { ...f, id: f.id ?? randomUUID() } as Famille;
+      const enregistre = { creeLe: new Date('2026-12-01T00:00:00Z'), ...f, id: f.id ?? randomUUID() } as Famille;
       familles.set(enregistre.id, enregistre);
       return enregistre;
     },
     update: async ({ id }: { id: string }, modif: Partial<Famille>) => Object.assign(familles.get(id)!, modif),
     findOne: async ({ where }: { where: { codeInvitation: string } }) =>
       [...familles.values()].find((f) => f.codeInvitation === where.codeInvitation) ?? null,
-    delete: async ({ dateEvenement }: { dateEvenement: FindOperator<string> }) => {
-      const limite = dateEvenement.value as string;
+    delete: async ({ dateEvenement, creeLe }: { dateEvenement: FindOperator<string>; creeLe?: FindOperator<Date> }) => {
+      const doitPartir = (f: Famille) =>
+        creeLe ? f.dateEvenement === null && f.creeLe < (creeLe.value as Date) : f.dateEvenement !== null && f.dateEvenement < (dateEvenement.value as string);
       let affected = 0;
       for (const f of [...familles.values()]) {
-        if (f.dateEvenement < limite) {
+        if (doitPartir(f)) {
           familles.delete(f.id);
           for (const m of [...membres.values()]) if (m.famille.id === f.id) membres.delete(m.id);
           affected++;
@@ -197,7 +198,7 @@ describe('Super Secret Santa (service)', () => {
   it('laisse chacun rejoindre la famille par le lien commun avec son prénom', async () => {
     const { admin, jAdmin } = await familleDeTrois();
     const { codeInvitation } = await service.etat(admin);
-    expect(await service.infosInvitation(codeInvitation)).toEqual({ nom: 'Famille', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true });
+    expect(await service.infosInvitation(codeInvitation)).toEqual({ nom: 'Famille', categorie: 'famille', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true });
     const { jeton } = await service.rejoindre(codeInvitation, ' Dan ');
     expect((await connecter(jeton)).prenom).toBe('Dan');
     await expect(service.rejoindre(codeInvitation, 'CLÉA')).rejects.toThrow('déjà');
@@ -229,11 +230,20 @@ describe('Super Secret Santa (service)', () => {
     await expect(service.nouveauLien(admin, randomUUID())).rejects.toThrow(NotFoundException);
   });
 
+  it('crée un groupe sans date, d’un autre type', async () => {
+    const { jeton } = await service.creer({ nom: 'Les collègues', categorie: 'travail', evenement: 'Pot', prenom: 'Zoé' });
+    const vue = await service.moi(await connecter(jeton));
+    expect(vue.famille).toMatchObject({ categorie: 'travail', dateEvenement: null });
+  });
+
   it('supprime les familles dont l’événement est passé', async () => {
     await familleDeTrois();
-    expect(await service.purger('2999-12-24')).toBe(0);
-    expect(await service.purger('2999-12-25')).toBe(1);
+    await service.creer({ nom: 'Collègues', categorie: 'travail', evenement: 'Pot de fin d’année', prenom: 'Zoé' });
+    expect(await service.purger(new Date('2999-12-24T10:00:00Z'))).toBe(1);
+    expect(base.membres.size).toBe(3);
+    expect(await service.purger(new Date('2999-12-25T10:00:00Z'))).toBe(1);
     expect(base.membres.size).toBe(0);
+    expect(await service.purger()).toBe(0);
   });
 });
 

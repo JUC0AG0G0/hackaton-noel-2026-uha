@@ -5,12 +5,12 @@ import { legalInfo } from '../legal-info';
 import { MODELES, TYPES } from '../modeles-enigmes';
 
 const ETAPES = [
-  ['🎄', 'Une famille, une date', 'L’organisateur crée la famille pour un événement précis et partage un lien commun : chacun s’inscrit avec son prénom.'],
+  ['🎄', 'Un groupe, une fête', 'Famille, amis, collègues ou classe : l’organisateur crée le groupe et partage un lien commun, chacun s’inscrit avec son prénom.'],
   ['🙅', 'Des refus respectés', 'Chacun peut dire à qui il ne veut pas offrir. Le tirage les respecte toujours, et prévient si quelqu’un risque d’être oublié.'],
   ['🧩', 'Une énigme par père Noël', 'Chaque membre écrit l’énigme que devra résoudre la personne à qui il offrira son cadeau.'],
   ['🎲', 'Le tirage', 'Chacun devient le père Noël d’une seule personne. Personne ne sait encore qui il gâte.'],
   ['🔓', 'La révélation', 'Quand ton destinataire résout ton énigme, tu découvres enfin son prénom et ses envies.'],
-  ['🧹', 'Le grand ménage', 'Le lendemain de la fête, la famille et toutes ses données disparaissent.'],
+  ['🧹', 'Le grand ménage', 'Le lendemain de la fête (ou 60 jours après, sans date), le groupe et toutes ses données disparaissent.'],
 ] as const;
 
 export default function APropos() {
@@ -19,7 +19,7 @@ export default function APropos() {
       titre="À propos"
       chapo={
         <p className="m-0 text-lg">
-          <strong>Super Secret Santa</strong>, c’est le Secret Santa des familles trop nombreuses… et fans d’escape game : ton père
+          <strong>Super Secret Santa</strong>, c’est le Secret Santa des familles, bandes d’amis, équipes et classes trop nombreuses… et fans d’escape game : ton père
           Noël ne saura à qui il offre qu’une fois <strong>son énigme résolue par toi</strong>.
         </p>
       }
@@ -37,7 +37,7 @@ export default function APropos() {
           ))}
         </ol>
         <p className="m-0">
-          Envie d’essayer ? Crée ta famille depuis l’<Link to="/" className="underline">accueil</Link>.
+          Envie d’essayer ? Crée ton groupe depuis l’<Link to="/" className="underline">accueil</Link>.
         </p>
       </Section>
 

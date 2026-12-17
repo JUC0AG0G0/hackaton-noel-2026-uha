@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiAdmin, ErreurApi, joursAvant, lienInvitation, type FamilleAdmin } from '../api';
 import Message, { texteErreur, type Retour } from '../espace/Message';
+import { emojiDe, texteDate } from '../categories';
 import { aujourdhuiLocal } from './Accueil';
 
 const CLE = 'super-secret-santa:admin';
@@ -23,8 +24,9 @@ function memoriserJetonAdmin(jeton: string | null): void {
   }
 }
 
-/** Date un an plus tard (AAAA-MM-JJ), proposée pour la reconduction. */
-export function anSuivant(date: string): string {
+/** Date un an plus tard (AAAA-MM-JJ), proposée pour la reconduction ; vide si le groupe n'avait pas de date. */
+export function anSuivant(date: string | null): string {
+  if (!date) return '';
   const [a, m, j] = date.split('-');
   return `${Number(a) + 1}-${m}-${j}`;
 }
@@ -35,20 +37,24 @@ function CarteFamille({
   famille,
   onSupprimer,
   onReconduire,
-}: Readonly<{ famille: FamilleAdmin; onSupprimer: () => void; onReconduire: (date: string) => void }>) {
+}: Readonly<{ famille: FamilleAdmin; onSupprimer: () => void; onReconduire: (date?: string) => void }>) {
   const [date, setDate] = useState(anSuivant(famille.dateEvenement));
   const prets = famille.membres.filter((m) => m.pret).length;
   const decouverts = famille.membres.filter((m) => m.aDecouvert).length;
-  const jours = joursAvant(famille.dateEvenement);
+  const jours = famille.dateEvenement ? joursAvant(famille.dateEvenement) : null;
 
   return (
     <li className="carte flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="m-0 text-xl text-[var(--houx)]">{famille.nom}</h2>
+          <h2 className="m-0 text-xl text-[var(--houx)]">
+            <span aria-hidden="true">{emojiDe(famille.categorie)} </span>
+            {famille.nom}
+          </h2>
           <p className="m-0 text-sm">
-            {famille.evenement} · {new Date(`${famille.dateEvenement}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}
-            {jours >= 0 ? ` · J-${jours}` : ' · passé'}
+            {famille.evenement}
+            {texteDate(famille.dateEvenement)}
+            {jours === null ? ' · sans date' : jours >= 0 ? ` · J-${jours}` : ' · passé'}
           </p>
         </div>
         <span className={`rounded-full px-3 py-1 text-sm font-bold ${famille.statut === 'tiree' ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'}`}>
@@ -71,10 +77,10 @@ function CarteFamille({
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-bold">
-          Reconduire pour le
+          Nouvelle date (facultative)
           <input type="date" min={aujourdhuiLocal()} className="champ font-normal" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
-        <button type="button" className="bouton bouton-or" onClick={() => onReconduire(date)}>
+        <button type="button" className="bouton bouton-or" onClick={() => onReconduire(date || undefined)}>
           🔁 Reconduire l’an prochain
         </button>
         <button
@@ -175,7 +181,7 @@ export default function Admin() {
       {familles && (
         <dl className="m-0 grid grid-cols-3 gap-3 text-center">
           {[
-            ['Familles', familles.length],
+            ['Groupes', familles.length],
             ['Tirages effectués', tirees],
             ['Membres', membres],
           ].map(([libelle, valeur]) => (
@@ -207,7 +213,7 @@ export default function Admin() {
         </section>
       )}
 
-      {familles?.length === 0 && <p className="m-0 text-white">Aucune famille pour le moment.</p>}
+      {familles?.length === 0 && <p className="m-0 text-white">Aucun groupe pour le moment.</p>}
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {familles?.map((f) => (
           <CarteFamille

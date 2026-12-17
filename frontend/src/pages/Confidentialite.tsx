@@ -3,7 +3,7 @@ import PageInfo, { Section } from '../components/PageInfo';
 import { legalInfo } from '../legal-info';
 
 const DONNEES = [
-  ['La famille', 'son nom, l’événement et sa date', 'organiser la fête et savoir quand tout effacer'],
+  ['Le groupe', 'son nom, son type, l’événement et sa date si elle est donnée', 'organiser la fête et savoir quand tout effacer'],
   ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
   ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
   ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
@@ -29,7 +29,7 @@ export default function Confidentialite() {
         </p>
       </Section>
 
-      <Section titre="Données de ta famille">
+      <Section titre="Données de ton groupe">
         <p className="m-0">Le serveur n’enregistre que ce qu’il faut pour organiser le Secret Santa :</p>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
@@ -52,24 +52,25 @@ export default function Confidentialite() {
           </table>
         </div>
         <p className="m-0">
-          Base légale : l’exécution du service que tu demandes en rejoignant la famille. Évite d’écrire dans ton énigme ou ton
+          Base légale : l’exécution du service que tu demandes en rejoignant le groupe. Évite d’écrire dans ton énigme ou ton
           prénom des informations sensibles sur toi ou sur d’autres.
         </p>
       </Section>
 
       <Section titre="Qui voit quoi">
         <ul className="m-0 flex flex-col gap-2 pl-5">
-          <li>Les membres de ta famille voient ton prénom.</li>
-          <li>L’administrateur de la famille voit qui a préparé son énigme et qui a découvert son destinataire, mais pas qui offre à qui.</li>
+          <li>Les membres de ton groupe voient ton prénom.</li>
+          <li>L’organisateur du groupe voit qui a préparé son énigme et qui a découvert son destinataire, mais pas qui offre à qui.</li>
           <li>Ton destinataire voit ton énigme, jamais ton nom. Tu ne vois son prénom et ses envies qu’après qu’il a résolu ton énigme.</li>
-          <li>L’équipe d’administration du site voit la liste des familles et de leurs membres, sans les énigmes ni le tirage.</li>
+          <li>L’équipe d’administration du site voit la liste des groupes et de leurs membres, sans les énigmes ni le tirage.</li>
         </ul>
       </Section>
 
       <Section titre="Combien de temps">
         <p className="m-0">
-          Tout est <strong>supprimé automatiquement le lendemain de l’événement</strong>. L’administration peut aussi supprimer une
-          famille à tout moment, sur demande. Si l’organisateur reconduit la fête l’année suivante, une nouvelle famille est créée
+          Tout est <strong>supprimé automatiquement le lendemain de la fête</strong>, ou 60 jours après la création du groupe si
+          aucune date n’a été donnée. L’administration peut aussi supprimer un groupe à tout moment, sur demande. Si la fête est
+          reconduite l’année suivante, un nouveau groupe est créé
           avec les mêmes prénoms, envies et refus, et les énigmes repartent de zéro.
         </p>
       </Section>

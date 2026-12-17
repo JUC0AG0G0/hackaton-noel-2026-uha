@@ -34,7 +34,7 @@ export default function Preferences({ moi, onEnregistre }: Props) {
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-2 font-bold">À qui je ne veux pas offrir de cadeau</legend>
-        {moi.autres.length === 0 && <p className="m-0 text-sm italic">Personne d’autre n’a encore rejoint la famille.</p>}
+        {moi.autres.length === 0 && <p className="m-0 text-sm italic">Personne d’autre n’a encore rejoint le groupe.</p>}
         <div className="flex flex-wrap gap-3">
           {moi.autres.map((autre) => (
             <label key={autre.id} className="flex items-center gap-2">

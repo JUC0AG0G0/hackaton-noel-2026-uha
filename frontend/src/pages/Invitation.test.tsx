@@ -10,7 +10,7 @@ vi.mock('../api', async (original) => {
   return { ...reel, api: { infosInvitation: vi.fn(), rejoindre: vi.fn() } };
 });
 const m = vi.mocked(api);
-const infos = { nom: 'Famille Test', evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true };
+const infos = { nom: 'Famille Test', categorie: 'famille' as const, evenement: 'Réveillon', dateEvenement: '2999-12-24', ouverte: true };
 
 function afficher() {
   const memoire = createMemoryRouter(
@@ -37,7 +37,7 @@ describe('<Invitation />', () => {
     const memoire = afficher();
     expect(await screen.findByText('Famille Test')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Ton prénom'), { target: { value: 'Dan' } });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre la famille/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le groupe/ }));
     await waitFor(() => expect(memoire.state.location.pathname).toBe('/espace'));
     expect(m.infosInvitation).toHaveBeenCalledWith('abc');
     expect(m.rejoindre).toHaveBeenCalledWith('abc', 'Dan');
@@ -49,12 +49,12 @@ describe('<Invitation />', () => {
     m.rejoindre.mockRejectedValue(new Error('Quelqu’un s’appelle déjà « Dan »'));
     afficher();
     fireEvent.change(await screen.findByLabelText('Ton prénom'), { target: { value: 'Dan' } });
-    fireEvent.click(screen.getByRole('button', { name: /Rejoindre la famille/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rejoindre le groupe/ }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/déjà/);
   });
 
   it('prévient quand les inscriptions sont fermées ou le lien inconnu', async () => {
-    m.infosInvitation.mockResolvedValueOnce({ ...infos, ouverte: false });
+    m.infosInvitation.mockResolvedValueOnce({ ...infos, dateEvenement: null, ouverte: false });
     afficher();
     expect((await screen.findByRole('alert')).textContent).toMatch(/inscriptions sont fermées/);
     expect(screen.queryByLabelText('Ton prénom')).toBeNull();

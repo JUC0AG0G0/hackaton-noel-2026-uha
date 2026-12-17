@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
+import { emojiDe, texteDate } from '../categories';
 import Message, { texteErreur, type Retour } from '../espace/Message';
 import { enregistrerJeton } from '../session';
 
 type Infos = Awaited<ReturnType<typeof api.infosInvitation>>;
 
-/** Lien commun « /invitation/:code » : chacun rejoint la famille en donnant son prénom. */
+/** Lien commun « /invitation/:code » : chacun rejoint le groupe en donnant son prénom. */
 export default function Invitation() {
   const { code = '' } = useParams();
   const navigate = useNavigate();
@@ -39,8 +40,8 @@ export default function Invitation() {
         <h1 className="m-0 text-center text-3xl text-[var(--houx)]">Tu es invité !</h1>
         {infos && (
           <p className="m-0 text-center">
-            <strong>{infos.nom}</strong> organise son Super Secret Santa pour « {infos.evenement} » le{' '}
-            {new Date(`${infos.dateEvenement}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}.
+            {emojiDe(infos.categorie)} <strong>{infos.nom}</strong> organise son Super Secret Santa pour « {infos.evenement} »
+            {texteDate(infos.dateEvenement)}.
           </p>
         )}
         {infos?.ouverte && (
@@ -49,7 +50,7 @@ export default function Invitation() {
               Ton prénom
               <input required maxLength={40} autoComplete="given-name" className="champ font-normal" value={prenom} onChange={(e) => setPrenom(e.target.value)} />
             </label>
-            <button type="submit" className="bouton" disabled={envoi}>Rejoindre la famille 🎄</button>
+            <button type="submit" className="bouton" disabled={envoi}>Rejoindre le groupe 🎄</button>
             <p className="m-0 text-xs">Ton espace est ensuite mémorisé sur cet appareil. Garde l’adresse de ton espace pour y revenir depuis un autre appareil.</p>
           </form>
         )}

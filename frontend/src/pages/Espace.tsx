@@ -8,6 +8,7 @@ import PanneauAdmin from '../espace/PanneauAdmin';
 import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
 import { changements, INTERVALLE_SUIVI_MS, notificationsDisponibles, notifierNavigateur } from '../notifications';
+import { emojiDe, texteDate } from '../categories';
 import { lireJeton, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
@@ -20,7 +21,7 @@ function texteCompteARebours(jours: number): string {
 /** Espace personnel d'un membre : préparation avant le tirage, énigme et révélation après. */
 export default function Espace() {
   const [chargement, setChargement] = useState<Chargement>(() =>
-    lireJeton() ? { etat: 'chargement' } : { etat: 'absent', message: 'Ouvre le lien personnel reçu de ton administrateur, ou crée une famille.' },
+    lireJeton() ? { etat: 'chargement' } : { etat: 'absent', message: 'Ouvre le lien personnel reçu de ton administrateur, ou crée un groupe.' },
   );
 
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -46,7 +47,7 @@ export default function Espace() {
       (erreur) => {
         if (erreur instanceof ErreurApi && erreur.statut === 401) {
           oublierJeton();
-          setChargement({ etat: 'absent', message: 'Ce lien n’est plus valide : la famille a peut-être été supprimée après l’événement.' });
+          setChargement({ etat: 'absent', message: 'Ce lien n’est plus valide : le groupe a peut-être été supprimé après la fête.' });
         } else {
           setChargement({ etat: 'erreur', message: erreur instanceof Error ? erreur.message : 'Erreur inconnue' });
         }
@@ -76,7 +77,7 @@ export default function Espace() {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center text-white">
         <h1 className="m-0 text-3xl text-[var(--or)]">Mon espace</h1>
         {chargement.etat === 'chargement' ? (
-          <p role="status">Les lutins cherchent ta famille…</p>
+          <p role="status">Les lutins cherchent ton groupe…</p>
         ) : (
           <p role="alert">{chargement.message}</p>
         )}
@@ -96,9 +97,9 @@ export default function Espace() {
         </div>
         <h1 className="m-0 text-3xl md:text-4xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">
-          <strong>{moi.famille.nom}</strong> · {moi.famille.evenement} le{' '}
-          {new Date(`${moi.famille.dateEvenement}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })} ·{' '}
-          {texteCompteARebours(joursAvant(moi.famille.dateEvenement))}
+          {emojiDe(moi.famille.categorie)} <strong>{moi.famille.nom}</strong> · {moi.famille.evenement}
+          {texteDate(moi.famille.dateEvenement)}
+          {moi.famille.dateEvenement && ` · ${texteCompteARebours(joursAvant(moi.famille.dateEvenement))}`}
         </p>
         <p className="m-0 text-sm opacity-90">
           {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'} La page se met à jour

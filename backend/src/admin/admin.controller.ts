@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiBearerAuth, ApiProperty, ApiTags } from '@nestjs/swagger';
-import { IsDateString } from 'class-validator';
+import { ApiBearerAuth, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { IsDateString, IsOptional } from 'class-validator';
 import { AdminService } from './admin.service';
 
 export class ReconduireDto {
-  @ApiProperty({ example: '2027-12-24' })
+  @ApiPropertyOptional({ example: '2027-12-24', description: 'Facultative' })
+  @IsOptional()
   @IsDateString({ strict: true })
-  dateEvenement: string;
+  dateEvenement?: string;
 }
 
 @ApiTags('administration')

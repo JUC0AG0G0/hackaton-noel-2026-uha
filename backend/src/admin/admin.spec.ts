@@ -83,6 +83,8 @@ describe('AdminService', () => {
     // Bob refusait Ana : le refus suit le nouvel identifiant d'Ana (n2), l'inconnu est ignoré
     expect(membres.update).toHaveBeenCalledWith({ id: 'n1' }, { refus: ['n2'] });
     expect(membres.update).toHaveBeenCalledTimes(1);
+    await svc.reconduire('f1');
+    expect(familles.save).toHaveBeenLastCalledWith(expect.objectContaining({ dateEvenement: null }));
     await expect(svc.reconduire('f1', '2000-01-01')).rejects.toThrow(BadRequestException);
     await expect(svc.reconduire('autre', '3000-01-01')).rejects.toThrow(NotFoundException);
   });

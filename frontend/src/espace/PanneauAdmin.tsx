@@ -69,9 +69,9 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
 
       {!tiree && etat && (
         <div className="flex flex-col gap-2 rounded-xl bg-green-50 p-3">
-          <p className="m-0 font-bold">🔗 Lien commun de la famille : envoie-le à tout le monde, chacun donne son prénom</p>
+          <p className="m-0 font-bold">🔗 Lien commun du groupe : envoie-le à tout le monde, chacun donne son prénom</p>
           <div className="flex flex-wrap gap-2">
-            <input readOnly aria-label="Lien commun de la famille" className="champ grow" value={lienFamille(etat.codeInvitation)} onFocus={(e) => e.target.select()} />
+            <input readOnly aria-label="Lien commun du groupe" className="champ grow" value={lienFamille(etat.codeInvitation)} onFocus={(e) => e.target.select()} />
             <button type="button" className="bouton bouton-or" onClick={() => void copier(lienFamille(etat.codeInvitation))}>Copier</button>
           </div>
           <button
@@ -106,7 +106,7 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
 
       {etat && (
         <>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Membres de la famille">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Membres du groupe">
             {etat.membres.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 rounded-xl bg-white p-2">
                 <span>
@@ -127,7 +127,7 @@ export default function PanneauAdmin({ tiree = false, onChangement }: Props) {
                   Nouveau lien <span className="sr-only">pour {m.prenom}</span>
                 </button>
                 {!m.estAdmin && !tiree && (
-                  <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => void agir(() => api.retirerMembre(m.id), `${m.prenom} a quitté la famille`)}>
+                  <button type="button" className="bouton bouton-discret px-3 py-1 text-sm" onClick={() => void agir(() => api.retirerMembre(m.id), `${m.prenom} a quitté le groupe`)}>
                     Retirer <span className="sr-only">{m.prenom}</span>
                   </button>
                 )}

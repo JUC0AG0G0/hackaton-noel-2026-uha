@@ -28,7 +28,7 @@ export default function MentionsLegales() {
       <Section titre="Propriété intellectuelle">
         <p className="m-0">
           Les textes, modèles d’énigmes et éléments graphiques du site ont été créés par l’équipe pour ce projet. Les énigmes
-          rédigées par les membres restent les leurs et sont effacées avec leur famille. Le code source est publié sur{' '}
+          rédigées par les membres restent les leurs et sont effacées avec leur groupe. Le code source est publié sur{' '}
           <a href={`https://github.com/${legalInfo.repo}`} target="_blank" rel="noreferrer" className="underline">
             GitHub
           </a>

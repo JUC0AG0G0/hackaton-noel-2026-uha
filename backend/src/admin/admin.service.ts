@@ -18,7 +18,8 @@ export type FamilleAdmin = {
   id: string;
   nom: string;
   evenement: string;
-  dateEvenement: string;
+  categorie: Famille['categorie'];
+  dateEvenement: string | null;
   statut: Famille['statut'];
   creeLe: Date;
   /** Jamais de destinataire ni d'énigme : même l'administration ne peut pas tricher. */
@@ -50,6 +51,7 @@ export class AdminService {
     return familles.map((f) => ({
       id: f.id,
       nom: f.nom,
+      categorie: f.categorie,
       evenement: f.evenement,
       dateEvenement: f.dateEvenement,
       statut: f.statut,
@@ -69,12 +71,18 @@ export class AdminService {
    * Prépare l'édition suivante : même famille, mêmes membres, intérêts et refus,
    * nouvelle date ; énigmes et tirage repartent de zéro, avec de nouveaux liens.
    */
-  async reconduire(id: string, dateEvenement: string): Promise<{ familleId: string; liens: { prenom: string; estAdmin: boolean; jeton: string }[] }> {
-    if (dateEvenement < aujourdhui()) throw new BadRequestException('La nouvelle date est déjà passée');
+  async reconduire(id: string, dateEvenement?: string): Promise<{ familleId: string; liens: { prenom: string; estAdmin: boolean; jeton: string }[] }> {
+    if (dateEvenement && dateEvenement < aujourdhui()) throw new BadRequestException('La nouvelle date est déjà passée');
     const source = await this.familles.findOne({ where: { id }, relations: { membres: true } });
     if (!source) throw new NotFoundException('Famille introuvable');
 
-    const famille = await this.familles.save({ nom: source.nom, evenement: source.evenement, dateEvenement, statut: 'inscriptions' });
+    const famille = await this.familles.save({
+      nom: source.nom,
+      categorie: source.categorie,
+      evenement: source.evenement,
+      dateEvenement: dateEvenement ?? null,
+      statut: 'inscriptions',
+    });
     const liens: { prenom: string; estAdmin: boolean; jeton: string }[] = [];
     const correspondance = new Map<string, string>();
     for (const ancien of source.membres) {

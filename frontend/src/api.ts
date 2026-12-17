@@ -15,7 +15,14 @@ export type EnigmePublique = {
 
 export type Moi = {
   membre: { id: string; prenom: string; estAdmin: boolean; interets: string[]; refus: string[]; enigme: EnigmePublique | null };
-  famille: { id: string; nom: string; evenement: string; dateEvenement: string; statut: 'inscriptions' | 'tiree' };
+  famille: {
+    id: string;
+    nom: string;
+    categorie: 'famille' | 'amis' | 'travail' | 'ecole' | 'association' | 'autre';
+    evenement: string;
+    dateEvenement: string | null;
+    statut: 'inscriptions' | 'tiree';
+  };
   autres: { id: string; prenom: string }[];
   interetsPossibles: string[];
   enigmeAResoudre: (EnigmePublique & { tentatives: number; resolue: boolean }) | null;
@@ -70,10 +77,10 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown, jeto
 }
 
 export const api = {
-  creerFamille: (corps: { nom: string; evenement: string; dateEvenement: string; prenom: string }) =>
+  creerFamille: (corps: { nom: string; categorie: Moi['famille']['categorie']; evenement: string; dateEvenement?: string; prenom: string }) =>
     appeler<{ jeton: string; familleId: string }>('POST', '/familles', corps),
   infosInvitation: (code: string) =>
-    appeler<{ nom: string; evenement: string; dateEvenement: string; ouverte: boolean }>('GET', `/invitations/${encodeURIComponent(code)}`, undefined, null),
+    appeler<Pick<Moi['famille'], 'nom' | 'categorie' | 'evenement' | 'dateEvenement'> & { ouverte: boolean }>('GET', `/invitations/${encodeURIComponent(code)}`, undefined, null),
   rejoindre: (code: string, prenom: string) =>
     appeler<{ jeton: string }>('POST', `/invitations/${encodeURIComponent(code)}`, { prenom }, null),
   changerLienFamille: () => appeler<{ codeInvitation: string }>('POST', '/famille/invitation'),
@@ -91,8 +98,9 @@ export const api = {
 export type FamilleAdmin = {
   id: string;
   nom: string;
+  categorie: Moi['famille']['categorie'];
   evenement: string;
-  dateEvenement: string;
+  dateEvenement: string | null;
   statut: 'inscriptions' | 'tiree';
   creeLe: string;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean }[];
@@ -102,7 +110,7 @@ export type FamilleAdmin = {
 export const apiAdmin = {
   familles: (jeton: string) => appeler<FamilleAdmin[]>('GET', '/admin/familles', undefined, jeton),
   supprimer: (jeton: string, id: string) => appeler<void>('DELETE', `/admin/familles/${encodeURIComponent(id)}`, undefined, jeton),
-  reconduire: (jeton: string, id: string, dateEvenement: string) =>
+  reconduire: (jeton: string, id: string, dateEvenement?: string) =>
     appeler<{ familleId: string; liens: { prenom: string; estAdmin: boolean; jeton: string }[] }>(
       'POST',
       `/admin/familles/${encodeURIComponent(id)}/reconduire`,
@@ -116,7 +124,7 @@ export function lienInvitation(jeton: string, origine = window.location.origin):
   return `${origine}/rejoindre/${jeton}`;
 }
 
-/** Lien commun à partager à toute la famille. */
+/** Lien commun à partager à tout le groupe. */
 export function lienFamille(code: string, origine = window.location.origin): string {
   return `${origine}/invitation/${code}`;
 }

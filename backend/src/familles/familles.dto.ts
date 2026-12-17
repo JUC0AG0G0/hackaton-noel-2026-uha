@@ -14,10 +14,11 @@ import {
   Min,
 } from 'class-validator';
 import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
+import { CATEGORIES, type Categorie } from './categories';
 import { INTERETS } from './interets';
 
 export class CreerFamilleDto {
-  @ApiProperty({ example: 'Famille Corneille' })
+  @ApiProperty({ example: 'Les collègues du 3e' })
   @IsString()
   @Length(1, 80)
   nom: string;
@@ -27,9 +28,15 @@ export class CreerFamilleDto {
   @Length(1, 80)
   evenement: string;
 
-  @ApiProperty({ example: '2026-12-24' })
+  @ApiPropertyOptional({ example: '2026-12-24', description: 'Facultative : sans date, le groupe est supprimé 60 jours après sa création' })
+  @IsOptional()
   @IsDateString({ strict: true })
-  dateEvenement: string;
+  dateEvenement?: string;
+
+  @ApiPropertyOptional({ enum: CATEGORIES, default: 'famille' })
+  @IsOptional()
+  @IsIn(CATEGORIES)
+  categorie?: Categorie;
 
   @ApiProperty({ example: 'Jules', description: "Prénom de l'administrateur, qui participe aussi" })
   @IsString()

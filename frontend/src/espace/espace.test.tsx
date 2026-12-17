@@ -137,9 +137,9 @@ describe('espace membre', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Copier' }).at(-1)!);
     expect((await screen.findByRole('alert')).textContent).toMatch(/Copie impossible/);
 
-    const liste = screen.getByRole('list', { name: 'Membres de la famille' });
+    const liste = screen.getByRole('list', { name: 'Membres du groupe' });
     fireEvent.click(within(liste).getByRole('button', { name: /Retirer Bob/ }));
-    expect((await screen.findByRole('status')).textContent).toBe('Bob a quitté la famille');
+    expect((await screen.findByRole('status')).textContent).toBe('Bob a quitté le groupe');
     expect(m.retirerMembre).toHaveBeenCalledWith('m2');
 
     await waitFor(() => expect((screen.getByRole('button', { name: /Lancer le tirage/ }) as HTMLButtonElement).disabled).toBe(false));
@@ -153,7 +153,7 @@ describe('espace membre', () => {
     m.changerLienFamille.mockResolvedValue({ codeInvitation: 'nouveau' });
     m.nouveauLien.mockResolvedValue({ prenom: 'Bob', jeton: 'jb' });
     render(<PanneauAdmin onChangement={vi.fn()} />);
-    const commun = (await screen.findByLabelText('Lien commun de la famille')) as HTMLInputElement;
+    const commun = (await screen.findByLabelText('Lien commun du groupe')) as HTMLInputElement;
     expect(commun.value).toBe(`${window.location.origin}/invitation/code-famille`);
     fireEvent.focus(commun);
     fireEvent.click(screen.getByRole('button', { name: /Changer le lien commun/ }));
@@ -176,7 +176,7 @@ describe('espace membre', () => {
       expect(screen.getByText(/a découvert son destinataire/)).toBeTruthy();
       expect(screen.getByText(/attend que son énigme soit résolue/)).toBeTruthy();
       expect(screen.queryByRole('button', { name: /Lancer le tirage/ })).toBeNull();
-      expect(screen.queryByLabelText('Lien commun de la famille')).toBeNull();
+      expect(screen.queryByLabelText('Lien commun du groupe')).toBeNull();
       await vi.advanceTimersByTimeAsync(8000);
       expect(m.etat).toHaveBeenCalledTimes(2);
     } finally {

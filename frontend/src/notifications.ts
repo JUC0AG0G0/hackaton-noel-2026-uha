@@ -8,7 +8,7 @@ export function changements(avant: Moi, apres: Moi): string[] {
   const messages: string[] = [];
   const connus = new Set(avant.autres.map((a) => a.id));
   for (const nouveau of apres.autres.filter((a) => !connus.has(a.id))) {
-    messages.push(`🎉 ${nouveau.prenom} a rejoint la famille`);
+    messages.push(`🎉 ${nouveau.prenom} a rejoint le groupe`);
   }
   if (avant.famille.statut === 'inscriptions' && apres.famille.statut === 'tiree') {
     messages.push('🎲 Le tirage a eu lieu ! L’énigme de ton père Noël t’attend.');
