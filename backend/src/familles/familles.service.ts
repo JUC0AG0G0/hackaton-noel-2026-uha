@@ -1,0 +1,252 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { randomInt } from 'crypto';
+import { LessThan, Repository } from 'typeorm';
+import { aujourdhui } from '../common/dates';
+import {
+  erreurSaisie,
+  preparerEnigme,
+  SEUIL_INDICE,
+  verifierReponse,
+  versPublique,
+  type EnigmePublique,
+} from '../enigmes/enigmes';
+import { analyser, tirer, type Alea } from '../tirage/tirage';
+import { AjouterMembreDto, CreerFamilleDto, EnigmeDto, PreferencesDto } from './familles.dto';
+import { Famille } from './famille.entity';
+import { INTERETS } from './interets';
+import { hacherJeton, jetonDepuisEntete, nouveauJeton } from './jetons';
+import { Membre } from './membre.entity';
+
+/** Nombre minimal de membres pour un tirage qui garde le secret. */
+export const MEMBRES_MIN = 3;
+
+const aleaCrypto: Alea = (max) => randomInt(max);
+
+/** Jeton d'injection du hasard (remplacé seulement dans les tests). */
+export const ALEA = Symbol('ALEA');
+
+export type VueMoi = {
+  membre: {
+    id: string;
+    prenom: string;
+    estAdmin: boolean;
+    interets: string[];
+    refus: string[];
+    enigme: (EnigmePublique & { indice: string | null }) | null;
+  };
+  famille: Pick<Famille, 'id' | 'nom' | 'evenement' | 'dateEvenement' | 'statut'>;
+  autres: { id: string; prenom: string }[];
+  interetsPossibles: readonly string[];
+  /** L'énigme de son père Noël (après le tirage), sans le nom de ce dernier. */
+  enigmeAResoudre: (EnigmePublique & { indice: string | null; tentatives: number; resolue: boolean }) | null;
+  /** À qui il offre : verrouillé tant que son destinataire n'a pas résolu son énigme. */
+  destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
+};
+
+export type EtatFamille = {
+  membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean }[];
+  sansPereNoel: string[];
+  sansDestinataire: string[];
+  peutTirer: boolean;
+  raison: string | null;
+};
+
+@Injectable()
+export class FamillesService {
+  constructor(
+    @InjectRepository(Famille) private readonly familles: Repository<Famille>,
+    @InjectRepository(Membre) private readonly membres: Repository<Membre>,
+    @Optional() @Inject(ALEA) private readonly alea: Alea = aleaCrypto,
+  ) {}
+
+  async creer(dto: CreerFamilleDto): Promise<{ jeton: string; familleId: string }> {
+    if (dto.dateEvenement < aujourdhui()) throw new BadRequestException("La date de l'événement est déjà passée");
+    const famille = await this.familles.save({
+      nom: dto.nom.trim(),
+      evenement: dto.evenement.trim(),
+      dateEvenement: dto.dateEvenement,
+      statut: 'inscriptions',
+    });
+    const jeton = await this.inscrire(famille as Famille, dto.prenom, true);
+    return { jeton, familleId: famille.id };
+  }
+
+  /** Retrouve le membre à partir de l'en-tête Authorization. */
+  async authentifier(entete: string | undefined): Promise<Membre> {
+    const jeton = jetonDepuisEntete(entete);
+    const membre = jeton
+      ? await this.membres.findOne({ where: { jetonHash: hacherJeton(jeton) }, relations: { famille: true } })
+      : null;
+    if (!membre) throw new UnauthorizedException('Lien personnel invalide ou famille supprimée');
+    return membre;
+  }
+
+  async ajouterMembre(admin: Membre, dto: AjouterMembreDto): Promise<{ id: string; prenom: string; jeton: string }> {
+    this.exigerAdmin(admin);
+    this.exigerInscriptions(admin);
+    const jeton = await this.inscrire(admin.famille, dto.prenom, false);
+    const membre = await this.membres.findOne({ where: { jetonHash: hacherJeton(jeton) } });
+    return { id: membre!.id, prenom: membre!.prenom, jeton };
+  }
+
+  async retirerMembre(admin: Membre, id: string): Promise<void> {
+    this.exigerAdmin(admin);
+    this.exigerInscriptions(admin);
+    if (id === admin.id) throw new BadRequestException("L'administrateur ne peut pas se retirer");
+    const tous = await this.membresDe(admin.famille.id);
+    if (!tous.some((m) => m.id === id)) throw new NotFoundException('Membre introuvable');
+    await this.membres.delete({ id });
+    const aNettoyer = tous.filter((m) => m.refus.includes(id));
+    for (const m of aNettoyer) m.refus = m.refus.filter((r) => r !== id);
+    if (aNettoyer.length) await this.membres.save(aNettoyer);
+  }
+
+  async moi(membre: Membre): Promise<VueMoi> {
+    const tous = await this.membresDe(membre.famille.id);
+    const pereNoel = tous.find((m) => m.destinataireId === membre.id);
+    const destinataire = tous.find((m) => m.id === membre.destinataireId);
+    const { id, nom, evenement, dateEvenement, statut } = membre.famille;
+    return {
+      membre: {
+        id: membre.id,
+        prenom: membre.prenom,
+        estAdmin: membre.estAdmin,
+        interets: membre.interets,
+        refus: membre.refus,
+        enigme: membre.enigme ? { ...versPublique(membre.enigme), indice: membre.enigme.indice } : null,
+      },
+      famille: { id, nom, evenement, dateEvenement, statut },
+      autres: tous.filter((m) => m.id !== membre.id).map((m) => ({ id: m.id, prenom: m.prenom })),
+      interetsPossibles: INTERETS,
+      enigmeAResoudre: pereNoel?.enigme
+        ? {
+            ...versPublique(pereNoel.enigme),
+            indice: membre.tentatives >= SEUIL_INDICE ? pereNoel.enigme.indice : null,
+            tentatives: membre.tentatives,
+            resolue: pereNoel.enigmeResolue,
+          }
+        : null,
+      destinataire: this.vueDestinataire(membre, destinataire),
+    };
+  }
+
+  async majPreferences(membre: Membre, dto: PreferencesDto): Promise<void> {
+    this.exigerInscriptions(membre);
+    const ids = new Set((await this.membresDe(membre.famille.id)).map((m) => m.id));
+    const refus = [...new Set(dto.refus)];
+    if (refus.some((r) => r === membre.id || !ids.has(r))) {
+      throw new BadRequestException('Un refus ne vise pas un autre membre de la famille');
+    }
+    await this.membres.update({ id: membre.id }, { refus, interets: [...new Set(dto.interets)] });
+  }
+
+  async majEnigme(membre: Membre, dto: EnigmeDto): Promise<void> {
+    this.exigerInscriptions(membre);
+    const erreur = erreurSaisie(dto);
+    if (erreur) throw new BadRequestException(erreur);
+    await this.membres.update({ id: membre.id }, { enigme: preparerEnigme(dto, this.alea) });
+  }
+
+  async repondre(membre: Membre, reponse: string): Promise<{ correct: boolean; tentatives: number; indice: string | null }> {
+    const pereNoel = (await this.membresDe(membre.famille.id)).find((m) => m.destinataireId === membre.id);
+    if (!pereNoel?.enigme) throw new ConflictException("Le tirage n'a pas encore eu lieu");
+    if (pereNoel.enigmeResolue) return { correct: true, tentatives: membre.tentatives, indice: null };
+    if (verifierReponse(reponse, pereNoel.enigme)) {
+      await this.membres.update({ id: pereNoel.id }, { enigmeResolue: true });
+      return { correct: true, tentatives: membre.tentatives, indice: null };
+    }
+    const tentatives = membre.tentatives + 1;
+    await this.membres.update({ id: membre.id }, { tentatives });
+    return { correct: false, tentatives, indice: tentatives >= SEUIL_INDICE ? pereNoel.enigme.indice : null };
+  }
+
+  async etat(admin: Membre): Promise<EtatFamille> {
+    this.exigerAdmin(admin);
+    const tous = await this.membresDe(admin.famille.id);
+    const prenom = (id: string) => tous.find((m) => m.id === id)!.prenom;
+    const analyse = analyser(tous.map((m) => m.id), this.refusDe(tous));
+    const raison = this.raisonDeBlocage(admin, tous, analyse.sansPereNoel.length + analyse.sansDestinataire.length);
+    return {
+      membres: tous.map((m) => ({ id: m.id, prenom: m.prenom, estAdmin: m.estAdmin, pret: m.enigme !== null })),
+      sansPereNoel: analyse.sansPereNoel.map(prenom),
+      sansDestinataire: analyse.sansDestinataire.map(prenom),
+      peutTirer: raison === null,
+      raison,
+    };
+  }
+
+  async tirage(admin: Membre): Promise<void> {
+    const etat = await this.etat(admin);
+    if (etat.raison) throw new ConflictException(etat.raison);
+    const tous = await this.membresDe(admin.famille.id);
+    const repartition = tirer(tous.map((m) => m.id), this.refusDe(tous), this.alea);
+    if (!repartition) throw new ConflictException('Aucune répartition ne respecte tous les refus : assouplissez-en quelques-uns');
+    for (const m of tous) m.destinataireId = repartition.get(m.id)!;
+    await this.membres.save(tous);
+    await this.familles.update({ id: admin.famille.id }, { statut: 'tiree' });
+  }
+
+  /** Supprime les familles dont l'événement est passé (les membres partent en cascade). */
+  async purger(jour = aujourdhui()): Promise<number> {
+    const resultat = await this.familles.delete({ dateEvenement: LessThan(jour) });
+    return resultat.affected ?? 0;
+  }
+
+  private async inscrire(famille: Famille, prenom: string, estAdmin: boolean): Promise<string> {
+    const jeton = nouveauJeton();
+    await this.membres.save({
+      famille,
+      prenom: prenom.trim(),
+      estAdmin,
+      jetonHash: hacherJeton(jeton),
+      interets: [],
+      refus: [],
+      enigme: null,
+      destinataireId: null,
+      enigmeResolue: false,
+      tentatives: 0,
+    });
+    return jeton;
+  }
+
+  private membresDe(familleId: string): Promise<Membre[]> {
+    return this.membres.find({ where: { famille: { id: familleId } }, order: { prenom: 'ASC' } });
+  }
+
+  private refusDe(tous: Membre[]) {
+    return new Map(tous.map((m) => [m.id, new Set(m.refus)]));
+  }
+
+  private vueDestinataire(membre: Membre, destinataire?: Membre): VueMoi['destinataire'] {
+    if (!destinataire) return null;
+    if (!membre.enigmeResolue) return { verrouille: true };
+    return { verrouille: false, prenom: destinataire.prenom, interets: destinataire.interets };
+  }
+
+  private raisonDeBlocage(admin: Membre, tous: Membre[], bloques: number): string | null {
+    if (admin.famille.statut !== 'inscriptions') return 'Le tirage a déjà eu lieu';
+    if (tous.length < MEMBRES_MIN) return `Il faut au moins ${MEMBRES_MIN} membres`;
+    const enRetard = tous.filter((m) => !m.enigme).map((m) => m.prenom);
+    if (enRetard.length) return `Énigme manquante : ${enRetard.join(', ')}`;
+    if (bloques) return 'Certains refus rendent le tirage impossible';
+    return null;
+  }
+
+  private exigerAdmin(membre: Membre): void {
+    if (!membre.estAdmin) throw new ForbiddenException("Réservé à l'administrateur de la famille");
+  }
+
+  private exigerInscriptions(membre: Membre): void {
+    if (membre.famille.statut !== 'inscriptions') throw new ConflictException('Le tirage a déjà eu lieu : plus de modification possible');
+  }
+}

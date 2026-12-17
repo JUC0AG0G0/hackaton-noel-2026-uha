@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { FamillesModule } from './familles/familles.module';
 import { HealthController } from './health.controller';
 
 /** Connexion PostgreSQL lue depuis l'environnement (valeurs de dev par défaut). */
@@ -27,6 +28,7 @@ export function typeOrmOptions(config: ConfigService) {
       useFactory: typeOrmOptions,
     }),
     // Un module NestJS par domaine : ajoute-les ici (voir README, « Ajouter un module »).
+    FamillesModule,
   ],
   controllers: [HealthController],
 })

@@ -1,0 +1,98 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  MaxLength,
+} from 'class-validator';
+import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
+import { INTERETS } from './interets';
+
+export class CreerFamilleDto {
+  @ApiProperty({ example: 'Famille Corneille' })
+  @IsString()
+  @Length(1, 80)
+  nom: string;
+
+  @ApiProperty({ example: 'Réveillon de Noël' })
+  @IsString()
+  @Length(1, 80)
+  evenement: string;
+
+  @ApiProperty({ example: '2026-12-24' })
+  @IsDateString({ strict: true })
+  dateEvenement: string;
+
+  @ApiProperty({ example: 'Jules', description: "Prénom de l'administrateur, qui participe aussi" })
+  @IsString()
+  @Length(1, 40)
+  prenom: string;
+}
+
+export class AjouterMembreDto {
+  @ApiProperty({ example: 'Mamie' })
+  @IsString()
+  @Length(1, 40)
+  prenom: string;
+}
+
+export class PreferencesDto {
+  @ApiProperty({ type: [String], description: 'Identifiants des membres à qui il refuse d’offrir' })
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  refus: string[];
+
+  @ApiProperty({ type: [String], enum: INTERETS })
+  @IsArray()
+  @ArrayMaxSize(INTERETS.length)
+  @IsIn(INTERETS, { each: true })
+  interets: string[];
+}
+
+export class EnigmeDto {
+  @ApiProperty({ enum: TYPES_ENIGME })
+  @IsIn(TYPES_ENIGME)
+  type: TypeEnigme;
+
+  @ApiProperty({ description: 'Mise en scène de l’énigme' })
+  @IsString()
+  @Length(1, 1000)
+  scenario: string;
+
+  @ApiProperty()
+  @IsString()
+  @Length(1, 300)
+  question: string;
+
+  @ApiProperty({ description: 'Bonne réponse (pour un QCM : l’index du bon choix, à partir de 0)' })
+  @IsString()
+  @Length(1, 100)
+  solution: string;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(6)
+  @IsString({ each: true })
+  @MaxLength(100, { each: true })
+  choix?: string[];
+
+  @ApiPropertyOptional({ description: 'Affiché après plusieurs mauvaises réponses' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  indice?: string;
+}
+
+export class ReponseDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 100)
+  reponse: string;
+}
