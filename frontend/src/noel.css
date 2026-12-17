@@ -349,6 +349,86 @@
   }
 }
 
+/* Secrets : traîneau pressé, lutin danseur, mode disco, guirlande en panne, annonce */
+.traineau {
+  position: fixed;
+  top: 18%;
+  left: 0;
+  z-index: 30;
+  font-size: 2.6rem;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: traverser 5s linear forwards;
+}
+
+.lutin-danseur {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 30;
+  font-size: 3.5rem;
+  pointer-events: none;
+  animation: danser 0.5s ease-in-out infinite alternate;
+}
+
+.annonce-secret {
+  position: fixed;
+  top: 3.5rem;
+  left: 50%;
+  z-index: 45;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  color: var(--encre);
+  background: var(--or);
+  border: 3px solid var(--encre);
+  border-radius: 0.6rem;
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 35%);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.mode-disco {
+  animation: disco 1.2s linear infinite;
+}
+
+.mode-disco .ampoule {
+  animation-duration: 0.2s;
+}
+
+.mode-panne .ampoule {
+  animation: panne 0.15s steps(2) infinite;
+}
+
+@keyframes traverser {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes danser {
+  from {
+    transform: rotate(-15deg) translateY(0);
+  }
+  to {
+    transform: rotate(15deg) translateY(-12px);
+  }
+}
+
+@keyframes disco {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes panne {
+  50% {
+    opacity: 0.1;
+  }
+}
+
 @keyframes tomber {
   to {
     transform: translateY(110vh) rotate(360deg);
@@ -405,6 +485,13 @@
 @media (prefers-reduced-motion: reduce) {
   .flocon {
     display: none;
+  }
+
+  .traineau,
+  .lutin-danseur,
+  .mode-disco,
+  .mode-panne .ampoule {
+    animation: none;
   }
 
   .ampoule,

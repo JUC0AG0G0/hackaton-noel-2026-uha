@@ -18,8 +18,7 @@ describe('<Confidentialite />', () => {
 
   afterEach(cleanup);
 
-  it('explique les contributeurs GitHub et les droits RGPD', () => {
-    expect(section('Contributeurs affichés depuis GitHub').textContent).toContain('API publique de GitHub');
+  it('explique les droits RGPD', () => {
     expect(section('Tes droits').textContent).toContain('CNIL');
   });
 

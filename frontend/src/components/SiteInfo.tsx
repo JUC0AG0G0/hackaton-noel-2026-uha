@@ -1,5 +1,4 @@
 import { legalInfo } from '../legal-info';
-import Contributors from './Contributors';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'long',
@@ -7,7 +6,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Europe/Paris',
 });
 
-// Date de dernière mise en ligne, lien du dépôt et contributeurs
+// Date de dernière mise en ligne et lien du dépôt
 export default function SiteInfo() {
   return (
     <section>
@@ -17,7 +16,6 @@ export default function SiteInfo() {
           Code source sur GitHub
         </a>
       </p>
-      <Contributors />
     </section>
   );
 }

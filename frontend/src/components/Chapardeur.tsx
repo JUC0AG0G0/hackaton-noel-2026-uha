@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import GobeCadeaux from './GobeCadeaux';
 import SauveCadeaux from './SauveCadeaux';
+import { signalerSecret } from '../secrets';
 
 /** Première apparition, puis intervalle entre deux chutes, et durée d'une chute. */
 export const PREMIERE_APPARITION_MS = 10_000;
@@ -42,6 +43,7 @@ export default function Chapardeur() {
           onClick={() => {
             setVisible(false);
             setJeu(true);
+            signalerSecret('gobe-cadeaux');
           }}
         >
           <GobeCadeaux taille={72} />

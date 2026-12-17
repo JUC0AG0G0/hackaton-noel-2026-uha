@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { signalerSecret } from '../secrets';
 import Neige from './Neige';
 
 /** Le code secret : ↑ ↑ ↓ ↓ ← → ← → B A. */
@@ -16,6 +17,7 @@ export default function SurpriseDuPereNoel() {
       if (rang === CODE_SECRET.length) {
         rang = 0;
         setOuverte(true);
+        signalerSecret('papillote');
       }
     };
     window.addEventListener('keydown', ecouter);

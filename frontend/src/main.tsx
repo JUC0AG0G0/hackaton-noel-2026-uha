@@ -7,6 +7,9 @@ import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/700.css';
 import './index.css';
 import './noel.css';
+import { messageConsole } from './components/Secrets';
+
+messageConsole();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

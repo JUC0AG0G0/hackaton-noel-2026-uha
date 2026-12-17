@@ -9,7 +9,6 @@ describe('SiteInfo', () => {
   });
 
   it('affiche la date de mise en ligne et le lien du dépôt', () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     render(<SiteInfo />);
 
     expect(screen.getByText(/Dernière mise en ligne : 18 décembre 2026/)).toBeTruthy();

@@ -3,6 +3,7 @@ import Chapardeur from './Chapardeur';
 import Guirlande from './Guirlande';
 import Neige from './Neige';
 import PiedDePage from './PiedDePage';
+import Secrets from './Secrets';
 import SurpriseDuPereNoel from './SurpriseDuPereNoel';
 
 export default function Layout() {
@@ -17,6 +18,7 @@ export default function Layout() {
       </main>
       <PiedDePage />
       <SurpriseDuPereNoel />
+      <Secrets />
       {/* Chaque nouvelle page s'ouvre en haut ; « Précédent » retrouve la position quittée. */}
       <ScrollRestoration />
     </>

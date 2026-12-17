@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Chapardeur, { DUREE_PASSAGE_MS, INTERVALLE_APPARITION_MS, PREMIERE_APPARITION_MS } from './Chapardeur';
 import SauveCadeaux from './SauveCadeaux';
-import { aleaCrypto, DUREE_CADEAU_MS, DUREE_PARTIE_S, nouveauCadeau, verdict } from './sauveCadeaux';
+import { aleaCrypto, DUREE_CADEAU_MS, DUREE_PARTIE_S, nouveauCadeau, verdict } from './sauveCadeauxLogique';
 import Neige, { PERE_NOEL_TOUS_LES } from './Neige';
 
 const avancer = (ms: number) => act(() => vi.advanceTimersByTime(ms));

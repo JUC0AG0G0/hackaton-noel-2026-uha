@@ -104,14 +104,6 @@ export default function Confidentialite() {
         </ul>
       </Section>
 
-      <Section titre="Contributeurs affichés depuis GitHub">
-        <p className="m-0">
-          La page <Link to="/a-propos" className="underline">À propos</Link> affiche les contributeurs du projet :
-          leurs noms et photos sont chargés depuis l’API publique de GitHub, ce qui transmet ton adresse IP à
-          GitHub. La liste est gardée le temps de ta visite (stockage de session) pour ne pas la redemander.
-        </p>
-      </Section>
-
       <Section titre="Journaux et hébergement">
         <p className="m-0">
           Comme tout serveur web, l’hébergement enregistre des journaux techniques (adresse IP, date et heure, page demandée),
