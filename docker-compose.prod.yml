@@ -1,6 +1,7 @@
 # PROD : images buildées, sans Swagger ni pgAdmin, base non exposée.
 # Les valeurs viennent des secrets GitHub (injectés par la CI) :
 #   APP_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB (+ DB_SYNC facultatif, true par défaut)
+#   ADMIN_TOKEN facultatif : jeton de l'espace d'administration (/admin)
 # En local : APP_PORT=24817 POSTGRES_USER=hackathon POSTGRES_PASSWORD=test POSTGRES_DB=hackathon \
 #            docker compose -f docker-compose.prod.yml up -d --build
 name: hackathon-noel
@@ -33,6 +34,8 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?secret POSTGRES_PASSWORD manquant}
       DB_NAME: ${POSTGRES_DB:?secret POSTGRES_DB manquant}
       DB_SYNC: ${DB_SYNC:-true}
+      # Jeton de l'espace d'administration (secret GitHub) ; vide : administration désactivée
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       # Adresse publique du site (à renseigner une fois le domaine connu)
       SITE_URL: ${SITE_URL:-}
     depends_on:

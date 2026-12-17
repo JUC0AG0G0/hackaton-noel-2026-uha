@@ -45,6 +45,8 @@ services:
       DB_USER: hackathon
       DB_NAME: hackathon
       DB_SYNC: "true"
+      # Jeton de l'espace d'administration (/admin) en dev : « dev ». La prod utilise le secret ADMIN_TOKEN.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev}
       SITE_URL: http://localhost:5173
     ports:
       - "127.0.0.1:3000:3000"
