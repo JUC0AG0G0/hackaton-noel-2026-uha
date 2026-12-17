@@ -95,7 +95,7 @@ describe('espace membre', () => {
   it('adapte le champ réponse au cadenas et à l’anagramme, et reprend une énigme existante', () => {
     render(
       <FormulaireEnigme
-        enigme={{ type: 'qcm', scenario: 'S', question: 'Q', choix: ['a', 'b'], lettres: null, indice: null }}
+        enigme={{ type: 'qcm', scenario: 'S', question: 'Q', choix: ['a', 'b'], lettres: null, code: null, indice: null }}
         onEnregistre={vi.fn()}
       />,
     );
@@ -107,7 +107,7 @@ describe('espace membre', () => {
     fireEvent.change(screen.getByLabelText(/Le mot à retrouver/), { target: { value: 'sapin' } });
     expect((screen.getByLabelText(/Le mot à retrouver/) as HTMLInputElement).value).toBe('sapin');
     cleanup();
-    render(<FormulaireEnigme enigme={{ type: 'devinette', scenario: 'S', question: 'Q', choix: null, lettres: null, indice: 'i' }} onEnregistre={vi.fn()} />);
+    render(<FormulaireEnigme enigme={{ type: 'devinette', scenario: 'S', question: 'Q', choix: null, lettres: null, code: null, indice: 'i' }} onEnregistre={vi.fn()} />);
     expect((screen.getByLabelText(/Un indice/) as HTMLInputElement).value).toBe('i');
   });
 
@@ -162,7 +162,7 @@ describe('espace membre', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Réservé à l’administrateur');
   });
 
-  const enigmeBase = { type: 'devinette' as const, scenario: 'Au pôle', question: 'Qui ?', choix: null, lettres: null, indice: null, tentatives: 0, resolue: false };
+  const enigmeBase = { type: 'devinette' as const, scenario: 'Au pôle', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false };
 
   it('fait résoudre une devinette, avec indice après les échecs', async () => {
     m.repondre

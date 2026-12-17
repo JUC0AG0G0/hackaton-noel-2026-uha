@@ -5,7 +5,19 @@ import Message, { texteErreur, type Retour } from './Message';
 
 type Props = Readonly<{ enigme: EnigmePublique | null; onEnregistre: () => void }>;
 
-const VIDE: SaisieEnigme = { type: 'devinette', scenario: '', question: '', solution: '', choix: ['', ''], indice: '' };
+const VIDE: SaisieEnigme = { type: 'devinette', scenario: '', question: '', solution: '', choix: ['', ''], indice: '', decalage: 3 };
+
+/** Libellé du champ réponse selon la forme d'énigme. */
+export const LIBELLES_SOLUTION: Record<TypeEnigme, string> = {
+  devinette: 'La réponse',
+  qcm: 'La réponse',
+  anagramme: 'Le mot à retrouver',
+  cadenas: 'Le code (3 à 6 chiffres)',
+  cesar: 'Le message en clair (il sera chiffré automatiquement)',
+  morse: 'Le message en clair (il sera traduit en morse)',
+  rebus: 'La réponse au rébus',
+  'mot-mystere': 'Le mot mystère (un seul mot)',
+};
 
 function depuisExistante(enigme: EnigmePublique | null): SaisieEnigme {
   if (!enigme) return VIDE;
@@ -26,7 +38,12 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
   const enregistrer = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      await api.majEnigme({ ...saisie, choix: saisie.type === 'qcm' ? choix : undefined, indice: saisie.indice || undefined });
+      await api.majEnigme({
+        ...saisie,
+        choix: saisie.type === 'qcm' ? choix : undefined,
+        decalage: saisie.type === 'cesar' ? saisie.decalage : undefined,
+        indice: saisie.indice || undefined,
+      });
       setRetour({ type: 'ok', texte: 'Énigme enregistrée : elle restera secrète jusqu’au tirage 🔐' });
       onEnregistre();
     } catch (erreur) {
@@ -45,7 +62,7 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
 
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-2 font-bold">Forme de l’énigme</legend>
-        <div className="grid gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TYPES.map((type) => (
             <button
               key={type}
@@ -70,8 +87,14 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
         <textarea required maxLength={1000} rows={3} className="champ font-normal" value={saisie.scenario} onChange={(e) => maj({ scenario: e.target.value })} />
       </label>
       <label className="flex flex-col gap-1 font-bold">
-        La question
-        <input required maxLength={300} className="champ font-normal" value={saisie.question} onChange={(e) => maj({ question: e.target.value })} />
+        {saisie.type === 'rebus' ? 'Le rébus (une suite d’emojis)' : 'La question'}
+        <input
+          required
+          maxLength={300}
+          className={`champ font-normal ${saisie.type === 'rebus' ? 'text-2xl' : ''}`}
+          value={saisie.question}
+          onChange={(e) => maj({ question: e.target.value })}
+        />
       </label>
 
       {saisie.type === 'qcm' ? (
@@ -112,7 +135,7 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
         </fieldset>
       ) : (
         <label className="flex flex-col gap-1 font-bold">
-          {saisie.type === 'cadenas' ? 'Le code (3 à 6 chiffres)' : saisie.type === 'anagramme' ? 'Le mot à retrouver' : 'La réponse'}
+          {LIBELLES_SOLUTION[saisie.type]}
           <input
             required
             maxLength={100}
@@ -122,6 +145,21 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
             onChange={(e) => maj({ solution: e.target.value })}
           />
           <span className="text-sm font-normal">Les majuscules, accents et la ponctuation ne comptent pas.</span>
+        </label>
+      )}
+
+      {saisie.type === 'cesar' && (
+        <label className="flex flex-col gap-1 font-bold">
+          Décalage dans l’alphabet (1 à 25)
+          <input
+            required
+            type="number"
+            min={1}
+            max={25}
+            className="champ font-normal"
+            value={saisie.decalage ?? 3}
+            onChange={(e) => maj({ decalage: Number(e.target.value) })}
+          />
         </label>
       )}
 

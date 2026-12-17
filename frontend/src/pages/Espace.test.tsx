@@ -76,7 +76,7 @@ describe('<Espace />', () => {
       unMoi({
         membre: { ...unMoi().membre, estAdmin: false },
         famille: { ...unMoi().famille, statut: 'tiree', dateEvenement: jour },
-        enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, indice: null, tentatives: 0, resolue: false },
+        enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false },
         destinataire: { verrouille: true },
       }),
     );

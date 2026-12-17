@@ -48,6 +48,51 @@ export const MODELES: Record<TypeEnigme, { nom: string; description: string; exe
       indice: 'Le matin où l’on ouvre les cadeaux.',
     },
   },
+  cesar: {
+    nom: 'Message codé',
+    description: 'Chaque lettre a glissé dans l’alphabet (code de César).',
+    exemple: {
+      type: 'cesar',
+      scenario: 'Un pigeon voyageur s’est posé sur la cheminée avec un parchemin illisible. Les lutins murmurent que chaque lettre a avancé de quelques cases.',
+      question: 'Que dit le parchemin ?',
+      solution: 'Joyeux reveillon',
+      decalage: 3,
+      indice: 'Recule chaque lettre de trois rangs.',
+    },
+  },
+  morse: {
+    nom: 'Morse',
+    description: 'Des points et des traits à traduire.',
+    exemple: {
+      type: 'morse',
+      scenario: 'La guirlande du salon clignote toute seule : courte, longue, courte… Quelqu’un essaie de te parler.',
+      question: 'Quel mot la guirlande clignote-t-elle ?',
+      solution: 'Cadeau',
+      indice: 'Ce que tu trouveras sous le sapin.',
+    },
+  },
+  rebus: {
+    nom: 'Rébus emoji',
+    description: 'Une suite d’emojis à transformer en mot ou en expression.',
+    exemple: {
+      type: 'rebus',
+      scenario: 'Le lutin farceur a remplacé la carte de vœux par des autocollants. À toi de les lire à voix haute.',
+      question: '🧑‍🎄 + 🌙 + 🔔',
+      solution: 'Nuit de Noël',
+      indice: 'Le moment où passe le traîneau.',
+    },
+  },
+  'mot-mystere': {
+    nom: 'Mot mystère',
+    description: 'Seules la première et la dernière lettre sont visibles.',
+    exemple: {
+      type: 'mot-mystere',
+      scenario: 'La neige a recouvert l’étiquette du plus gros paquet. On ne devine plus que deux lettres.',
+      question: 'Ce qu’on accroche au sapin et qui fait tout scintiller.',
+      solution: 'Guirlande',
+      indice: 'Elle peut être lumineuse.',
+    },
+  },
 };
 
-export const TYPES: TypeEnigme[] = ['devinette', 'qcm', 'anagramme', 'cadenas'];
+export const TYPES: TypeEnigme[] = ['devinette', 'qcm', 'anagramme', 'cadenas', 'cesar', 'morse', 'rebus', 'mot-mystere'];

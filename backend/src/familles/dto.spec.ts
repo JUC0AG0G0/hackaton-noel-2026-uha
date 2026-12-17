@@ -15,6 +15,9 @@ describe('validation des entrées', () => {
   it('refuse un intérêt inconnu et un type d’énigme inconnu', async () => {
     expect(await validate(plainToInstance(PreferencesDto, { refus: [], interets: ['Licornes'] }))).not.toHaveLength(0);
     expect(await validate(plainToInstance(EnigmeDto, { type: 'sudoku', scenario: 's', question: 'q', solution: 'x' }))).not.toHaveLength(0);
+    const cesar = { type: 'cesar', scenario: 's', question: 'q', solution: 'noel' };
+    expect(await validate(plainToInstance(EnigmeDto, { ...cesar, decalage: 3 }))).toHaveLength(0);
+    expect(await validate(plainToInstance(EnigmeDto, { ...cesar, decalage: 30 }))).not.toHaveLength(0);
   });
 });
 

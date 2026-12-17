@@ -4,11 +4,14 @@ import {
   IsArray,
   IsDateString,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   IsUUID,
   Length,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
 import { INTERETS } from './interets';
@@ -82,6 +85,13 @@ export class EnigmeDto {
   @IsString({ each: true })
   @MaxLength(100, { each: true })
   choix?: string[];
+
+  @ApiPropertyOptional({ description: 'Décalage du code de César (1 à 25)' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(25)
+  decalage?: number;
 
   @ApiPropertyOptional({ description: 'Affiché après plusieurs mauvaises réponses' })
   @IsOptional()

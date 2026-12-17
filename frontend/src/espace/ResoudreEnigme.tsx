@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api, type Moi } from '../api';
+import CodeADecoder from './CodeADecoder';
 import Message, { texteErreur, type Retour } from './Message';
 
 type Props = Readonly<{ enigme: NonNullable<Moi['enigmeAResoudre']>; onResolue: () => void }>;
@@ -38,7 +39,9 @@ export default function ResoudreEnigme({ enigme, onResolue }: Props) {
       ) : (
         <>
           <p className="m-0 italic">{enigme.scenario}</p>
-          <p className="m-0 text-lg font-bold">{enigme.question}</p>
+          <p className={`m-0 font-bold ${enigme.type === 'rebus' ? 'text-4xl' : 'text-lg'}`}>{enigme.question}</p>
+
+          {enigme.code && <CodeADecoder type={enigme.type} code={enigme.code} />}
 
           {enigme.lettres && (
             <p className="m-0 flex flex-wrap gap-1" aria-label={`Lettres mélangées : ${enigme.lettres}`}>
