@@ -10,12 +10,13 @@ export default function Layout() {
     <>
       <Guirlande />
       <Neige />
+      {/* Même plan que la neige : derrière le contenu */}
+      <Chapardeur />
       <main className="relative">
         <Outlet />
       </main>
       <PiedDePage />
       <SurpriseDuPereNoel />
-      <Chapardeur />
       {/* Chaque nouvelle page s'ouvre en haut ; « Précédent » retrouve la position quittée. */}
       <ScrollRestoration />
     </>

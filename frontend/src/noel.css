@@ -39,6 +39,15 @@
     border-block: 4px solid var(--or);
   }
 
+  /* Le fond de page laisse passer les clics vers le décor (le Gobe-Cadeaux) entre les cartes et sur les côtés */
+  main {
+    pointer-events: none;
+  }
+
+  main > * > * {
+    pointer-events: auto;
+  }
+
   h1,
   h2,
   h3 {
@@ -209,11 +218,10 @@
     filter: drop-shadow(0 3px 0 rgb(0 0 0 / 30%));
   }
 
-  /* Le Gobe-Cadeaux tombe avec la neige en se balançant ; lui, on peut l'attraper */
+  /* Le Gobe-Cadeaux tombe avec la neige en se balançant, derrière le contenu ; lui, on peut l'attraper */
   .chapardeur {
     position: fixed;
     top: -110px;
-    z-index: 30;
     padding: 0;
     border: 0;
     background: transparent;
