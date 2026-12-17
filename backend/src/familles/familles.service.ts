@@ -11,7 +11,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomInt } from 'crypto';
 import { In, IsNull, LessThan, Repository } from 'typeorm';
-import { dateOuverture, noelSuivant } from '../cadeaux/ouverture';
+import { dateOuverture, estOuvert, noelSuivant } from '../cadeaux/ouverture';
 import { aujourdhui } from '../common/dates';
 import {
   erreurSaisie,
@@ -60,7 +60,8 @@ export type VueMoi = {
   /** L'énigme de son père Noël (après le tirage), sans le nom de ce dernier. */
   enigmeAResoudre: (EnigmePublique & { indice: string | null; tentatives: number; resolue: boolean }) | null;
   /** À qui il offre : verrouillé tant que son destinataire n'a pas résolu son énigme. */
-  destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
+  /** Connu dès le tirage : l'énigme se joue à l'ouverture des cadeaux. */
+  destinataire: null | { prenom: string; interets: string[] };
 };
 
 export type InfosInvitation = Pick<Famille, 'nom' | 'evenement' | 'dateEvenement'> & { ouverte: boolean };
@@ -68,8 +69,6 @@ export type InfosInvitation = Pick<Famille, 'nom' | 'evenement' | 'dateEvenement
 export type EtatFamille = {
   /** Code du lien commun à partager à toute la famille. */
   codeInvitation: string;
-  /** Un canal Slack est branché (l'adresse du webhook n'est jamais renvoyée). */
-  slackConnecte: boolean;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean; joignable: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
@@ -115,7 +114,6 @@ export class FamillesService {
     this.exigerInscriptions(admin);
     const jeton = await this.inscrire(admin.famille, dto.prenom, false);
     const membre = await this.membres.findOne({ where: { jetonHash: hacherJeton(jeton) } });
-    await this.annoncerArrivee(admin.famille, membre!.prenom);
     return { id: membre!.id, prenom: membre!.prenom, jeton };
   }
 
@@ -145,7 +143,6 @@ export class FamillesService {
     const deja = (await this.membresDe(famille.id)).some((m) => normaliserPrenom(m.prenom) === normaliserPrenom(prenom));
     if (deja) throw new ConflictException(`Quelqu’un s’appelle déjà « ${prenom.trim()} » dans cette famille : ajoute une initiale`);
     const jeton = await this.inscrire(famille, prenom, false);
-    await this.annoncerArrivee(famille, prenom.trim());
     return { jeton };
   }
 
@@ -185,7 +182,8 @@ export class FamillesService {
       famille: { id, nom, evenement, dateEvenement, statut, ouvertureLe: dateOuverture(membre.famille).toISOString() },
       autres: tous.filter((m) => m.id !== membre.id).map((m) => ({ id: m.id, prenom: m.prenom })),
       interetsPossibles: INTERETS,
-      enigmeAResoudre: pereNoel?.enigme
+      // L'énigme du père Noël n'est dévoilée qu'à l'heure d'ouverture : la résoudre ouvre le cadeau.
+      enigmeAResoudre: pereNoel?.enigme && estOuvert(membre.famille)
         ? {
             ...versPublique(pereNoel.enigme),
             indice: membre.tentatives >= SEUIL_INDICE ? pereNoel.enigme.indice : null,
@@ -193,7 +191,7 @@ export class FamillesService {
             resolue: pereNoel.enigmeResolue,
           }
         : null,
-      destinataire: this.vueDestinataire(membre, destinataire),
+      destinataire: destinataire ? { prenom: destinataire.prenom, interets: destinataire.interets } : null,
     };
   }
 
@@ -220,12 +218,11 @@ export class FamillesService {
   async repondre(membre: Membre, reponse: string): Promise<{ correct: boolean; tentatives: number; indice: string | null }> {
     const pereNoel = (await this.membresDe(membre.famille.id)).find((m) => m.destinataireId === membre.id);
     if (!pereNoel?.enigme) throw new ConflictException("Le tirage n'a pas encore eu lieu");
+    if (!estOuvert(membre.famille)) throw new ConflictException('Patience : l’énigme se débloque à l’ouverture des cadeaux');
     if (pereNoel.enigmeResolue) return { correct: true, tentatives: membre.tentatives, indice: null };
     if (verifierReponse(reponse, pereNoel.enigme)) {
       await this.membres.update({ id: pereNoel.id }, { enigmeResolue: true });
-      const tous = await this.membresDe(membre.famille.id);
-      const trouves = tous.filter((m) => m.enigmeResolue || m.id === pereNoel.id).length;
-      await this.notifier.destinataireRevele(pereNoel, membre.famille, trouves, tous.length);
+      await this.notifier.destinataireRevele(pereNoel, membre.famille);
       return { correct: true, tentatives: membre.tentatives, indice: null };
     }
     const tentatives = membre.tentatives + 1;
@@ -243,7 +240,6 @@ export class FamillesService {
     const codeInvitation = admin.famille.codeInvitation ?? (await this.changerLienFamille(admin)).codeInvitation;
     return {
       codeInvitation,
-      slackConnecte: !!admin.famille.slackWebhook,
       membres: tous.map((m) => ({
         id: m.id,
         prenom: m.prenom,
@@ -278,20 +274,14 @@ export class FamillesService {
     if (propre && propre !== membre.email) await this.notifier.bienvenue({ ...membre, email: propre }, membre.famille);
   }
 
-  /** Branche (ou débranche) le canal Slack du groupe ; un message de test vérifie le webhook. */
-  async majSlack(admin: Membre, webhook: string | null): Promise<void> {
-    this.exigerAdmin(admin);
-    if (webhook && !(await this.notifier.connecterSlack(admin.famille, webhook))) {
-      throw new BadRequestException('Slack refuse ce webhook : vérifie l’adresse copiée');
-    }
-    await this.familles.update({ id: admin.famille.id }, { slackWebhook: webhook || null });
-  }
-
   /** Relance ceux qui font attendre le groupe : énigme pas écrite, ou énigme de leur père Noël pas résolue. */
   async relancer(admin: Membre): Promise<{ relances: number }> {
     this.exigerAdmin(admin);
     const tous = await this.membresDe(admin.famille.id);
     const avantTirage = admin.famille.statut === 'inscriptions';
+    if (!avantTirage && !estOuvert(admin.famille)) {
+      throw new ConflictException('Les énigmes se débloquent à l’ouverture des cadeaux : rien à relancer pour l’instant');
+    }
     const enAttente = avantTirage
       ? tous.filter((m) => !m.enigme)
       : tous.filter((m) => tous.some((p) => p.destinataireId === m.id && !p.enigmeResolue));
@@ -334,11 +324,6 @@ export class FamillesService {
     return jeton;
   }
 
-  private async annoncerArrivee(famille: Famille, prenom: string): Promise<void> {
-    const total = (await this.membresDe(famille.id)).length;
-    await this.notifier.arrivee(famille, prenom, total);
-  }
-
   private async familleParCode(code: string): Promise<Famille> {
     const famille = await this.familles.findOne({ where: { codeInvitation: code } });
     if (!famille) throw new NotFoundException('Ce lien d’invitation n’existe pas ou a été changé');
@@ -353,11 +338,6 @@ export class FamillesService {
     return new Map(tous.map((m) => [m.id, new Set(m.refus)]));
   }
 
-  private vueDestinataire(membre: Membre, destinataire?: Membre): VueMoi['destinataire'] {
-    if (!destinataire) return null;
-    if (!membre.enigmeResolue) return { verrouille: true };
-    return { verrouille: false, prenom: destinataire.prenom, interets: destinataire.interets };
-  }
 
   private raisonDeBlocage(admin: Membre, tous: Membre[], bloques: number): string | null {
     if (admin.famille.statut !== 'inscriptions') return 'Le tirage a déjà eu lieu';

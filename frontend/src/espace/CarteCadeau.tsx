@@ -48,7 +48,9 @@ export default function CarteCadeau({ cadeaux, destinataire, onChangement }: Pro
       {cadeaux.recu && (
         <div className="rounded-xl bg-white/70 p-3">
           <p className="m-0 font-bold">🎁 Un cadeau t’attend sous le sapin !</p>
-          {cadeaux.recu.disponible ? (
+          {cadeaux.recu.disponible && !cadeaux.recu.enigmeResolue ? (
+            <p className="m-0 text-sm">🔒 Résous l’énigme de ton père Noël pour l’ouvrir.</p>
+          ) : cadeaux.recu.disponible ? (
             <Link to="/deballage" className="bouton bouton-or mt-2 no-underline">
               {cadeaux.recu.ouvert ? 'Revoir mon cadeau' : 'Déballer mon cadeau'}
             </Link>
@@ -116,7 +118,7 @@ export default function CarteCadeau({ cadeaux, destinataire, onChangement }: Pro
           )}
         </>
       ) : (
-        !cadeaux.recu && <p className="m-0">Dès que ton destinataire aura résolu ton énigme, tu pourras lui déposer un cadeau ici.</p>
+        !cadeaux.recu && <p className="m-0">Le tirage n’a pas encore attribué de destinataire.</p>
       )}
       <Message retour={retour} />
     </section>

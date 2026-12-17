@@ -8,10 +8,10 @@ import Rejoindre from './Rejoindre';
 
 vi.mock('../api', async (original) => {
   const reel = await original<typeof import('../api')>();
-  return { ...reel, api: { cadeaux: vi.fn(), ouvrirCadeau: vi.fn(), fichierCadeau: vi.fn() } };
+  return { ...reel, api: { cadeaux: vi.fn(), ouvrirCadeau: vi.fn(), fichierCadeau: vi.fn(), moi: vi.fn(), repondre: vi.fn() } };
 });
 const m = vi.mocked(api);
-const pret = { ouvertureLe: '2000-01-01T00:00:00.000Z', envoye: null, recu: { disponible: true, ouvert: false } };
+const pret = { ouvertureLe: '2000-01-01T00:00:00.000Z', envoye: null, recu: { disponible: true, ouvert: false, enigmeResolue: true } };
 
 function afficher() {
   render(
@@ -28,6 +28,28 @@ describe('<Deballage />', () => {
     URL.revokeObjectURL = vi.fn();
   });
   afterEach(cleanup);
+
+  it('fait résoudre l’énigme du père Noël avant de laisser déballer', async () => {
+    const enigme = { type: 'devinette' as const, scenario: 'Il fait froid', question: 'Qui vit au pôle ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false };
+    m.cadeaux.mockResolvedValueOnce({ ...pret, recu: { ...pret.recu, enigmeResolue: false } }).mockResolvedValue(pret);
+    m.moi.mockResolvedValueOnce({ enigmeAResoudre: enigme } as never);
+    m.repondre.mockResolvedValue({ correct: true, tentatives: 0, indice: null });
+    afficher();
+    expect(await screen.findByText('Qui vit au pôle ?')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /déballer le cadeau/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Ta réponse'), { target: { value: 'Le père Noël' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Proposer' }));
+    expect(await screen.findByRole('button', { name: /déballer le cadeau/ })).toBeTruthy();
+    expect(m.repondre).toHaveBeenCalledWith('Le père Noël');
+  });
+
+  it('reste sur le paquet fermé si l’énigme ne se charge pas', async () => {
+    m.cadeaux.mockResolvedValue({ ...pret, recu: { ...pret.recu, enigmeResolue: false } });
+    m.moi.mockRejectedValueOnce(new Error('réseau'));
+    afficher();
+    await waitFor(() => expect(m.moi).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: /déballer le cadeau/ })).toBeNull();
+  });
 
   it('déballe une image, sans dire qui l’a offerte', async () => {
     m.cadeaux.mockResolvedValue(pret);
@@ -59,7 +81,7 @@ describe('<Deballage />', () => {
   });
 
   it('montre le compte à rebours, l’absence de cadeau et les erreurs', async () => {
-    m.cadeaux.mockResolvedValueOnce({ ...pret, ouvertureLe: '2999-12-24T23:00:00.000Z', recu: { disponible: false, ouvert: false } });
+    m.cadeaux.mockResolvedValueOnce({ ...pret, ouvertureLe: '2999-12-24T23:00:00.000Z', recu: { disponible: false, ouvert: false, enigmeResolue: true } });
     afficher();
     expect(await screen.findByRole('heading', { name: /Ton cadeau s’ouvre dans/ })).toBeTruthy();
     cleanup();

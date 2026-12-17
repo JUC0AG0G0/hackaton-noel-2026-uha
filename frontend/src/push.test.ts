@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from './api';
-import { activerPush, desactiverPush, etatPush, pushPossible, versOctets } from './push';
+import { activerPush, activerPushAuto, desactiverPush, etatPush, pushPossible, versOctets } from './push';
 
 vi.mock('./api', async (original) => {
   const reel = await original<typeof import('./api')>();
@@ -56,5 +56,39 @@ describe('notifications web (push)', () => {
     expect(await activerPush()).toBe('refuse');
     m.clePush.mockResolvedValue({ cle: null });
     expect(await etatPush()).toBe('indisponible');
+  });
+
+  it('s’abonne tout seul à l’entrée dans un espace', async () => {
+    expect(await activerPushAuto()).toBe('indisponible');
+    m.clePush.mockResolvedValue({ cle: 'AQID' });
+    installerNavigateur('default');
+    expect(await activerPushAuto()).toBe('active');
+    installerNavigateur('granted');
+    expect(await activerPushAuto()).toBe('active');
+    expect(m.abonnerPush).toHaveBeenCalledTimes(2);
+    installerNavigateur('denied');
+    expect(await activerPushAuto()).toBe('refuse');
+  });
+
+  it('attend le premier geste si le navigateur l’exige', async () => {
+    m.clePush.mockResolvedValue({ cle: 'AQID' });
+    const { pushManager } = installerNavigateur('default');
+    const demande = vi.mocked(Notification.requestPermission);
+    demande.mockRejectedValueOnce(new Error('geste requis')).mockResolvedValueOnce('granted');
+    expect(await activerPushAuto()).toBe('desactive');
+    window.dispatchEvent(new Event('pointerdown'));
+    await vi.waitFor(() => expect(pushManager.subscribe).toHaveBeenCalled());
+    window.dispatchEvent(new Event('keydown'));
+    expect(demande).toHaveBeenCalledTimes(2);
+    // Fenêtre fermée sans répondre : on ne redemande pas tout de suite
+    demande.mockResolvedValueOnce('default');
+    expect(await activerPushAuto()).toBe('desactive');
+    window.dispatchEvent(new Event('keydown'));
+    // Refusé dans la fenêtre : on n'insiste pas
+    vi.mocked(Notification.requestPermission).mockImplementationOnce(async () => {
+      Object.assign(Notification, { permission: 'denied' });
+      return 'denied';
+    });
+    expect(await activerPushAuto()).toBe('refuse');
   });
 });

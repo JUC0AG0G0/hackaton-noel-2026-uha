@@ -6,8 +6,8 @@
 #   APP_SECRET : clé qui chiffre les liens personnels envoyés par e-mail et notification
 #   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM facultatifs : envoi des e-mails (voir docs/notifications.md)
 #   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT facultatifs : notifications web
-#   S3_ACCESS_KEY, S3_SECRET_KEY : identifiants du stockage RustFS local (cadeaux en images et vidéos) ; sans eux, seuls les liens sont offerts
-#   S3_ENDPOINT facultatif : un S3 externe à la place du stockage local
+#   Cadeaux en images et vidéos : rangés dans le volume « fichiers-cadeaux » du serveur, rien à configurer
+#   S3_ENDPOINT, S3_ACCESS_KEY, S3_SECRET_KEY facultatifs : un S3 externe à la place du disque
 # En local : APP_PORT=24817 POSTGRES_USER=hackathon POSTGRES_PASSWORD=test POSTGRES_DB=hackathon \
 #            docker compose -f docker-compose.prod.yml up -d --build
 name: hackathon-noel
@@ -53,30 +53,18 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
-      S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
+      STOCKAGE_DOSSIER: /app/stockage
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_BUCKET: ${S3_BUCKET:-cadeaux}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+    # Cadeaux envoyés (images, vidéos) : privés, servis uniquement par l'API
+    volumes:
+      - fichiers-cadeaux:/app/stockage
     depends_on:
       db:
         condition: service_healthy
-      rustfs:
-        condition: service_started
-
-  # Stockage privé des cadeaux (images, vidéos) : jamais exposé, tout passe par l'API
-  # (RustFS : stockage compatible S3, successeur libre de MinIO dont les images ont été retirées)
-  rustfs:
-    image: rustfs/rustfs:latest
-    restart: unless-stopped
-    environment:
-      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-stockage-desactive}
-      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-stockage-desactive-sans-secret}
-      RUSTFS_VOLUMES: /data
-      RUSTFS_ADDRESS: 0.0.0.0:9000
-      RUSTFS_CONSOLE_ENABLE: "false"
-    volumes:
-      - cadeaux:/data
 
   frontend:
     build:
@@ -92,4 +80,4 @@ services:
 
 volumes:
   pgdata:
-  cadeaux:
+  fichiers-cadeaux:

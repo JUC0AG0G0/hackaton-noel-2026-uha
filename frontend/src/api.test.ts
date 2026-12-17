@@ -41,7 +41,6 @@ describe('client API', () => {
     await api.clePush();
     await api.abonnerPush({ endpoint: 'e' });
     await api.desabonnerPush('e');
-    await api.majSlack(null);
     await api.relancer();
     await api.cadeaux();
     await api.retirerCadeau();
@@ -60,7 +59,6 @@ describe('client API', () => {
       'GET /api/push/cle',
       'POST /api/moi/push',
       'DELETE /api/moi/push',
-      'PUT /api/famille/slack',
       'POST /api/famille/relance',
       'GET /api/moi/cadeaux',
       'DELETE /api/moi/cadeau',

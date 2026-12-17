@@ -17,7 +17,6 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId,
   const [prenom, setPrenom] = useState('');
   const [invitation, setInvitation] = useState<{ prenom: string; lien: string } | null>(null);
   const [retour, setRetour] = useState<Retour>(null);
-  const [webhook, setWebhook] = useState('');
   const [ouverture, setOuverture] = useState(() => (ouvertureLe ? versChampDate(ouvertureLe) : ''));
   // La date arrive avec les cadeaux, parfois après le premier affichage
   useEffect(() => {
@@ -62,14 +61,6 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId,
       setInvitation({ prenom: membre.prenom, lien: lienInvitation(membre.jeton) });
     }, 'Lien remplacé : l’ancien ne fonctionne plus, envoie le nouveau');
 
-  const brancherSlack = (e: FormEvent) => {
-    e.preventDefault();
-    void agir(async () => {
-      await api.majSlack(webhook.trim());
-      setWebhook('');
-    }, 'Canal Slack branché : un message de test vient d’y être posté 🎄');
-  };
-
   const relancer = () =>
     void agir(async () => {
       const { relances } = await api.relancer();
@@ -91,7 +82,7 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId,
 
       {tiree && etat && (
         <p className="m-0 font-bold">
-          Progression : {etat.membres.filter((m) => m.aDecouvert).length} / {etat.membres.length} pères Noël ont découvert leur destinataire
+          Progression : {etat.membres.filter((m) => m.aDecouvert).length} / {etat.membres.length} énigmes résolues à l’ouverture
         </p>
       )}
 
@@ -148,8 +139,8 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId,
                   <span className="sr-only">
                     {tiree
                       ? m.aDecouvert
-                        ? ' : a découvert son destinataire'
-                        : ' : attend que son énigme soit résolue'
+                        ? ' : son énigme a été résolue'
+                        : ' : son énigme n’est pas encore résolue'
                       : m.pret
                         ? ' : énigme prête'
                         : ' : énigme en attente'}
@@ -223,26 +214,16 @@ export default function PanneauAdmin({ tiree = false, ouvertureLe = null, moiId,
       {etat && (
         <div className="flex flex-col gap-2 rounded-xl bg-white/70 p-3">
           <p className="m-0 font-bold">📣 Prévenir le groupe</p>
-          <button type="button" className="bouton bouton-or self-start" onClick={relancer}>
+          <button
+            type="button"
+            className="bouton bouton-or self-start"
+            onClick={relancer}
+            disabled={tiree && !!ouvertureLe && new Date(ouvertureLe).getTime() > Date.now()}
+            title={tiree ? 'Les énigmes se débloquent à l’ouverture des cadeaux' : undefined}
+          >
             {tiree ? 'Relancer ceux qui n’ont pas résolu leur énigme' : 'Relancer ceux qui n’ont pas écrit leur énigme'}
           </button>
           <p className="m-0 text-sm">Par e-mail (📬) et notification, avec leur lien personnel.</p>
-          {etat.slackConnecte ? (
-            <p className="m-0 flex flex-wrap items-center gap-2">
-              ✅ Canal Slack branché : arrivées, tirage et avancement y sont annoncés.
-              <button type="button" className="border-0 bg-transparent p-0 text-sm underline" onClick={() => void agir(() => api.majSlack(null), 'Canal Slack débranché')}>
-                Débrancher
-              </button>
-            </p>
-          ) : (
-            <form className="flex flex-wrap items-end gap-2" onSubmit={brancherSlack}>
-              <label className="flex grow flex-col gap-1 text-sm font-bold">
-                Webhook Slack du canal (facultatif)
-                <input required type="url" className="champ font-normal" placeholder="https://hooks.slack.com/services/…" value={webhook} onChange={(e) => setWebhook(e.target.value)} />
-              </label>
-              <button type="submit" className="bouton">Brancher Slack</button>
-            </form>
-          )}
         </div>
       )}
       <Message retour={retour} />

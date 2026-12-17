@@ -48,9 +48,15 @@ describe('<CarteCadeau />', () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
 
-  it('attend la révélation avant de proposer un cadeau', () => {
+  it('garde le cadeau fermé tant que l’énigme n’est pas résolue', () => {
+    afficher({ ...vide, recu: { disponible: true, ouvert: false, enigmeResolue: false } }, null);
+    expect(screen.getByText(/Résous l’énigme de ton père Noël pour l’ouvrir/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Déballer/ })).toBeNull();
+  });
+
+  it('attend le tirage avant de proposer un cadeau', () => {
     afficher(vide, null);
-    expect(screen.getByText(/Dès que ton destinataire aura résolu/)).toBeTruthy();
+    expect(screen.getByText(/pas encore attribué/)).toBeTruthy();
   });
 
   it('dépose un lien avec un petit mot, puis signale une erreur', async () => {
@@ -98,13 +104,13 @@ describe('<CarteCadeau />', () => {
   });
 
   it('annonce le cadeau reçu, fermé puis prêt à déballer', () => {
-    afficher({ ...vide, recu: { disponible: false, ouvert: false } }, null);
+    afficher({ ...vide, recu: { disponible: false, ouvert: false, enigmeResolue: true } }, null);
     expect(screen.getByText(/Interdit de secouer/)).toBeTruthy();
     cleanup();
-    afficher({ ...vide, recu: { disponible: true, ouvert: false } }, null);
+    afficher({ ...vide, recu: { disponible: true, ouvert: false, enigmeResolue: true } }, null);
     expect(screen.getByRole('link', { name: 'Déballer mon cadeau' }).getAttribute('href')).toBe('/deballage');
     cleanup();
-    afficher({ ...vide, recu: { disponible: true, ouvert: true } }, null);
+    afficher({ ...vide, recu: { disponible: true, ouvert: true, enigmeResolue: true } }, null);
     expect(screen.getByRole('link', { name: 'Revoir mon cadeau' })).toBeTruthy();
   });
 });

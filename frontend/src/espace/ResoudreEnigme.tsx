@@ -5,7 +5,7 @@ import Message, { texteErreur, type Retour } from './Message';
 
 type Props = Readonly<{ enigme: NonNullable<Moi['enigmeAResoudre']>; onResolue: () => void }>;
 
-/** L'énigme écrite par son père Noël : la résoudre lui révèle à qui il offre. */
+/** À l'ouverture des cadeaux : résoudre l'énigme écrite par son père Noël déverrouille son cadeau. */
 export default function ResoudreEnigme({ enigme, onResolue }: Props) {
   const [reponse, setReponse] = useState('');
   const [indice, setIndice] = useState(enigme.indice);
@@ -34,10 +34,11 @@ export default function ResoudreEnigme({ enigme, onResolue }: Props) {
       <h2 id="titre-resoudre" className="m-0 text-2xl text-[var(--houx)]">🧩 L’énigme de ton père Noël</h2>
       {enigme.resolue ? (
         <p role="status" className="m-0 text-lg font-bold text-green-800">
-          Bravo, énigme résolue ! Ton père Noël sait maintenant qu’il doit te gâter.
+          Bravo, énigme résolue ! Ton cadeau est déverrouillé 🔓
         </p>
       ) : (
         <>
+          <p className="m-0 font-bold">C’est l’heure ! Résous l’énigme de ton père Noël pour ouvrir ton cadeau.</p>
           <p className="m-0 italic">{enigme.scenario}</p>
           <p className={`m-0 font-bold ${enigme.type === 'rebus' ? 'text-4xl' : 'text-lg'}`}>{enigme.question}</p>
 

@@ -16,9 +16,10 @@ export default function Toasts({ toasts, onFermer }: Readonly<{ toasts: Toast[];
   return (
     <div role="status" aria-live="polite" className="fixed right-3 bottom-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-2">
       {toasts.map((t) => (
-        <div key={t.id} className="carte flex items-start justify-between gap-2 border-[var(--or)] p-3 shadow-lg">
-          <p className="m-0 font-semibold">{t.texte}</p>
-          <button type="button" aria-label="Fermer la notification" className="border-0 bg-transparent text-lg leading-none" onClick={() => onFermer(t.id)}>
+        <div key={t.id} className="toast">
+          <span aria-hidden="true" className="text-2xl leading-none">🔔</span>
+          <p className="m-0 flex-1 font-bold">{t.texte}</p>
+          <button type="button" aria-label="Fermer la notification" className="cursor-pointer border-0 bg-transparent p-0 text-2xl leading-none text-[var(--houx)]" onClick={() => onFermer(t.id)}>
             ×
           </button>
         </div>

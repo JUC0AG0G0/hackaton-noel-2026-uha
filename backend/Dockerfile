@@ -12,6 +12,8 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY --from=build /app/dist ./dist
+# Dossier des cadeaux envoyés (volume en prod), accessible en écriture à l'utilisateur « node »
+RUN mkdir -p /app/stockage && chown node:node /app/stockage
 EXPOSE 3000
 # L'image node fournit l'utilisateur non privilégié « node »
 USER node

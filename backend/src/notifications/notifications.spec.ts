@@ -7,19 +7,17 @@ import type { Membre } from '../familles/membre.entity';
 import type { Abonnement } from './abonnement.entity';
 import { CoffreJetons } from './coffre-jetons';
 import { CourrielService } from './courriel.service';
-import { annonces, courrielHtml, courrielTexte, messages } from './messages';
+import { courrielHtml, courrielTexte, messages } from './messages';
 import { NotificationsModule } from './notifications.module';
 import { NotificationsService } from './notifications.service';
 import { PushService } from './push.service';
-import { SlackService } from './slack.service';
 
 const envoyerMail = vi.fn();
 vi.mock('nodemailer', () => ({ createTransport: vi.fn(() => ({ sendMail: envoyerMail })) }));
 const envoyerPush = vi.fn();
 vi.mock('web-push', () => ({ setVapidDetails: vi.fn(), sendNotification: (...args: unknown[]) => envoyerPush(...args) }));
 
-const WEBHOOK = 'https://hooks.slack.com/services/T0/B0/abcdefghij';
-const famille = { id: 'f', nom: 'Les lutins', slackWebhook: WEBHOOK } as Famille;
+const famille = { id: 'f', nom: 'Les lutins' } as Famille;
 
 describe('CoffreJetons', () => {
   it('chiffre le jeton et reconstruit le lien personnel', () => {
@@ -44,17 +42,12 @@ describe('CoffreJetons', () => {
 });
 
 describe('messages', () => {
-  it('rédige des e-mails personnels et des annonces publiques sans lien', () => {
+  it('rédige des e-mails personnels', () => {
     const m = messages.tirage('Bob', 'Les lutins');
     expect(courrielTexte(m, 'https://x/rejoindre/j')).toContain('https://x/rejoindre/j');
     expect(courrielHtml({ ...m, sujet: '<b>' }, 'https://x?a=1&b=2')).toContain('&lt;b&gt;');
     expect(courrielHtml(m, 'https://x?a=1&b=2')).toContain('a=1&amp;b=2');
     for (const fabrique of Object.values(messages)) expect((fabrique as (a: string, b: string, c: string) => { sujet: string })('Bob', 'G', 'le 25').sujet).toBeTruthy();
-    expect(annonces.progression('G', 2, 3)).toContain('2/3');
-    expect(annonces.progression('G', 3, 3)).toContain('Tous');
-    expect(annonces.relance('G', ['Bob'], true)).toContain('Bob');
-    expect(annonces.relance('G', ['Bob'], false)).toContain('1 énigme');
-    expect(annonces.connexion('G') + annonces.arrivee('Bob', 'G', 2) + annonces.tirage('G', 3)).not.toContain('rejoindre/');
   });
 });
 
@@ -127,67 +120,39 @@ describe('PushService', () => {
   });
 });
 
-describe('SlackService', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
-  it('poste seulement vers un webhook Slack et survit aux erreurs', async () => {
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, status: 404 }).mockRejectedValueOnce(new Error('dns')).mockRejectedValueOnce('x');
-    vi.stubGlobal('fetch', fetchMock);
-    const slack = new SlackService();
-    expect(await slack.poster(null, 'x')).toBe(false);
-    expect(await slack.poster('https://evil.test/hook', 'x')).toBe(false);
-    expect(await slack.poster(WEBHOOK, 'Ho ho')).toBe(true);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ text: 'Ho ho' });
-    expect(await slack.poster(WEBHOOK, 'x')).toBe(false);
-    expect(await slack.poster(WEBHOOK, 'x')).toBe(false);
-    expect(await slack.poster(WEBHOOK, 'x')).toBe(false);
-  });
-});
-
 describe('NotificationsService', () => {
   function service() {
     const coffre = { lienPersonnel: vi.fn((c: string | null) => `lien:${c}`) } as unknown as CoffreJetons;
     const courriel = { envoyer: vi.fn() };
     const push = { envoyer: vi.fn() };
-    const slack = { poster: vi.fn().mockResolvedValue(true) };
-    const svc = new NotificationsService(coffre, courriel as unknown as CourrielService, push as unknown as PushService, slack as unknown as SlackService);
-    return { svc, courriel, push, slack };
+    const svc = new NotificationsService(coffre, courriel as unknown as CourrielService, push as unknown as PushService);
+    return { svc, courriel, push };
   }
   const bob = { id: 'b', prenom: 'Bob', email: 'bob@x.fr', jetonChiffre: 'cb' };
   const zoe = { id: 'z', prenom: 'Zoé', email: null, jetonChiffre: 'cz' };
 
-  it('envoie e-mail et notification avec le lien personnel, et annonce dans Slack', async () => {
-    const { svc, courriel, push, slack } = service();
+  it('envoie e-mail et notification avec le lien personnel', async () => {
+    const { svc, courriel, push } = service();
     await svc.tirage(famille, [bob, zoe]);
     expect(courriel.envoyer).toHaveBeenCalledTimes(1);
     expect(courriel.envoyer.mock.calls[0][0]).toBe('bob@x.fr');
     expect(courriel.envoyer.mock.calls[0][2]).toContain('lien:cb');
     expect(push.envoyer).toHaveBeenCalledWith('z', expect.objectContaining({ lien: 'lien:cz' }));
-    expect(slack.poster).toHaveBeenCalledWith(WEBHOOK, expect.stringContaining('Le tirage'));
-    expect(slack.poster.mock.calls[0][1]).not.toContain('lien:');
   });
 
-  it('couvre la bienvenue, les arrivées, les révélations, les relances et le test Slack', async () => {
-    const { svc, courriel, push, slack } = service();
+  it('couvre la bienvenue, les révélations, les relances', async () => {
+    const { svc, courriel, push } = service();
     await svc.bienvenue(bob, famille);
     expect(courriel.envoyer).toHaveBeenCalledTimes(1);
     expect(push.envoyer).not.toHaveBeenCalled();
-    await svc.arrivee(famille, 'Zoé', 4);
-    await svc.destinataireRevele(bob, famille, 1, 4);
+    await svc.destinataireRevele(bob, famille);
     await svc.relance(famille, [zoe], true);
     await svc.relance(famille, [zoe], false);
-    expect(await svc.connecterSlack(famille, WEBHOOK)).toBe(true);
-    expect(slack.poster).toHaveBeenCalledTimes(5);
     expect(push.envoyer).toHaveBeenCalledTimes(3);
     await svc.cadeauDepose(bob, famille, new Date('2026-12-25T00:00:00+01:00'));
     expect(courriel.envoyer.mock.calls.at(-1)![2]).toContain('25 décembre 2026');
     await svc.cadeauxOuverts(famille, [zoe]);
     expect(push.envoyer).toHaveBeenLastCalledWith('z', expect.objectContaining({ lien: 'lien:cz' }));
-    expect(slack.poster).toHaveBeenLastCalledWith(WEBHOOK, expect.stringContaining('déballer'));
     expect(Reflect.getMetadataKeys(NotificationsModule).length).toBeGreaterThan(0);
   });
 });

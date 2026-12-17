@@ -23,10 +23,6 @@ export class Famille {
   @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
   codeInvitation: string | null;
 
-  /** Webhook entrant du canal Slack du groupe (jamais renvoyé au front). */
-  @Column({ type: 'text', nullable: true })
-  slackWebhook: string | null;
-
   /** Heure d'ouverture des cadeaux dématérialisés (null : 25 décembre à minuit). */
   @Column({ type: 'timestamptz', nullable: true })
   ouvertureLe: Date | null;

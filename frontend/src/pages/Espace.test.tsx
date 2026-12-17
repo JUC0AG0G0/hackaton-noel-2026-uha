@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ErreurApi } from '../api';
 import { enregistrerJeton, lireJeton } from '../session';
 import { unEtat, unMoi } from '../test/donnees';
-import Espace from './Espace';
+import Espace, { prochaineEtape } from './Espace';
 
 vi.mock('../api', async (original) => {
   const reel = await original<typeof import('../api')>();
@@ -63,13 +63,13 @@ describe('<Espace />', () => {
     expect(screen.getByText(/Plus que \d+ jours/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Espace administrateur/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Mon énigme de père Noël' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Mes préférences' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Mes préférences/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Quitter mon espace' }));
     expect(screen.getByRole('alert').textContent).toMatch(/quitté/);
     expect(lireJeton()).toBeNull();
   });
 
-  it('montre l’énigme à résoudre et le destinataire après le tirage', async () => {
+  it('montre l’énigme à résoudre à l’ouverture, et le destinataire', async () => {
     enregistrerJeton('j');
     const aujourdhui = new Date();
     const jour = `${aujourdhui.getFullYear()}-${String(aujourdhui.getMonth() + 1).padStart(2, '0')}-${String(aujourdhui.getDate()).padStart(2, '0')}`;
@@ -78,7 +78,7 @@ describe('<Espace />', () => {
         membre: { ...unMoi().membre, estAdmin: false },
         famille: { ...unMoi().famille, statut: 'tiree', ouvertureLe: `${jour}T12:00:00` },
         enigmeAResoudre: { type: 'devinette', scenario: 'S', question: 'Qui ?', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: false },
-        destinataire: { verrouille: true },
+        destinataire: { prenom: 'Bob', interets: [] },
       }),
     );
     afficher();
@@ -86,8 +86,7 @@ describe('<Espace />', () => {
     expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
     expect(screen.getByText(/C'est aujourd'hui/)).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Espace administrateur/ })).toBeNull();
-    // Compte à rebours, ou déjà « C'est l'heure » selon l'heure à laquelle le test tourne
-    expect(await screen.findByText(/Ouverture des cadeaux dans|C’est l’heure de déballer/)).toBeTruthy();
+    expect(screen.getByText(/Résous l’énigme de ton père Noël pour ouvrir ton cadeau/, { selector: '.etape' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Cadeau dématérialisé/ })).toBeTruthy();
   });
 
@@ -98,18 +97,29 @@ describe('<Espace />', () => {
       const avant = unMoi({ membre: { ...unMoi().membre, estAdmin: false } });
       m.moi
         .mockResolvedValueOnce(avant)
-        .mockResolvedValue({ ...avant, famille: { ...avant.famille, statut: 'tiree' }, destinataire: { verrouille: true } });
+        .mockResolvedValue({ ...avant, famille: { ...avant.famille, statut: 'tiree' }, destinataire: { prenom: 'Bob', interets: [] } });
       afficher();
       expect(await screen.findByRole('heading', { name: 'Mon énigme de père Noël' })).toBeTruthy();
       await vi.advanceTimersByTimeAsync(8000);
-      expect(await screen.findByText(/Le tirage a eu lieu ! L’énigme/)).toBeTruthy();
+      expect(await screen.findByText(/Le tirage a eu lieu : tu es le père Noël de Bob/)).toBeTruthy();
       expect(screen.getByRole('heading', { name: /Mon destinataire/ })).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('propose d’être prévenu par e-mail ou notification', async () => {
+  it('dit quoi faire à chaque étape', () => {
+    const base = unMoi();
+    expect(prochaineEtape({ ...base, membre: { ...base.membre, enigme: null } })).toMatch(/Écris ton énigme/);
+    expect(prochaineEtape({ ...base, membre: { ...base.membre, enigme: { type: 'devinette', scenario: 's', question: 'q', choix: null, lettres: null, code: null, indice: null } } })).toMatch(/prête/);
+    const tiree = { ...base, famille: { ...base.famille, statut: 'tiree' as const } };
+    expect(prochaineEtape({ ...tiree, destinataire: null })).toMatch(/patience/);
+    expect(prochaineEtape({ ...tiree, destinataire: { prenom: 'Bob', interets: [] } })).toMatch(/Tu offres à Bob/);
+    const enigme = { type: 'devinette' as const, scenario: 's', question: 'q', choix: null, lettres: null, code: null, indice: null, tentatives: 0, resolue: true };
+    expect(prochaineEtape({ ...tiree, enigmeAResoudre: enigme })).toMatch(/va déballer/);
+  });
+
+  it('propose d’être prévenu par e-mail', async () => {
     enregistrerJeton('j');
     m.moi.mockResolvedValue(unMoi({ membre: { ...unMoi().membre, estAdmin: false, email: 'jules@x.fr' } }));
     afficher();

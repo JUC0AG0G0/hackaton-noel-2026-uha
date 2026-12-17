@@ -13,6 +13,8 @@ Un Secret Santa pour les grandes familles fans d'escape game : chaque futur pèr
 3. Une fois l'énigme résolue, le père Noël voit à qui il offre.
 4. Après l'événement, la famille est **détruite automatiquement**.
 
+> **Notre variante** : le destinataire est connu dès la répartition (le père Noël peut préparer son cadeau), et l'énigme se joue au moment d'ouvrir les cadeaux : on ne déballe le sien qu'après avoir résolu l'énigme de son père Noël.
+
 ## Contraintes
 
 - Un membre n'est le père Noël que d'une personne.
@@ -44,6 +46,6 @@ Charte graphique de Noël · easter eggs (sans le nom d'une autre fête) · dép
 | Charte de Noël, responsive | thème « pull de Noël moche » (`frontend/src/noel.css`) : mailles de tricot, frise pixel (rennes, sapins, flocons), guirlande qui clignote, étiquettes cousues, polices auto-hébergées Bungee et Pixelify Sans |
 | Easter eggs | code secret ↑ ↑ ↓ ↓ ← → ← → B A (« papillote surprise ») ; le Gobe-Cadeaux qui tombe avec la neige ouvre le mini-jeu « Sauve les cadeaux ! » (idée de Leila) ; des pères Noël tombent avec la neige |
 | Espace d'administration | `/admin` + `backend/src/admin/` : toutes les familles, suppression, reconduction d'une année sur l'autre |
-| Notifications | e-mails SMTP et notifications web (push) avec lien personnel, annonces Slack par webhook, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
+| Notifications | e-mails SMTP et notifications web (push, autorisation demandée à l'entrée dans l'espace) avec lien personnel, relances (`backend/src/notifications/`, `frontend/public/sw.js`) ; espace mis à jour automatiquement avec notifications dans la page |
 | Compte à rebours et cadeaux dématérialisés | compte à rebours jusqu'à l'ouverture (Noël ou date de l'organisateur), lien / image / vidéo stockés dans un stockage S3 (RustFS), page de déballage (`backend/src/cadeaux/`, `frontend/src/pages/Deballage.tsx`) |
 | Déploiement | `docker-compose.prod.yml` + job `deploy` de la CI sur le runner self-hosted |

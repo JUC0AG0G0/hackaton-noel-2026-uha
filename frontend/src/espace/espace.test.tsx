@@ -21,7 +21,6 @@ vi.mock('../api', async (original) => {
       ajouterMembre: vi.fn(),
       nouveauLien: vi.fn(),
       changerLienFamille: vi.fn(),
-      majSlack: vi.fn(),
       majOuverture: vi.fn(),
       relancer: vi.fn(),
       retirerMembre: vi.fn(),
@@ -143,7 +142,9 @@ describe('espace membre', () => {
         onEnregistre={vi.fn()}
       />,
     );
-    expect(screen.getByText(/Ton énigme est enregistrée/)).toBeTruthy();
+    expect(screen.getByText(/Ton énigme est enregistrée \(QCM\)/)).toBeTruthy();
+    expect(screen.getByText('Q')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Modifier mon énigme/ }));
     expect((screen.getByLabelText('Proposition 1') as HTMLInputElement).value).toBe('a');
     fireEvent.click(screen.getByRole('button', { name: /Cadenas/ }));
     expect(screen.getByLabelText(/Le code/).getAttribute('inputmode')).toBe('numeric');
@@ -152,7 +153,10 @@ describe('espace membre', () => {
     expect((screen.getByLabelText(/Le mot à retrouver/) as HTMLInputElement).value).toBe('sapin');
     cleanup();
     render(<FormulaireEnigme enigme={{ type: 'devinette', scenario: 'S', question: 'Q', choix: null, lettres: null, code: null, indice: 'i' }} onEnregistre={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Modifier mon énigme/ }));
     expect((screen.getByLabelText(/Un indice/) as HTMLInputElement).value).toBe('i');
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.getByRole('button', { name: /Modifier mon énigme/ })).toBeTruthy();
   });
 
   it('invite un membre, le retire et lance le tirage', async () => {
@@ -217,8 +221,8 @@ describe('espace membre', () => {
       );
       render(<PanneauAdmin tiree onChangement={vi.fn()} />);
       expect(await screen.findByText(/Progression : 1 \/ 2/)).toBeTruthy();
-      expect(screen.getByText(/a découvert son destinataire/)).toBeTruthy();
-      expect(screen.getByText(/attend que son énigme soit résolue/)).toBeTruthy();
+      expect(screen.getByText(/son énigme a été résolue/)).toBeTruthy();
+      expect(screen.getByText(/son énigme n’est pas encore résolue/)).toBeTruthy();
       expect(screen.queryByRole('button', { name: /Lancer le tirage/ })).toBeNull();
       expect(screen.queryByLabelText('Lien commun du groupe')).toBeNull();
       expect(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas résolu/ })).toBeTruthy();
@@ -229,19 +233,11 @@ describe('espace membre', () => {
     }
   });
 
-  it('branche Slack, le débranche et relance les retardataires', async () => {
-    m.etat.mockResolvedValueOnce(unEtat()).mockResolvedValue(unEtat({ slackConnecte: true }));
-    m.majSlack.mockResolvedValue(undefined);
+  it('relance les retardataires', async () => {
+    m.etat.mockResolvedValue(unEtat());
     m.relancer.mockResolvedValueOnce({ relances: 1 }).mockResolvedValueOnce({ relances: 2 });
     render(<PanneauAdmin onChangement={vi.fn()} />);
     expect(await screen.findByTitle('Prévenu par e-mail')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/Webhook Slack/), { target: { value: ' https://hooks.slack.com/services/T/B/x ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Brancher Slack' }));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Canal Slack branché/);
-    expect(m.majSlack).toHaveBeenCalledWith('https://hooks.slack.com/services/T/B/x');
-    await screen.findByText(/annoncés/);
-    fireEvent.click(screen.getByRole('button', { name: 'Débrancher' }));
-    await waitFor(() => expect(m.majSlack).toHaveBeenLastCalledWith(null));
     fireEvent.click(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas écrit/ }));
     expect((await screen.findByText('1 relance envoyée 📣'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Relancer ceux qui n’ont pas écrit/ }));
@@ -350,15 +346,12 @@ describe('espace membre', () => {
     expect(screen.getByLabelText('Mot mystère : S blanc blanc blanc N')).toBeTruthy();
   });
 
-  it('révèle le destinataire seulement une fois l’énigme résolue', () => {
-    render(<Destinataire destinataire={{ verrouille: true }} />);
-    expect(screen.getByText(/Il se cache encore/)).toBeTruthy();
-    cleanup();
-    render(<Destinataire destinataire={{ verrouille: false, prenom: 'Bob', interets: ['Lecture', 'Voyage'] }} />);
+  it('montre le destinataire et ses envies', () => {
+    render(<Destinataire destinataire={{ prenom: 'Bob', interets: ['Lecture', 'Voyage'] }} />);
     expect(screen.getByText('Bob')).toBeTruthy();
     expect(screen.getByText('Ses envies : Lecture, Voyage.')).toBeTruthy();
     cleanup();
-    render(<Destinataire destinataire={{ verrouille: false, prenom: 'Bob', interets: [] }} />);
+    render(<Destinataire destinataire={{ prenom: 'Bob', interets: [] }} />);
     expect(screen.getByText(/laisse parler ton imagination/)).toBeTruthy();
   });
 });

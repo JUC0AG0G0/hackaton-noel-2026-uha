@@ -19,7 +19,6 @@ import {
   Min,
 } from 'class-validator';
 import { TYPES_ENIGME, type TypeEnigme } from '../enigmes/enigmes';
-import { WEBHOOK_SLACK } from '../notifications/slack.service';
 import { INTERETS } from './interets';
 
 export class CreerFamilleDto {
@@ -120,13 +119,6 @@ export class ContactDto {
   @IsEmail({}, { message: 'Adresse e-mail invalide' })
   @MaxLength(254)
   email: string | null;
-}
-
-export class SlackDto {
-  @ApiPropertyOptional({ type: String, nullable: true, example: 'https://hooks.slack.com/services/T000/B000/XXXX' })
-  @ValidateIf((dto: SlackDto) => !!dto.webhook)
-  @Matches(WEBHOOK_SLACK, { message: 'L’adresse doit être un webhook entrant Slack (https://hooks.slack.com/services/…)' })
-  webhook: string | null;
 }
 
 class ClesPushDto {

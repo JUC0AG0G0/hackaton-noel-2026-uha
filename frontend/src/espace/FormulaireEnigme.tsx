@@ -30,6 +30,8 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
   const [saisie, setSaisie] = useState<SaisieEnigme>(() => depuisExistante(enigme));
   const [retour, setRetour] = useState<Retour>(null);
   const [rangModele, setRangModele] = useState(0);
+  // Une énigme déjà enregistrée s'affiche en résumé : le formulaire ne s'ouvre que pour la modifier
+  const [edition, setEdition] = useState(!enigme);
   const choix = saisie.choix ?? [];
   const exemples = MODELES[saisie.type].exemples;
   const maj = (modif: Partial<SaisieEnigme>) => setSaisie((s) => ({ ...s, ...modif }));
@@ -55,38 +57,53 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
         decalage: saisie.type === 'cesar' ? saisie.decalage : undefined,
         indice: saisie.indice || undefined,
       });
-      setRetour({ type: 'ok', texte: 'Énigme enregistrée : elle restera secrète jusqu’au tirage 🔐' });
+      setRetour({ type: 'ok', texte: 'Énigme enregistrée : elle restera secrète jusqu’à l’ouverture des cadeaux 🔐' });
+      setEdition(false);
       onEnregistre();
     } catch (erreur) {
       setRetour({ type: 'erreur', texte: texteErreur(erreur) });
     }
   };
 
+  if (enigme && !edition) {
+    return (
+      <section className="carte flex flex-col gap-3" aria-labelledby="titre-enigme">
+        <h2 id="titre-enigme" className="m-0 text-2xl text-[var(--houx)]">Mon énigme de père Noël</h2>
+        <p className="m-0 font-bold">✅ Ton énigme est enregistrée ({MODELES[enigme.type].nom}).</p>
+        <p className="m-0 rounded-xl bg-white/70 p-3 italic">{enigme.question}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className="bouton bouton-discret" onClick={() => setEdition(true)}>✏️ Modifier mon énigme</button>
+          <Message retour={retour} />
+        </div>
+      </section>
+    );
+  }
+
   return (
     <form className="carte flex flex-col gap-4" onSubmit={enregistrer} aria-labelledby="titre-enigme">
       <h2 id="titre-enigme" className="m-0 text-2xl text-[var(--houx)]">Mon énigme de père Noël</h2>
       <p className="m-0">
         {enigme
-          ? '✅ Ton énigme est enregistrée. Pour la modifier, ressaisis la solution.'
-          : 'Ton destinataire devra la résoudre pour que tu découvres à qui tu offres un cadeau.'}
+          ? 'Pour la modifier, ressaisis la solution.'
+          : 'Ton destinataire devra la résoudre pour ouvrir le cadeau que tu lui offriras. Choisis une forme, puis pioche un modèle ou écris la tienne.'}
       </p>
 
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-2 font-bold">Forme de l’énigme</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="flex flex-wrap gap-2">
           {TYPES.map((type) => (
             <button
               key={type}
               type="button"
               aria-pressed={saisie.type === type}
               onClick={() => changerType(type)}
-              className={`rounded-xl border-2 border-[var(--sapin)] p-2 text-left text-sm ${saisie.type === type ? 'bg-[var(--sapin)] text-white' : 'bg-white'}`}
+              className={`cursor-pointer rounded-full border-2 border-[var(--sapin)] px-3 py-1 font-bold ${saisie.type === type ? 'bg-[var(--sapin)] text-white' : 'bg-white'}`}
             >
-              <strong className="block">{MODELES[type].nom}</strong>
-              {MODELES[type].description}
+              {MODELES[type].nom}
             </button>
           ))}
         </div>
+        <p className="m-0 mt-2 text-sm">{MODELES[saisie.type].description}</p>
       </fieldset>
 
       <button type="button" className="bouton bouton-or self-start" onClick={proposerModele}>
@@ -183,6 +200,11 @@ export default function FormulaireEnigme({ enigme, onEnregistre }: Props) {
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="bouton">Enregistrer mon énigme</button>
+        {enigme && (
+          <button type="button" className="bouton bouton-discret" onClick={() => setEdition(false)}>
+            Annuler
+          </button>
+        )}
         <Message retour={retour} />
       </div>
     </form>

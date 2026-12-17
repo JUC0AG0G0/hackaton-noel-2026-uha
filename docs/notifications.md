@@ -1,12 +1,11 @@
 # Mettre en place les notifications
 
-Trois canaux, tous facultatifs et indépendants. Sans configuration, le site fonctionne : il n'envoie simplement rien.
+Deux canaux, facultatifs et indépendants. Sans configuration, le site fonctionne : il n'envoie simplement rien.
 
 | Canal | Pour qui | Contenu | Lien personnel |
 | --- | --- | --- | --- |
 | E-mail | chaque participant qui a donné son adresse | bienvenue, tirage, énigme résolue, relances | oui |
-| Notification web | chaque appareil qui l'a activée | tirage, énigme résolue, relances | oui |
-| Slack | le canal du groupe (webhook) | arrivées, tirage, avancement, relances | **non** (message public) |
+| Notification web | chaque appareil (autorisation demandée à l'entrée dans l'espace) | tirage, ouverture, énigme résolue, relances | oui |
 
 Les liens personnels (`/rejoindre/<jeton>`) ouvrent directement l'espace du participant, sans rien ressaisir. Pour pouvoir les renvoyer, le serveur garde une copie **chiffrée** de chaque jeton (AES-256-GCM) avec la clé `APP_SECRET`.
 
@@ -20,19 +19,7 @@ Mets le résultat dans le secret GitHub `APP_SECRET`. Ne la change plus ensuite 
 
 `SITE_URL` vaut par défaut `https://hackathon-noel-2026-uha.julescorneille.fr` dans `docker-compose.prod.yml`.
 
-## 1. Slack : un webhook par groupe
-
-Chaque organisateur branche **son** canal depuis son espace (Espace administrateur → « Webhook Slack du canal »).
-
-1. Va sur <https://api.slack.com/apps> → **Create New App** → **From scratch**. Nom : « Lutin Codé », choisis ton espace de travail.
-2. Menu **Incoming Webhooks** → active **Activate Incoming Webhooks**.
-3. **Add New Webhook to Workspace** → choisis le canal (ex. `#secret-santa`) → **Autoriser**.
-4. Copie l'URL `https://hooks.slack.com/services/…` et colle-la dans le panneau admin du groupe → **Brancher Slack**.
-5. Un message de test « Lutin Codé est branché sur ce canal » apparaît dans le canal.
-
-Une URL de webhook = un canal. Pour un autre canal, refais l'étape 3. Le serveur n'accepte que les adresses `https://hooks.slack.com/services/…` et ne renvoie jamais l'URL au navigateur.
-
-## 2. E-mails par SMTP
+## 1. E-mails par SMTP
 
 Le backend envoie par n'importe quel serveur SMTP. Secrets GitHub :
 
@@ -68,7 +55,7 @@ Compromis possible : garder Postfix sur le VPS mais **relayer** les envois par B
 
 `docker compose up` lance **Mailpit** : tous les e-mails s'affichent sur <http://localhost:8025>, rien ne part vers de vraies adresses.
 
-## 3. Notifications web (comme Instagram sur le web)
+## 2. Notifications web (comme Instagram sur le web)
 
 Elles arrivent même site fermé, sur ordinateur (Chrome, Edge, Firefox, Safari) et Android. **Sur iPhone/iPad** (iOS 16.4 ou plus), il faut d'abord ajouter le site à l'écran d'accueil (Partager → « Sur l'écran d'accueil »), puis activer les notifications depuis l'icône. Le site doit être en HTTPS (c'est le cas).
 
@@ -81,19 +68,15 @@ Elles arrivent même site fermé, sur ordinateur (Chrome, Edge, Firefox, Safari)
 
 Ne change pas les clés ensuite : les appareils déjà abonnés ne recevraient plus rien (ils devraient se réabonner).
 
-## 4. Cadeaux dématérialisés : stockage S3 (RustFS local)
+## 3. Cadeaux dématérialisés : rien à configurer
 
-Les images et vidéos offertes sont stockées dans un stockage compatible S3, **RustFS**, lancé à côté de l'application. MinIO ne publie plus d'images Docker depuis fin 2025 : RustFS le remplace sans rien changer au code. Le stockage est lancé par (`docker-compose.prod.yml`), jamais exposé sur Internet : le destinataire les récupère par l'API, avec son lien personnel, et seulement après l'heure d'ouverture. Les liens offerts n'ont pas besoin de stockage.
+Les images et vidéos offertes sont rangées sur le disque du serveur, dans le volume Docker `fichiers-cadeaux`. Elles ne sont jamais exposées sur Internet : le destinataire les récupère par l'API, avec son lien personnel, après l'heure d'ouverture et une fois l'énigme de son père Noël résolue. Les liens offerts n'ont pas besoin de stockage.
 
-1. Choisis deux identifiants : `openssl rand -hex 12` pour l'utilisateur, `openssl rand -base64 30` pour le mot de passe.
-2. Secrets GitHub : `S3_ACCESS_KEY` (utilisateur) et `S3_SECRET_KEY` (mot de passe). Le même couple sert à créer le stockage et à s'y connecter ; le compartiment `cadeaux` est créé au démarrage.
-3. Pour un S3 externe (AWS, Scaleway, OVH Object Storage…), ajoute aussi `S3_ENDPOINT` (et éventuellement `S3_REGION`, `S3_BUCKET`).
-4. **Taille des envois** : nginx du conteneur accepte 55 Mo. Si un reverse proxy est devant (celui de Let's Encrypt sur ton VPS), autorise aussi des corps assez gros, par exemple `client_max_body_size 55m;` dans son bloc `server`.
+- **Taille des envois** : nginx du conteneur accepte 55 Mo. Si un reverse proxy est devant (celui de Let's Encrypt sur ton VPS), autorise aussi des corps assez gros, par exemple `client_max_body_size 55m;` dans son bloc `server`.
+- **S3 externe** (facultatif : AWS, Scaleway, OVH Object Storage…) : secrets `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (et éventuellement `S3_REGION`, `S3_BUCKET`).
 
-Sauvegarde : le volume Docker `cadeaux` contient les fichiers ; ils sont inutiles après la fête et peuvent être effacés avec le groupe.
-
-En dev, `docker compose up` lance RustFS ; sa console est sur <http://localhost:9001> (utilisateur `santa`, mot de passe `santa-dev-only`).
+En dev, `docker compose up` lance RustFS (stockage compatible S3) ; sa console est sur <http://localhost:9001> (utilisateur `santa`, mot de passe `santa-dev-only`).
 
 ## Récapitulatif des secrets GitHub
 
-`APP_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` (+ `S3_ENDPOINT` pour un S3 externe) (en plus de ceux du déploiement : `APP_PORT`, `POSTGRES_*`, `DB_SYNC`, `ADMIN_TOKEN`, `SITE_URL`).
+`APP_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (+ `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` pour un S3 externe) (en plus de ceux du déploiement : `APP_PORT`, `POSTGRES_*`, `DB_SYNC`, `ADMIN_TOKEN`, `SITE_URL`).

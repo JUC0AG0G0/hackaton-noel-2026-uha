@@ -31,7 +31,7 @@ export class PushService {
 
   async abonner(membre: Membre, abonnement: AbonnementNavigateur): Promise<void> {
     if (!SERVICES_PUSH.test(abonnement.endpoint)) throw new BadRequestException('Service de notification inconnu');
-    await this.abonnements.delete({ endpoint: abonnement.endpoint });
+    await this.abonnements.delete({ endpoint: abonnement.endpoint, membre: { id: membre.id } });
     await this.abonnements.save({ membre: { id: membre.id } as Membre, endpoint: abonnement.endpoint, ...abonnement.keys });
   }
 

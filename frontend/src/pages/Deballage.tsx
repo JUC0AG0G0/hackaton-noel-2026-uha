@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, type ContenuCadeau, type VueCadeaux } from '../api';
+import { api, type ContenuCadeau, type Moi, type VueCadeaux } from '../api';
 import CompteARebours from '../components/CompteARebours';
 import Message, { texteErreur, type Retour } from '../espace/Message';
+import ResoudreEnigme from '../espace/ResoudreEnigme';
 
 const CONFETTIS = ['#ff2d55', '#ffd60a', '#30d158', '#0a84ff', '#ff9f0a', '#fff6e5'];
 
@@ -13,10 +14,19 @@ export default function Deballage() {
   const [media, setMedia] = useState<string | null>(null);
   const [ouverture, setOuverture] = useState(false);
   const [retour, setRetour] = useState<Retour>(null);
+  const [enigme, setEnigme] = useState<Moi['enigmeAResoudre']>(null);
 
-  useEffect(() => {
-    api.cadeaux().then(setVue, (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }));
-  }, []);
+  const charger = () => {
+    api.cadeaux().then(
+      (v) => {
+        setVue(v);
+        // Le cadeau reste fermé tant que l'énigme du père Noël n'est pas résolue
+        if (v.recu?.disponible && !v.recu.enigmeResolue) api.moi().then((m) => setEnigme(m.enigmeAResoudre), () => setEnigme(null));
+      },
+      (erreur) => setRetour({ type: 'erreur', texte: texteErreur(erreur) }),
+    );
+  };
+  useEffect(charger, []);
 
   useEffect(() => () => {
     if (media) URL.revokeObjectURL(media);
@@ -41,7 +51,13 @@ export default function Deballage() {
       {vue && !vue.recu && <p className="carte m-0">Pas encore de cadeau sous le sapin… Reviens un peu plus tard !</p>}
       {vue?.recu && !vue.recu.disponible && <CompteARebours cible={vue.ouvertureLe} titre="Ton cadeau s’ouvre dans" />}
 
-      {vue?.recu?.disponible && !contenu && (
+      {vue?.recu?.disponible && !vue.recu.enigmeResolue && enigme && (
+        <div className="w-full text-left">
+          <ResoudreEnigme enigme={enigme} onResolue={charger} />
+        </div>
+      )}
+
+      {vue?.recu?.disponible && vue.recu.enigmeResolue && !contenu && (
         <button type="button" className={`paquet ${ouverture ? 'paquet-ouvre' : ''}`} onClick={() => void deballer()} disabled={ouverture} aria-label="Tirer sur le ruban pour déballer le cadeau">
           <span className="paquet-noeud" aria-hidden="true">🎀</span>
           <span className="paquet-boite" aria-hidden="true">🎁</span>

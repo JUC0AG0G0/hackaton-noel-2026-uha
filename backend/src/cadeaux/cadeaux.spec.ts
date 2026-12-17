@@ -1,5 +1,8 @@
-import { BadRequestException, ConflictException, ForbiddenException, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { mkdtemp, readFile, rm, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { Readable } from 'stream';
 import type { Repository } from 'typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,17 +54,36 @@ describe('StockageService', () => {
   afterEach(() => vi.restoreAllMocks());
   const config = new ConfigService({ S3_ENDPOINT: 'http://minio:9000', S3_ACCESS_KEY: 'k', S3_SECRET_KEY: 's', S3_BUCKET: 'b' });
 
-  it('se désactive sans configuration et le dit clairement', async () => {
-    const inactif = new StockageService(new ConfigService({}));
-    expect(inactif.actif).toBe(false);
-    await inactif.onModuleInit();
-    await expect(inactif.deposer('c', Buffer.from(''), 'image/png')).rejects.toThrow(ServiceUnavailableException);
+  it('range les fichiers sur le disque sans S3, sans sortir du dossier', async () => {
+    const dossier = await mkdtemp(join(tmpdir(), 'cadeaux-'));
+    const disque = new StockageService(new ConfigService({ STOCKAGE_DOSSIER: dossier }));
+    expect(disque.mode).toBe('disque');
+    await disque.onModuleInit();
+    await disque.deposer('groupe/cle', Buffer.from('coucou'), 'image/png');
+    const morceaux: Buffer[] = [];
+    for await (const m of await disque.lire('groupe/cle')) morceaux.push(m as Buffer);
+    expect(Buffer.concat(morceaux).toString()).toBe('coucou');
+    await disque.supprimer('groupe/cle');
+    await expect(readFile(join(dossier, 'groupe/cle'))).rejects.toThrow();
+    await expect(disque.deposer('../evasion', Buffer.from('x'), 'image/png')).rejects.toThrow('Clé de stockage invalide');
+    const alerte = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    await disque.supprimer('../evasion');
+    expect(alerte).toHaveBeenCalled();
+    await rm(dossier, { recursive: true, force: true });
+  });
+
+  it('signale un dossier de stockage inutilisable sans planter', async () => {
+    const fichier = join(await mkdtemp(join(tmpdir(), 'cadeaux-')), 'pas-un-dossier');
+    await writeFile(fichier, 'x');
+    const erreur = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    await new StockageService(new ConfigService({ STOCKAGE_DOSSIER: join(fichier, 'sous') })).onModuleInit();
+    expect(erreur).toHaveBeenCalled();
   });
 
   it('crée le compartiment s’il manque, dépose, lit et supprime', async () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     const stockage = new StockageService(config);
-    expect(stockage.actif).toBe(true);
+    expect(stockage.mode).toBe('s3');
     envoyerS3.mockRejectedValueOnce(new Error('absent')).mockResolvedValueOnce({});
     await stockage.onModuleInit();
     expect(envoyerS3.mock.calls.map(([c]) => c.nom)).toEqual(['head', 'create']);
@@ -91,7 +113,7 @@ describe('CadeauxService', () => {
   const famille = { id: 'f', nom: 'Les lutins', statut: 'tiree', ouvertureLe: new Date('2999-12-25T00:00:00Z'), ouvertureNotifiee: false } as Famille;
   const ouverte = { ...famille, ouvertureLe: new Date('2000-01-01T00:00:00Z') } as Famille;
   let base: Cadeau[];
-  let stockage: { actif: boolean; deposer: ReturnType<typeof vi.fn>; lire: ReturnType<typeof vi.fn>; supprimer: ReturnType<typeof vi.fn> };
+  let stockage: { deposer: ReturnType<typeof vi.fn>; lire: ReturnType<typeof vi.fn>; supprimer: ReturnType<typeof vi.fn> };
   let notifier: { cadeauDepose: ReturnType<typeof vi.fn>; cadeauxOuverts: ReturnType<typeof vi.fn> };
   let familles: { update: ReturnType<typeof vi.fn>; find: ReturnType<typeof vi.fn> };
   let service: CadeauxService;
@@ -100,12 +122,17 @@ describe('CadeauxService', () => {
   const destinataire = (f = famille) => ({ id: 'd', prenom: 'Dora', famille: f }) as Membre;
   const fichier = (mimetype = 'image/png', size = 10) => ({ buffer: Buffer.from('img'), mimetype, size, originalname: 'chat.png' });
 
+  let enigmeResolue: boolean;
+
   beforeEach(() => {
     base = [];
+    enigmeResolue = true;
     const correspond = (c: Cadeau, where: Record<string, unknown>) =>
       'destinataireId' in where ? c.destinataireId === where.destinataireId : (c.pereNoel as Membre).id === (where.pereNoel as { id: string }).id;
+    // Le père Noël enregistré avec le cadeau, tel que le chargerait la relation
+    const avecPereNoel = (c?: Cadeau) => (c ? { ...c, pereNoel: { ...pereNoel(), ...(c.pereNoel as Membre), enigmeResolue: enigmeResolue } } : null);
     const cadeaux = {
-      findOne: vi.fn(async ({ where }: { where: Record<string, unknown> }) => base.find((c) => correspond(c, where)) ?? null),
+      findOne: vi.fn(async ({ where }: { where: Record<string, unknown> }) => avecPereNoel(base.find((c) => correspond(c, where)))),
       find: vi.fn(async () => base),
       save: vi.fn(async (c: Cadeau) => base.push({ ...c, id: `c${base.length}` })),
       delete: vi.fn(async ({ id }: { id: string }) => (base = base.filter((c) => c.id !== id))),
@@ -116,7 +143,7 @@ describe('CadeauxService', () => {
       find: vi.fn(async () => [destinataire(ouverte), { id: 'x', prenom: 'Xavier' }]),
     };
     familles = { update: vi.fn(), find: vi.fn(async () => [ouverte, famille]) };
-    stockage = { actif: true, deposer: vi.fn(), lire: vi.fn(async () => Readable.from(['x'])), supprimer: vi.fn() };
+    stockage = { deposer: vi.fn(), lire: vi.fn(async () => Readable.from(['x'])), supprimer: vi.fn() };
     notifier = { cadeauDepose: vi.fn(), cadeauxOuverts: vi.fn() };
     service = new CadeauxService(
       cadeaux as unknown as Repository<Cadeau>,
@@ -132,7 +159,7 @@ describe('CadeauxService', () => {
     expect(base[0]).toMatchObject({ type: 'lien', lien: 'https://exemple.fr/carte', message: 'Joyeux Noël !', destinataireId: 'd' });
     expect(notifier.cadeauDepose).toHaveBeenCalledWith(expect.objectContaining({ id: 'd' }), famille, famille.ouvertureLe);
     const vueDestinataire = await service.vue(destinataire());
-    expect(vueDestinataire.recu).toEqual({ disponible: false, ouvert: false });
+    expect(vueDestinataire.recu).toEqual({ disponible: false, ouvert: false, enigmeResolue: true });
     expect(JSON.stringify(vueDestinataire)).not.toMatch(/Paul|exemple\.fr|Joyeux/);
     expect((await service.vue(pereNoel())).envoye).toMatchObject({ type: 'lien', message: 'Joyeux Noël !' });
 
@@ -147,7 +174,7 @@ describe('CadeauxService', () => {
   });
 
   it('refuse un dépôt trop tôt, trop tard, un lien douteux ou un mauvais fichier', async () => {
-    await expect(service.deposer({ ...pereNoel(), enigmeResolue: false } as Membre, { lien: 'https://x.fr' })).rejects.toThrow(ForbiddenException);
+    await expect(service.deposer({ ...pereNoel(), destinataireId: null } as Membre, { lien: 'https://x.fr' })).rejects.toThrow(ForbiddenException);
     await expect(service.deposer(pereNoel(ouverte), { lien: 'https://x.fr' })).rejects.toThrow(ConflictException);
     await expect(service.deposer(pereNoel(), { lien: 'javascript:alert(1)' })).rejects.toThrow(BadRequestException);
     await expect(service.deposer(pereNoel(), { lien: 'pas une adresse' })).rejects.toThrow(BadRequestException);
@@ -159,6 +186,9 @@ describe('CadeauxService', () => {
   it('se déballe seulement à l’heure, renvoie le contenu et le fichier', async () => {
     await service.deposer(pereNoel(), { message: 'Pour toi' }, fichier());
     await expect(service.ouvrir(destinataire())).rejects.toThrow(ForbiddenException);
+    enigmeResolue = false;
+    await expect(service.ouvrir(destinataire(ouverte))).rejects.toThrow('Résous d’abord l’énigme');
+    enigmeResolue = true;
     const contenu = await service.ouvrir(destinataire(ouverte));
     expect(contenu).toEqual({ type: 'image', message: 'Pour toi', lien: null, typeMime: 'image/png' });
     expect(base[0].ouvert).toBe(true);

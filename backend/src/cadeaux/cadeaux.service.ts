@@ -29,7 +29,7 @@ export type VueCadeaux = {
   /** Ce que le père Noël a déposé pour son destinataire. */
   envoye: { type: TypeCadeau; message: string; nom: string | null; ouvert: boolean } | null;
   /** Ce qui attend le membre : le contenu n'est jamais décrit avant l'ouverture, ni l'expéditeur. */
-  recu: { disponible: boolean; ouvert: boolean } | null;
+  recu: { disponible: boolean; ouvert: boolean; enigmeResolue: boolean } | null;
 };
 
 @Injectable()
@@ -44,19 +44,17 @@ export class CadeauxService {
 
   async vue(membre: Membre, maintenant = new Date()): Promise<VueCadeaux> {
     const envoye = await this.cadeaux.findOne({ where: { pereNoel: { id: membre.id } } });
-    const recu = await this.cadeaux.findOne({ where: { destinataireId: membre.id } });
+    const recu = await this.cadeaux.findOne({ where: { destinataireId: membre.id }, relations: { pereNoel: true } });
     return {
       ouvertureLe: dateOuverture(membre.famille, maintenant).toISOString(),
       envoye: envoye ? { type: envoye.type, message: envoye.message, nom: envoye.lien, ouvert: envoye.ouvert } : null,
-      recu: recu ? { disponible: estOuvert(membre.famille, maintenant), ouvert: recu.ouvert } : null,
+      recu: recu ? { disponible: estOuvert(membre.famille, maintenant), ouvert: recu.ouvert, enigmeResolue: recu.pereNoel.enigmeResolue } : null,
     };
   }
 
   /** Le père Noël dépose (ou remplace) son cadeau : un lien, ou une image ou vidéo envoyée au stockage. */
   async deposer(membre: Membre, entree: { lien?: string; message?: string }, fichier?: FichierRecu): Promise<void> {
-    if (!membre.destinataireId || !membre.enigmeResolue) {
-      throw new ForbiddenException('Ton destinataire doit d’abord résoudre ton énigme');
-    }
+    if (!membre.destinataireId) throw new ForbiddenException("Le tirage n'a pas encore eu lieu");
     if (estOuvert(membre.famille)) throw new ConflictException('Les cadeaux sont déjà ouverts : trop tard pour changer !');
     const message = (entree.message ?? '').trim().slice(0, 500);
     const nouveau = fichier ? await this.enregistrerFichier(membre, fichier) : { type: 'lien' as const, lien: this.lienValide(entree.lien), cle: null, typeMime: null };
@@ -118,9 +116,10 @@ export class CadeauxService {
   }
 
   private async cadeauRecu(membre: Membre): Promise<Cadeau> {
-    const cadeau = await this.cadeaux.findOne({ where: { destinataireId: membre.id } });
+    const cadeau = await this.cadeaux.findOne({ where: { destinataireId: membre.id }, relations: { pereNoel: true } });
     if (!cadeau) throw new NotFoundException('Pas encore de cadeau sous le sapin');
     if (!estOuvert(membre.famille)) throw new ForbiddenException('Patience ! Ce cadeau ne s’ouvre pas encore');
+    if (!cadeau.pereNoel.enigmeResolue) throw new ForbiddenException('Résous d’abord l’énigme de ton père Noël pour ouvrir ton cadeau');
     return cadeau;
   }
 

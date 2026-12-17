@@ -7,9 +7,9 @@ import { MODELES, TYPES } from '../modeles-enigmes';
 const ETAPES = [
   ['🎄', 'Un groupe, une fête', 'Famille, amis, collègues ou classe : l’organisateur crée le groupe et partage un lien commun, chacun s’inscrit avec son prénom.'],
   ['🙅', 'Des refus respectés', 'Chacun peut dire à qui il ne veut pas offrir. Le tirage les respecte toujours, et prévient si quelqu’un risque d’être oublié.'],
-  ['🧩', 'Une énigme par père Noël', 'Chaque membre écrit l’énigme que devra résoudre la personne à qui il offrira son cadeau.'],
+  ['🧩', 'Une énigme par père Noël', 'Chaque membre écrit l’énigme que devra résoudre la personne à qui il offrira son cadeau, au moment de le déballer.'],
   ['🎲', 'Le tirage', 'Chacun devient le père Noël d’une seule personne. Personne ne sait encore qui il gâte.'],
-  ['🔓', 'La révélation', 'Quand ton destinataire résout ton énigme, tu découvres enfin son prénom et ses envies.'],
+  ['🔓', 'Le déballage', 'Au tirage, tu découvres à qui tu offres. À l’ouverture, ton cadeau reste ficelé tant que tu n’as pas résolu l’énigme de ton père Noël.'],
   ['🧹', 'Le grand ménage', 'Une semaine après l’ouverture des cadeaux, le groupe et toutes ses données disparaissent.'],
 ] as const;
 
@@ -55,7 +55,7 @@ export default function APropos() {
       <Section titre="Pas de triche possible">
         <ul className="m-0 flex flex-col gap-2 pl-5">
           <li>La solution de ton énigme n’est jamais envoyée à ton navigateur : le serveur n’en garde qu’une empreinte chiffrée et vérifie lui-même les réponses.</li>
-          <li>Ton destinataire ne t’est révélé qu’après la bonne réponse, et le nom de ton père Noël ne t’est jamais montré.</li>
+          <li>Ton cadeau ne s’ouvre qu’après la bonne réponse, vérifiée par le serveur, et le nom de ton père Noël ne t’est jamais montré.</li>
           <li>Même l’équipe d’administration ne voit ni les énigmes, ni qui offre à qui.</li>
         </ul>
       </Section>

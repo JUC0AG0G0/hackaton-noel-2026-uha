@@ -2,6 +2,18 @@
  * Charte « pull de Noël moche » : tricot, frises en pixel, guirlande qui clignote,
  * étiquettes de travers. Rangée dans les couches pour laisser la priorité à Tailwind.
  */
+/*
+ * Les chiffres de Pixelify Sans se lisent mal (le 9 ressemble au 8) : une police ronde et lisible
+ * les remplace, uniquement pour les chiffres (unicode-range). Fredoka, licence OFL (assets/polices).
+ */
+@font-face {
+  font-family: Chiffres;
+  src: url('./assets/polices/fredoka-chiffres.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+
 @layer base {
   :root {
     --sapin: #0b5a34;
@@ -16,7 +28,7 @@
 
   body {
     margin: 0;
-    font-family: 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
+    font-family: Chiffres, 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
     font-size: 1.05rem;
     color: var(--encre);
     /* Mailles de tricot : des « V » serrés sur fond sapin */
@@ -51,7 +63,7 @@
   h1,
   h2,
   h3 {
-    font-family: Bungee, 'Pixelify Sans', system-ui, sans-serif;
+    font-family: Bungee, Chiffres, 'Pixelify Sans', system-ui, sans-serif;
     font-weight: 400;
     letter-spacing: 0.02em;
   }
@@ -168,11 +180,63 @@
       9px 9px 0 var(--encre);
   }
 
+  /* « Et maintenant ? » : la prochaine chose à faire, bien visible sous le titre */
+  .etape {
+    align-self: flex-start;
+    padding: 0.6rem 0.9rem;
+    font-weight: 700;
+    color: var(--encre);
+    background: var(--or);
+    border: 3px solid var(--encre);
+    border-radius: 0.6rem;
+    box-shadow: 4px 4px 0 rgb(0 0 0 / 35%);
+  }
+
+  /* Panneau repliable (sections facultatives) : le titre sert de bouton */
+  .repli {
+    padding-bottom: 1.2rem;
+  }
+
+  .repli > summary {
+    cursor: pointer;
+    list-style-position: outside;
+    margin-left: 1rem;
+  }
+
+  /* Notification dans la page : une petite étiquette de laine cousue d'or (sans frise, pour garder le texte lisible) */
+  .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.8rem 0.9rem;
+    color: var(--encre);
+    background: var(--neige);
+    border: 4px solid var(--houx);
+    border-radius: 0.75rem;
+    outline: 2px dashed var(--or);
+    outline-offset: -9px;
+    box-shadow: 0 0 0 3px var(--or), 6px 7px 0 3px rgb(0 0 0 / 35%);
+    animation: toast-arrivee 0.25s ease-out;
+  }
+
+  @keyframes toast-arrivee {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      animation: none;
+    }
+  }
+
   /* Étiquettes cousues de travers (« 100 % laine synthétique »…) */
   .etiquette {
     display: inline-block;
     padding: 0.35rem 0.8rem;
-    font-family: 'Pixelify Sans', system-ui, sans-serif;
+    font-family: Chiffres, 'Pixelify Sans', system-ui, sans-serif;
     font-weight: 700;
     color: var(--encre);
     background: var(--neige);

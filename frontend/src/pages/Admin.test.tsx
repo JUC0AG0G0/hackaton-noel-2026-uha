@@ -60,7 +60,7 @@ describe('<Admin />', () => {
     expect(await screen.findByRole('heading', { name: 'Famille Test' })).toBeTruthy();
     expect(m.familles).toHaveBeenCalledWith('secret');
     expect(screen.getByText('Tirages effectués').nextSibling?.textContent).toBe('1');
-    expect(screen.getByText(/1 destinataire découvert/)).toBeTruthy();
+    expect(screen.getByText(/1 énigme résolue/)).toBeTruthy();
     expect(screen.getByText(/passé/)).toBeTruthy();
     expect(screen.getAllByText(/ouverture le/).length).toBe(2);
     fireEvent.click(screen.getByRole('button', { name: 'Actualiser' }));

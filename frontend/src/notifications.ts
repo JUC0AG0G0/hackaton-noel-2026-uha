@@ -10,12 +10,11 @@ export function changements(avant: Moi, apres: Moi): string[] {
   for (const nouveau of apres.autres.filter((a) => !connus.has(a.id))) {
     messages.push(`🎉 ${nouveau.prenom} a rejoint le groupe`);
   }
-  if (avant.famille.statut === 'inscriptions' && apres.famille.statut === 'tiree') {
-    messages.push('🎲 Le tirage a eu lieu ! L’énigme de ton père Noël t’attend.');
+  if (!avant.destinataire && apres.destinataire) {
+    messages.push(`🎲 Le tirage a eu lieu : tu es le père Noël de ${apres.destinataire.prenom} !`);
   }
-  const etaitVerrouille = !avant.destinataire || avant.destinataire.verrouille;
-  if (etaitVerrouille && apres.destinataire && !apres.destinataire.verrouille) {
-    messages.push(`🎁 Ton énigme a été résolue : tu es le père Noël de ${apres.destinataire.prenom} !`);
+  if (!avant.enigmeAResoudre && apres.enigmeAResoudre && !apres.enigmeAResoudre.resolue) {
+    messages.push('🧩 C’est l’heure ! Résous l’énigme de ton père Noël pour ouvrir ton cadeau.');
   }
   return messages;
 }

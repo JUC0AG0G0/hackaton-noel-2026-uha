@@ -46,3 +46,29 @@ export async function desactiverPush(): Promise<EtatPush> {
   }
   return 'desactive';
 }
+
+/**
+ * À l'entrée dans un espace : abonne cet appareil sans bouton. Si l'autorisation est encore à donner,
+ * la fenêtre du navigateur s'ouvre ; les navigateurs qui exigent un geste (Firefox, Safari) l'ouvrent
+ * au premier clic ou à la première touche. Rien ne se passe si les notifications ont été refusées.
+ */
+export async function activerPushAuto(): Promise<EtatPush> {
+  const etat = await etatPush();
+  if (etat === 'indisponible' || etat === 'refuse') return etat;
+  // Déjà autorisé : (ré)abonne cet appareil pour ce groupe, sans rien demander
+  if (Notification.permission === 'granted') return activerPush();
+  try {
+    if ((await activerPush()) === 'active') return 'active';
+  } catch {
+    // demande refusée faute de geste : on réessaie au premier geste
+  }
+  if (Notification.permission !== 'default') return 'refuse';
+  const auPremierGeste = () => {
+    window.removeEventListener('pointerdown', auPremierGeste);
+    window.removeEventListener('keydown', auPremierGeste);
+    void activerPush().catch(() => undefined);
+  };
+  window.addEventListener('pointerdown', auPremierGeste);
+  window.addEventListener('keydown', auPremierGeste);
+  return 'desactive';
+}

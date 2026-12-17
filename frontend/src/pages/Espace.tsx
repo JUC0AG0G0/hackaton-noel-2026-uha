@@ -12,6 +12,7 @@ import Preferences from '../espace/Preferences';
 import ResoudreEnigme from '../espace/ResoudreEnigme';
 import { changements, INTERVALLE_SUIVI_MS, notifierNavigateur } from '../notifications';
 import MesEspaces from '../components/MesEspaces';
+import { activerPushAuto } from '../push';
 import { choisirEspace, listerEspaces, lireJeton, nommerEspace, oublierJeton } from '../session';
 
 type Chargement = { etat: 'chargement' } | { etat: 'absent'; message: string } | { etat: 'erreur'; message: string } | { etat: 'ok'; moi: Moi };
@@ -26,7 +27,7 @@ function texteOuverture(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
-/** Espace personnel d'un membre : préparation avant le tirage, énigme et révélation après. */
+/** Espace personnel d'un membre : énigme à écrire avant le tirage, destinataire et cadeau après, énigme à résoudre à l'ouverture. */
 export default function Espace() {
   const [chargement, setChargement] = useState<Chargement>(() =>
     lireJeton() ? { etat: 'chargement' } : { etat: 'absent', message: 'Ouvre le lien personnel reçu de ton administrateur, ou crée un groupe.' },
@@ -72,6 +73,12 @@ export default function Espace() {
   }, []);
   useEffect(recharger, [recharger]);
 
+  // Notifications web : la fenêtre d'autorisation du navigateur s'ouvre dès l'entrée dans l'espace
+  const membreId = chargement.etat === 'ok' ? chargement.moi.membre.id : null;
+  useEffect(() => {
+    if (membreId) activerPushAuto().catch(() => undefined);
+  }, [membreId]);
+
   // Mise à jour automatique : nouveaux membres, tirage, énigme résolue…
   useEffect(() => {
     const minuteur = setInterval(recharger, INTERVALLE_SUIVI_MS);
@@ -112,41 +119,34 @@ export default function Espace() {
 
   const { moi } = chargement;
   const tiree = moi.famille.statut === 'tiree';
+  const enigme = moi.enigmeAResoudre;
+  const jours = joursAvant(moi.famille.ouvertureLe.slice(0, 10));
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 pt-8 pb-10">
-      <header className="flex flex-col gap-2 text-white">
+      <header className="flex flex-col gap-3 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link to="/" className="font-bold text-[var(--or)]">🧝 Lutin Codé</Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <MesEspaces espaces={espaces} actif={lireJeton()} onChoisir={changerEspace} />
-            <Link to="/" className="bouton bouton-or px-3 py-1 text-sm no-underline">+ Autre groupe</Link>
-            <button type="button" className="bouton bouton-discret" onClick={quitter}>Quitter mon espace</button>
+            <Link to="/" className="text-white underline">+ Autre groupe</Link>
+            <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-white underline" onClick={quitter}>
+              Quitter mon espace
+            </button>
           </div>
         </div>
         <h1 className="titre-pull m-0 text-3xl md:text-5xl">Bonjour {moi.membre.prenom} !</h1>
         <p className="m-0">
-          <strong>{moi.famille.nom}</strong> · {moi.famille.evenement} · cadeaux ouverts le {texteOuverture(moi.famille.ouvertureLe)} ·{' '}
-          {texteCompteARebours(joursAvant(moi.famille.ouvertureLe.slice(0, 10)))}
+          <strong>{moi.famille.nom}</strong> · cadeaux ouverts le {texteOuverture(moi.famille.ouvertureLe)} · {texteCompteARebours(jours)}
         </p>
-        <p className="m-0 text-sm opacity-90">
-          {tiree ? 'Le tirage a eu lieu : à toi de jouer !' : 'Inscriptions en cours : prépare ton énigme avant le tirage.'} La page se met à jour
-          toute seule.
-        </p>
+        <p className="etape m-0">{prochaineEtape(moi)}</p>
       </header>
 
-      {tiree && <CompteARebours cible={moi.famille.ouvertureLe} />}
-      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={moi.famille.ouvertureLe} moiId={moi.membre.id} onChangement={recharger} />}
+      {tiree && !enigme && <CompteARebours cible={moi.famille.ouvertureLe} />}
       {tiree ? (
         <>
-          {moi.enigmeAResoudre && <ResoudreEnigme enigme={moi.enigmeAResoudre} onResolue={recharger} />}
+          {enigme && <ResoudreEnigme key={String(enigme.resolue)} enigme={enigme} onResolue={recharger} />}
+          {cadeaux && <CarteCadeau cadeaux={cadeaux} destinataire={moi.destinataire?.prenom ?? null} onChangement={recharger} />}
           {moi.destinataire && <Destinataire destinataire={moi.destinataire} />}
-          {cadeaux && (
-            <CarteCadeau
-              cadeaux={cadeaux}
-              destinataire={moi.destinataire && !moi.destinataire.verrouille ? moi.destinataire.prenom : null}
-              onChangement={recharger}
-            />
-          )}
         </>
       ) : (
         <>
@@ -154,8 +154,23 @@ export default function Espace() {
           <Preferences moi={moi} onEnregistre={recharger} />
         </>
       )}
+      {moi.membre.estAdmin && <PanneauAdmin tiree={tiree} ouvertureLe={moi.famille.ouvertureLe} moiId={moi.membre.id} onChangement={recharger} />}
       <Prevenir key={moi.membre.id} email={moi.membre.email} onEnregistre={recharger} />
       <Toasts toasts={toasts} onFermer={fermerToast} />
     </div>
   );
+}
+
+/** Une seule phrase qui dit quoi faire maintenant. */
+export function prochaineEtape(moi: Moi): string {
+  if (moi.famille.statut !== 'tiree') {
+    return moi.membre.enigme
+      ? '✅ Ton énigme est prête. Il ne reste plus qu’à attendre le tirage !'
+      : '👉 Écris ton énigme ci-dessous : ton destinataire devra la résoudre pour ouvrir son cadeau.';
+  }
+  if (moi.enigmeAResoudre && !moi.enigmeAResoudre.resolue) return '🧩 C’est l’heure ! Résous l’énigme de ton père Noël pour ouvrir ton cadeau.';
+  if (moi.enigmeAResoudre) return '🎉 Énigme résolue : va déballer ton cadeau !';
+  return moi.destinataire
+    ? `🎁 Tu offres à ${moi.destinataire.prenom} : dépose ton cadeau avant l’ouverture.`
+    : '⏳ Le tirage a eu lieu, patience jusqu’à l’ouverture.';
 }

@@ -10,7 +10,6 @@ import {
   EnigmeDto,
   PreferencesDto,
   ReponseDto,
-  SlackDto,
 } from './familles.dto';
 import { FamillesService } from './familles.service';
 
@@ -108,12 +107,6 @@ export class FamillesController {
   @HttpCode(204)
   async desabonner(@Body() dto: DesabonnementPushDto, @Headers('authorization') auth?: string) {
     await this.push.desabonner(await this.service.authentifier(auth), dto.endpoint);
-  }
-
-  @Put('famille/slack')
-  @HttpCode(204)
-  async slack(@Body() dto: SlackDto, @Headers('authorization') auth?: string) {
-    await this.service.majSlack(await this.service.authentifier(auth), dto.webhook);
   }
 
   @Post('famille/relance')

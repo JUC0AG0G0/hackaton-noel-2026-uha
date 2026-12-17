@@ -9,13 +9,13 @@ export const messages = {
   }),
   tirage: (prenom: string, groupe: string): Message => ({
     sujet: `🎲 Le tirage de « ${groupe} » a eu lieu !`,
-    texte: `${prenom}, ton père Noël t'a préparé une énigme. Résous-la pour qu'il découvre à qui il offre son cadeau… et va voir si ton propre destinataire a trouvé la tienne.`,
-    bouton: 'Résoudre mon énigme',
+    texte: `${prenom}, tu sais maintenant à qui tu offres un cadeau ! Découvre ce qui lui ferait plaisir et dépose ton cadeau avant l'ouverture : il devra résoudre ton énigme pour le déballer.`,
+    bouton: 'Découvrir mon destinataire',
   }),
   destinataireRevele: (prenom: string, groupe: string): Message => ({
     sujet: '🔓 Ton énigme a été résolue !',
-    texte: `${prenom}, ton destinataire a résolu ton énigme dans « ${groupe} ». Découvre à qui tu offres ton cadeau et ce qui lui ferait plaisir.`,
-    bouton: 'Découvrir mon destinataire',
+    texte: `${prenom}, ton destinataire a résolu ton énigme dans « ${groupe} » : ton cadeau est déballé !`,
+    bouton: 'Voir mon espace',
   }),
   relanceEnigme: (prenom: string, groupe: string): Message => ({
     sujet: `⏳ « ${groupe} » attend ton énigme`,
@@ -29,31 +29,14 @@ export const messages = {
   }),
   cadeauxOuverts: (prenom: string, groupe: string): Message => ({
     sujet: '🎄 C’est l’heure de déballer ton cadeau !',
-    texte: `${prenom}, le grand moment est arrivé dans « ${groupe} » : ton cadeau t'attend, il n'y a plus qu'à tirer sur le ruban.`,
+    texte: `${prenom}, le grand moment est arrivé dans « ${groupe} » : résous l'énigme de ton père Noël pour tirer sur le ruban de ton cadeau.`,
     bouton: 'Déballer mon cadeau',
   }),
   relanceResolution: (prenom: string, groupe: string): Message => ({
     sujet: `🧩 Ton père Noël attend dans « ${groupe} »`,
-    texte: `${prenom}, ton père Noël ne sait toujours pas à qui il offre : résous son énigme pour le libérer !`,
+    texte: `${prenom}, ton cadeau t'attend toujours : résous l'énigme de ton père Noël pour le déballer !`,
     bouton: 'Résoudre mon énigme',
   }),
-};
-
-/** Messages publics pour le canal Slack : jamais de lien personnel ni de qui offre à qui. */
-export const annonces = {
-  connexion: (groupe: string) => `🎄 Lutin Codé est branché sur ce canal pour « ${groupe} ». Ho ho ho !`,
-  arrivee: (prenom: string, groupe: string, total: number) => `🎉 *${prenom}* a rejoint « ${groupe} » (${total} participants).`,
-  tirage: (groupe: string, total: number) =>
-    `🎲 Le tirage de « ${groupe} » a eu lieu ! ${total} pères Noël ont chacun une énigme à faire résoudre. Allez voir votre espace.`,
-  progression: (groupe: string, trouves: number, total: number) =>
-    trouves === total
-      ? `🎁 Tous les pères Noël de « ${groupe} » connaissent leur destinataire. Joyeux Noël !`
-      : `🔓 Une énigme de plus résolue dans « ${groupe} » : ${trouves}/${total} pères Noël connaissent leur destinataire.`,
-  ouverture: (groupe: string) => `🎄 Dans « ${groupe} », c'est l'heure de déballer les cadeaux ! Joyeux Noël 🎁`,
-  relance: (groupe: string, attente: string[], avantTirage: boolean) =>
-    avantTirage
-      ? `⏳ « ${groupe} » attend encore l'énigme de : ${attente.join(', ')}.`
-      : `🧩 Il reste ${attente.length} énigme(s) à résoudre dans « ${groupe} ». Courage !`,
 };
 
 const echapper = (texte: string) =>

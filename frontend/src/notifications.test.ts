@@ -5,20 +5,21 @@ import { unMoi } from './test/donnees';
 describe('notifications', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('repère les nouveaux membres, le tirage et la révélation', () => {
-    const avant = unMoi({ destinataire: null });
+  it('repère les nouveaux membres, le tirage et l’énigme de l’ouverture', () => {
+    const avant = unMoi({ destinataire: null, enigmeAResoudre: null });
     const apres = unMoi({
       autres: [...avant.autres, { id: 'm4', prenom: 'Dan' }],
       famille: { ...avant.famille, statut: 'tiree' },
-      destinataire: { verrouille: false, prenom: 'Bob', interets: [] },
+      destinataire: { prenom: 'Bob', interets: [] },
+      enigmeAResoudre: { ...unMoi().enigmeAResoudre!, resolue: false },
     });
     expect(changements(avant, apres)).toEqual([
       '🎉 Dan a rejoint le groupe',
-      '🎲 Le tirage a eu lieu ! L’énigme de ton père Noël t’attend.',
-      '🎁 Ton énigme a été résolue : tu es le père Noël de Bob !',
+      '🎲 Le tirage a eu lieu : tu es le père Noël de Bob !',
+      '🧩 C’est l’heure ! Résous l’énigme de ton père Noël pour ouvrir ton cadeau.',
     ]);
     expect(changements(apres, apres)).toEqual([]);
-    expect(changements(unMoi({ destinataire: { verrouille: true } }), unMoi({ destinataire: { verrouille: true } }))).toEqual([]);
+
   });
 
   it('envoie une notification du navigateur seulement si elle est autorisée', () => {

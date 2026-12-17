@@ -6,7 +6,7 @@ const DONNEES = [
   ['Le groupe', 'son nom, l’événement et l’heure d’ouverture des cadeaux', 'organiser la fête et savoir quand tout effacer'],
   ['Chaque membre', 'son prénom, à qui il refuse d’offrir, ses envies de cadeaux', 'faire le tirage et guider son père Noël'],
   ['Son énigme', 'le scénario, la question, les propositions et l’indice ; la solution seulement en empreinte chiffrée', 'la proposer à son destinataire sans pouvoir être lue'],
-  ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'révéler le destinataire au bon moment'],
+  ['Le jeu', 'le résultat du tirage, le nombre d’essais, si l’énigme est résolue', 'ouvrir le cadeau au bon moment'],
   ['Son lien personnel', 'une empreinte du lien, et une copie chiffrée', 'le reconnaître sans mot de passe, et lui renvoyer son lien dans les e-mails et notifications'],
   ['Son e-mail (facultatif)', 'l’adresse qu’il a donnée dans son espace', 'le prévenir du tirage, de la résolution de son énigme et des relances'],
   ['Son cadeau dématérialisé (facultatif)', 'le lien, l’image ou la vidéo offerts et le petit mot, stockés sur notre serveur', 'les remettre au destinataire au moment du déballage'],
@@ -63,7 +63,7 @@ export default function Confidentialite() {
       <Section titre="Qui voit quoi">
         <ul className="m-0 flex flex-col gap-2 pl-5">
           <li>Les membres de ton groupe voient ton prénom.</li>
-          <li>L’organisateur du groupe voit qui a préparé son énigme et qui a découvert son destinataire, mais pas qui offre à qui.</li>
+          <li>L’organisateur du groupe voit qui a préparé son énigme et quelles énigmes ont été résolues, mais pas qui offre à qui.</li>
           <li>Ton destinataire voit ton énigme, jamais ton nom. Tu ne vois son prénom et ses envies qu’après qu’il a résolu ton énigme.</li>
           <li>L’équipe d’administration du site voit la liste des groupes et de leurs membres, sans les énigmes ni le tirage.</li>
         </ul>
@@ -90,7 +90,7 @@ export default function Confidentialite() {
         </ul>
       </Section>
 
-      <Section titre="E-mails, notifications et Slack">
+      <Section titre="E-mails et notifications">
         <ul className="m-0 flex flex-col gap-2 pl-5">
           <li>
             <strong>E-mails</strong> : seulement si tu donnes ton adresse dans ton espace. Ils sont envoyés par notre prestataire
@@ -100,10 +100,6 @@ export default function Confidentialite() {
             <strong>Notifications web</strong> : seulement si tu les actives sur un appareil. Elles transitent, chiffrées, par le
             service de notification de ton navigateur (Google, Mozilla, Apple ou Microsoft). « Couper les notifications ici » ou
             les réglages du navigateur les arrêtent.
-          </li>
-          <li>
-            <strong>Slack</strong> : si l’organisateur branche le canal de son groupe, les arrivées (prénoms), le tirage et
-            l’avancement y sont annoncés. Jamais de lien personnel, d’énigme ni de « qui offre à qui ».
           </li>
         </ul>
       </Section>

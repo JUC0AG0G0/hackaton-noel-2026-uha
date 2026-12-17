@@ -35,12 +35,12 @@ export type Moi = {
   autres: { id: string; prenom: string }[];
   interetsPossibles: string[];
   enigmeAResoudre: (EnigmePublique & { tentatives: number; resolue: boolean }) | null;
-  destinataire: null | { verrouille: true } | { verrouille: false; prenom: string; interets: string[] };
+  /** Connu dès le tirage. */
+  destinataire: null | { prenom: string; interets: string[] };
 };
 
 export type EtatFamille = {
   codeInvitation: string;
-  slackConnecte: boolean;
   membres: { id: string; prenom: string; estAdmin: boolean; pret: boolean; aDecouvert: boolean; joignable: boolean }[];
   sansPereNoel: string[];
   sansDestinataire: string[];
@@ -97,7 +97,7 @@ export type TypeCadeau = 'lien' | 'image' | 'video';
 export type VueCadeaux = {
   ouvertureLe: string;
   envoye: { type: TypeCadeau; message: string; nom: string | null; ouvert: boolean } | null;
-  recu: { disponible: boolean; ouvert: boolean } | null;
+  recu: { disponible: boolean; ouvert: boolean; enigmeResolue: boolean } | null;
 };
 
 export type ContenuCadeau = { type: TypeCadeau; message: string; lien: string | null; typeMime: string | null };
@@ -115,7 +115,6 @@ export const api = {
   clePush: () => appeler<{ cle: string | null }>('GET', '/push/cle', undefined, null),
   abonnerPush: (abonnement: PushSubscriptionJSON) => appeler<void>('POST', '/moi/push', abonnement),
   desabonnerPush: (endpoint: string) => appeler<void>('DELETE', '/moi/push', { endpoint }),
-  majSlack: (webhook: string | null) => appeler<void>('PUT', '/famille/slack', { webhook }),
   cadeaux: () => appeler<VueCadeaux>('GET', '/moi/cadeaux'),
   deposerCadeau: (depot: { lien?: string; message?: string; fichier?: File }) => {
     const formulaire = new FormData();

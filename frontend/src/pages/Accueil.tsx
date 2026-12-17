@@ -9,7 +9,7 @@ const ETAPES = [
   ['🎄', 'Crée ton groupe', 'Famille, amis, collègues ou classe : partage un seul lien, chacun s’inscrit avec son prénom.'],
   ['🧩', 'Chacun écrit une énigme', 'Devinette, message codé, rébus emoji, cadenas… sept formes et plus de vingt modèles : chaque père Noël prépare la sienne.'],
   ['🎲', 'Le tirage', 'Les pères Noël sont tirés au sort, en respectant les refus de chacun.'],
-  ['🎁', 'Résous pour révéler', 'Ton destinataire résout ton énigme… et tu découvres enfin à qui tu offres !'],
+  ['🎁', 'Résous pour déballer', 'Au tirage, tu découvres à qui tu offres. À l’ouverture, chacun résout l’énigme de son père Noël pour déballer son cadeau !'],
 ] as const;
 
 /** Date du jour au format AAAA-MM-JJ (fuseau du navigateur), minimum du champ date. */

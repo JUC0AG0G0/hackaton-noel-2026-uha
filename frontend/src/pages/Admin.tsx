@@ -60,7 +60,7 @@ function CarteFamille({
 
       <p className="m-0 text-sm">
         {famille.membres.length} membre{famille.membres.length > 1 ? 's' : ''} · {prets} énigme{prets > 1 ? 's' : ''} prête{prets > 1 ? 's' : ''}
-        {famille.statut === 'tiree' && ` · ${decouverts} destinataire${decouverts > 1 ? 's' : ''} découvert${decouverts > 1 ? 's' : ''}`}
+        {famille.statut === 'tiree' && ` · ${decouverts} énigme${decouverts > 1 ? 's' : ''} résolue${decouverts > 1 ? 's' : ''}`}
       </p>
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={`Membres de ${famille.nom}`}>
         {famille.membres.map((m) => (
